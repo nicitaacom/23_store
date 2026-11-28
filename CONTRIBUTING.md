@@ -10,7 +10,10 @@ Help us build an open-source E-Commerce project. Bug fixes, UI improvements, doc
 
 **💡 What can contributors expect?**
 
-- 👨‍💻 Feedback from [Nikita, the team lead developer](https://www.linkedin.com/in/nicitaacom/).
+- 👀 Once you have Codex access and share your progress in chat, Nikita gets a notification and aims to review your work within one day.
+- 👑 Room to make decisions: choose the UI and database design that fits your task without waiting for approval on every detail.
+- 🥳 Monthly team meetups in Hamburg are coming.
+- 👨‍💻 Feedback and help from [Nikita, the team lead developer](https://www.linkedin.com/in/nicitaacom/).
 - 📚 A documented project and help getting from `git clone` to `pnpm dev`.
 - 📋 Organized GitHub tasks and experience with an Agile Kanban board and iterations.
 - 📈 Open-source experience for your CV: “Contributed to the open-source Jokik E-Commerce project.”
@@ -20,7 +23,7 @@ Help us build an open-source E-Commerce project. Bug fixes, UI improvements, doc
 - Be willing to contribute to this project for the next month.
 - Spend at least **50% of your token usage on Luna or Terra** contributing to this project. You can use the rest for your own projects, experiments, or learning.
 
-**👋 How to start:** [Message Nikita on LinkedIn](https://www.linkedin.com/in/nicitaacom/) or [express your interest in the comments on issue #112](https://github.com/nicitaacom/23_store/issues/112).
+**👋 How to get started:** DM Nikita on [LinkedIn](https://www.linkedin.com/in/nicitaacom/) or use the chat in the bottom-right corner of [jokik.fi](https://jokik.fi/). Include your email address so Nikita can arrange Codex access and give you access to edit GitHub tasks. You can also [express your interest on issue #112](https://github.com/nicitaacom/23_store/issues/112); don't post your email or secrets in a public comment.
 
 ## 🚀 Get started
 
@@ -41,7 +44,7 @@ Help us build an open-source E-Commerce project. Bug fixes, UI improvements, doc
    cp .env.example .env.local
    ```
 
-   [`.env.example`](./.env.example) lists the variables. [Ask Nikita](https://www.linkedin.com/in/nicitaacom/) which development values or service access can be shared privately for your task. You don't need to configure every integration before choosing a task. For your own Supabase project, see the [SQL setup guide](./dev_readme-supbase-sql.md).
+   [`.env.example`](./.env.example) lists the variables without real credentials. You don't need to configure every integration before choosing a task. For development values or service access needed for your task, DM Nikita on [LinkedIn](https://www.linkedin.com/in/nicitaacom/) or through the chat in the bottom-right corner of [jokik.fi](https://jokik.fi/) and include your email address. Nikita will share any access that can be provided privately. Never post secrets in an issue, chat, or pull request. For your own Supabase project, see the [SQL setup guide](./dev_readme-supbase-sql.md).
 
 3. Start the app:
 
