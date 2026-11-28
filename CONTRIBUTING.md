@@ -44,7 +44,7 @@ Help us build an open-source E-Commerce project. Bug fixes, UI improvements, doc
    cp .env.example .env.local
    ```
 
-   [`.env.example`](./.env.example) lists the variables without real credentials. You don't need to configure every integration before choosing a task. For development values or service access needed for your task, DM Nikita on [LinkedIn](https://www.linkedin.com/in/nicitaacom/) or through the chat in the bottom-right corner of [jokik.fi](https://jokik.fi/) and include your email address. Nikita will share any access that can be provided privately. Never post secrets in an issue, chat, or pull request. For your own Supabase project, see the [SQL setup guide](./dev_readme-supbase-sql.md).
+   [`.env.example`](./.env.example) lists the variables without real credentials. Running the project requires a working Supabase URL and publishable (or legacy anon) key, configured as `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. DM Nikita on [LinkedIn](https://www.linkedin.com/in/nicitaacom/) or through the chat in the bottom-right corner of [jokik.fi](https://jokik.fi/) and include your email address to request these development values. Other integrations can be configured when a task needs them. Never post secrets in an issue, chat, or pull request. For your own Supabase project, see the [SQL setup guide](./dev_readme-supbase-sql.md).
 
 3. Start the app:
 
