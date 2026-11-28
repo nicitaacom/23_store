@@ -80,7 +80,7 @@ xrandr --output eDP-1 --brightness 0.6
 
 ## 🛠️ Make a contribution
 
-![A four-step beginner contribution path: choose an issue, check setup, make the change, and share a pull request](./docs/contributing/beginner-task-map.svg)
+![No environment variables are required to start contributing. Four steps: choose an issue, check setup, make the change, and share a pull request.](./docs/contributing/beginner-task-map.svg)
 
 1. Pick a task from the [project board](https://github.com/users/nicitaacom/projects/5) and comment or contact Nikita to coordinate.
 2. Create a branch in your fork from `development`, named after the task (for example, `imp-close_avatarDropdown_onClickOutside`).
