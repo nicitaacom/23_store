@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="300" viewBox="0 0 920 300" role="img" aria-labelledby="title desc">
+  <title id="title">Jokik beginner contribution path</title>
+  <desc id="desc">Choose a small issue, check whether it needs credentials, make and show the change, then open a pull request.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#4b7180"/></marker>
+    <style>
+      text { font-family: Inter, ui-sans-serif, system-ui, sans-serif; fill: #102a35 }
+      .title { font-size: 22px; font-weight: 700 }
+      .step { font-size: 16px; font-weight: 650 }
+      .hint { font-size: 13px; fill: #365663 }
+      .card { fill: #effbfc; stroke: #7acbd4; stroke-width: 2 }
+    </style>
+  </defs>
+  <rect width="920" height="300" rx="20" fill="#f8fcfd"/>
+  <text x="32" y="44" class="title">A first Jokik contribution</text>
+  <g fill="none" stroke="#4b7180" stroke-width="2.5" marker-end="url(#arrow)">
+    <path d="M218 154H246"/><path d="M438 154H466"/><path d="M658 154H686"/>
+  </g>
+  <g>
+    <rect class="card" x="30" y="86" width="188" height="136" rx="14"/>
+    <text x="48" y="124" class="step">1 · Choose an issue</text>
+    <text x="48" y="154" class="hint">Look for “good first issue”</text>
+    <text x="48" y="176" class="hint">and read the expected result.</text>
+    <rect class="card" x="250" y="86" width="188" height="136" rx="14"/>
+    <text x="268" y="124" class="step">2 · Check setup</text>
+    <text x="268" y="154" class="hint">See the likely file, effort,</text>
+    <text x="268" y="176" class="hint">and credential requirement.</text>
+    <rect class="card" x="470" y="86" width="188" height="136" rx="14"/>
+    <text x="488" y="124" class="step">3 · Make the change</text>
+    <text x="488" y="154" class="hint">Follow the repo guide;</text>
+    <text x="488" y="176" class="hint">ask when you get stuck.</text>
+    <rect class="card" x="690" y="86" width="200" height="136" rx="14"/>
+    <text x="708" y="124" class="step">4 · Share a PR</text>
+    <text x="708" y="154" class="hint">Show visual changes;</text>
+    <text x="708" y="176" class="hint">link the issue and explain checks.</text>
+  </g>
+  <text x="32" y="264" class="hint">Small scope · clear finish line · no backend credentials for the starter tasks below</text>
+</svg>

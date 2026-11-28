@@ -1,165 +1,87 @@
-# Contributing
+# 👋 Contribute to Jokik
 
-> Contributors are welcome - DM me on linkedin if you have any questions
-> https://www.linkedin.com/in/nicitaacom/
+Help us build an open-source E-Commerce project. Bug fixes, UI improvements, documentation, and first-time contributions are all welcome!
 
-## 1. Setup
+**[Find a task](https://github.com/users/nicitaacom/projects/5)** · **[Report a bug](https://github.com/nicitaacom/23_store/issues/new)** · **[Ask Nikita for help](https://www.linkedin.com/in/nicitaacom/)**
 
-### Clone
+## 🎁 One month of Codex
 
-```bash
-git clone https://github.com/nicitaacom/23_store
-cd 23_store
-pnpm i
+🚀 From **November 27 to December 27, 2026**, one contributor can receive **one month of a free Codex subscription**.
+
+**💡 What can contributors expect?**
+
+- 👨‍💻 Feedback from [Nikita, the team lead developer](https://www.linkedin.com/in/nicitaacom/).
+- 📚 A documented project and help getting from `git clone` to `pnpm dev`.
+- 📋 Organized GitHub tasks and experience with an Agile Kanban board and iterations.
+- 📈 Open-source experience for your CV: “Contributed to the open-source Jokik E-Commerce project.”
+
+**🎯 Conditions to qualify**
+
+- Be willing to contribute to this project for the next month.
+- Spend at least **50% of your token usage on Luna or Terra** contributing to this project. You can use the rest for your own projects, experiments, or learning.
+
+**👋 How to start:** [Message Nikita on LinkedIn](https://www.linkedin.com/in/nicitaacom/) or [express your interest in the comments on issue #112](https://github.com/nicitaacom/23_store/issues/112).
+
+## 🚀 Get started
+
+**You'll need:** Node.js 22 and pnpm 10.34.9.
+
+1. Fork the repository, then clone your fork:
+
+   ```bash
+   git clone https://github.com/YOUR_USERNAME/23_store.git
+   cd 23_store
+   git checkout development
+   pnpm install
+   ```
+
+2. Create your local configuration:
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+   [`.env.example`](./.env.example) lists the variables. [Ask Nikita](https://www.linkedin.com/in/nicitaacom/) which development values or service access can be shared privately for your task. You don't need to configure every integration before choosing a task. For your own Supabase project, see the [SQL setup guide](./dev_readme-supbase-sql.md).
+
+3. Start the app:
+
+   ```bash
+   pnpm dev
+   ```
+
+   Open [localhost:3023](http://localhost:3023). Some features need additional service configuration; ask for help if you're stuck.
+
+🔒 Use test services and payment credentials. Keep secrets and real customer data out of commits, issues, screenshots, and pull requests. When asking for help, share the variable name and error message, not the secret.
+
+## 🛠️ Make a contribution
+
+![A four-step beginner contribution path: choose an issue, check setup, make the change, and share a pull request](./docs/contributing/beginner-task-map.svg)
+
+1. Pick a task from the [project board](https://github.com/users/nicitaacom/projects/5) and comment or contact Nikita to coordinate.
+2. Create a branch in your fork from `development`, named after the task (for example, `imp-close_avatarDropdown_onClickOutside`).
+3. Read the relevant feature docs and [plans](./plans/), plus the [ESLint](./dev_readme-eslint.md) and [commit](./commit-patterns.md) conventions.
+4. Make your changes and run relevant checks, such as `pnpm lint`, `pnpm type-check`, and related tests. Mention anything you couldn't test.
+5. Open a pull request against **`development`** and link the task. Work-in-progress PRs are welcome!
+
+## 📸 Show your changes
+
+For UI changes, add **before-and-after screenshots and/or a short video** to your PR. Use arrows or annotations to highlight the change. For keyboard or focus changes, a video can show the interaction clearly.
+
+For example, this screenshot points to the input that should receive autofocus:
+
+![Annotated screenshot pointing to the search input that should receive autofocus](./docs/contributing/autofocus-example.png)
+
+Drag screenshots or video into the PR, or share a video link from `Streamable` `Loom` or `YouTube unlisted`
+
+## ✅ Titles and checks
+
+PR titles and commit subjects use `type: lowercase message`, with no scope or final period. The acronym `UI` may be uppercase. Types: `fix`, `upd`, `style`, `docs`, `feat`, and `chore`; add `-` before the type for removals.
+
+```text
+fix: move focus to title after image upload
+docs: explain contributor setup
 ```
 
-### Option A — Docker (recommended)
+Keep commits focused and include a description. See [commit conventions](./commit-patterns.md) for details. CI checks PR titles, commits, and code; see the [CI workflow](./.github/workflows/ci.yml). If a check needs access you don't have, note it in your PR and ask for help.
 
-```bash
-docker build -t joki .
-docker run -dp 3000:3000 joki
-```
-
-To stop: `docker stop <container_id_or_name>`
-
-Video guide for Docker install: https://www.youtube.com/watch?v=O2D6rPJI2oM
-
-### Option B — Manual `.env`
-
-Configure each service in order:
-
-| #         | Service              | Notes                                                                                                |
-| --------- | -------------------- | ---------------------------------------------------------------------------------------------------- |
-| 2.1       | Google Cloud Console | OAuth credentials — [video guide](https://streamable.com/blib2f)                                     |
-| 2.2–2.8   | Supabase             | Create project → copy `.env` → run SQL from [dev_readme-supbase-sql.md](./dev_readme-supbase-sql.md) |
-| 2.9–2.11  | Stripe               | Create product + price keys                                                                          |
-| 2.12–2.15 | Resend               | Add your domain, copy API key                                                                        |
-| 2.16      | Support email        | `NEXT_PUBLIC_SUPPORT_EMAIL='you@yourdomain.com'`                                                     |
-| 2.17–2.20 | PayPal               | Developer console → Create App → copy client ID + secret                                             |
-| 2.21–2.22 | MetaMask             | Copy your wallet address into `.env`                                                                 |
-| 2.23–2.24 | CoinMarketCap        | Developer portal → copy API key                                                                      |
-
-Then:
-
-```bash
-pnpm dev
-```
-
----
-
-## 2. Workflow
-
-### Fork + pick a task
-
-1. Fork the repository
-
-   ![fork repository](https://i.imgur.com/pjBCqGC.png)
-
-2. Clone your fork
-
-   ![clone forked repository](https://i.imgur.com/2IsIuv0.png)
-
-3. Pick a task — https://github.com/users/nicitaacom/projects/5
-
-   ![pick up any task](https://i.imgur.com/W2wxz9g.png)
-
-4. Create a branch named after the task
-
-   ![create branch](https://i.imgur.com/fcuUNur.png)
-
-> ⚠️ PRs that put all changes in a single commit are rejected. Keep commits small — [why this matters](https://www.youtube.com/watch?v=Dy5t_H2PRrk&ab_channel=EricMurphy).
-
----
-
-## 3. Naming conventions
-
-### Branches
-
-Name the branch the same as the task:
-
-```
-add-close_authModal_button
-imp-close_avatarDropdown_onClickOutside
-fix-sendEmailToUnauthorizedUser_afterPayment
-```
-
-- `add` — new feature
-- `imp` — improvement to existing feature
-- `fix` — bug fix
-
-### Commits
-
-```
-style: mb-8 instead of pb-8
-chore: AvatarDropdown.tsx encapsulated
-upd: store for avatarDropdown created
-feat: close avatarDropdown on DropdownItem click
-docs: commit naming added
-```
-
-- `chore` — internal change, no user-visible effect
-- `style` — styling only
-- `upd` — small change leading toward a feature
-- `feat` — complete feature
-- `docs` — documentation
-
-### Pull requests
-
-Done: `[PR#59]-imp-close_avatar_dropdown_on_item_click`
-
-In progress (daily update): `[PR#59-UPD]-imp-close_avatar_dropdown_on_item_click`
-
-**PR description template:**
-
-```md
-# Changes
-
-### 1. Change title
-
-which problem was solved
-video/screenshot (preferred)
-
----
-
-# Result (n days)
-
-video/screenshot
-
----
-
-**Github task** -
-This task is done — delete this branch and move task to 'Done'
-This task is not done — don't delete this branch
-```
-
-Use `fix` / `feat` / `docs` prefixes — not `chore` / `style` — in PR section headings.
-
----
-
-## 4. Codebase orientation
-
-Each folder has a `dev_readme.md` explaining what lives there — read it only if the folder is relevant to your task. Imports follow the structure shown below:
-
-![imports structure](https://i.imgur.com/1LEoZ8K.png)
-
-### Writing your own docs
-
-Lead with the problem the code solves, then show how to use it. Example:
-
-> This file is needed to format price from `199999.99` to `$1,999.99`.
-
----
-
-## 5. Keeping your branch up to date (GitHub Desktop)
-
-1. `Ctrl+Shift+U`
-2. Click **Push**
-3. Click **History** → right-click the last commit → **Amend commit**
-4. Change message to `Update from 'development'`
-5. **Force push origin**
-
----
-
-## 6. Feedback
-
-Found a bug? [Open an issue](https://github.com/nicitaacom/23_store/issues/new).
+💬 Questions or ideas? [Message Nikita](https://www.linkedin.com/in/nicitaacom/) — we're happy to help you get started.
