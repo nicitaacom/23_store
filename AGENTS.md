@@ -16,7 +16,9 @@ amend the latest commit or use a rebase to fold the change into an earlier commi
 work.
 
 Only show an auto-commit block when you made a commit. Indent each commit entry by four spaces,
-for example:
+and put the complete block in a fenced `text` block so Markdown preserves that indentation. Use four
+literal space characters before every commit entry; do not rely on indentation outside a code fence.
+Check that the rendered entry visibly starts with four spaces. For example:
 
 ```text
 **🏁 auto-commit:** Auto-committed: 2
