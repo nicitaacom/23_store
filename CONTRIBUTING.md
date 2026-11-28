@@ -29,7 +29,7 @@ Other contributors can receive **50% off their Codex subscription**, with Nikita
 
 ## 🚀 Get started
 
-**You'll need:** Node.js 22 and pnpm 10.34.9.
+**You'll need:** Node.js 24 or newer, npm 12.2.3, and pnpm 12.23.0.
 
 1. Fork the repository, then clone your fork:
 
@@ -48,7 +48,7 @@ Other contributors can receive **50% off their Codex subscription**, with Nikita
 
    The Supabase URL and publishable key are needed to run locally. Other integrations are optional; you can contribute without configuring them. To request the Supabase values, use either link:
 
-   [![Ask Nikita](https://img.shields.io/badge/Ask%20Nikita-on%20LinkedIn-0a66c2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/nicitaacom/) [![Get envs and Codex](https://img.shields.io/badge/Get%20envs%20%2B%20Codex-chat%20with%20Nikita-008f83?style=for-the-badge&logo=keybase&logoColor=white)](https://jokik.fi/)
+   [![Ask Nikita](https://img.shields.io/badge/Ask%20Nikita-on%20LinkedIn-0a66c2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/nicitaacom/)&nbsp;&nbsp;[![Get envs and Codex](https://img.shields.io/badge/Get%20envs%20%2B%20Codex-chat%20with%20Nikita-008f83?style=for-the-badge&logo=keybase&logoColor=white)](https://jokik.fi/)
 
 3. Start the app:
 
@@ -59,6 +59,16 @@ Other contributors can receive **50% off their Codex subscription**, with Nikita
    Open [localhost:3023](http://localhost:3023).
 
 🔒 Use test services and payment credentials. Keep secrets and real customer data out of commits, issues, screenshots, and pull requests. When asking for help, share the variable name and error message, not the secret.
+
+## Care about your eyes (healthcare)
+
+Dim your screen in the evening to reduce bright light before bedtime; this can support sleep. On Linux systems where the display is named `eDP-1`, run:
+
+```bash
+xrandr --output eDP-1 --brightness 0.6
+```
+
+[CDC guidance on light and sleep](https://archive.cdc.gov/www_cdc_gov/niosh/emres/longhourstraining/light.html).
 
 ## 🛠️ Make a contribution
 
