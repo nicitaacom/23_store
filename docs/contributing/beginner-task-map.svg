@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="664" height="388" viewBox="0 0 664 388" role="img" aria-labelledby="title" aria-describedby="desc">
   <title id="title">Your first Jokik contribution</title>
-  <desc id="desc">Choose a small issue, check which files and credentials it needs, make the change, then share the results in a pull request.</desc>
+  <desc id="desc">No environment variables are required to contribute. Choose a small issue, check which files and credentials it needs, make the change, then share the results in a pull request.</desc>
   <defs>
     <linearGradient id="frame" x2="1" y2="1" gradientUnits="objectBoundingBox">
       <stop stop-color="#9bf3c3"/>
@@ -17,12 +17,15 @@
       .number { fill: #a1edbd; font: bold 15px monospace; }
       .step { fill: #f1faf4; font-size: 21px; font-weight: bold; }
       .hint { fill: #c3d9ce; font-size: 16px; }
+      .intro { fill: #aab8b0; font-size: 15px; }
       .icon { fill: none; stroke: #99dcb3; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     </style>
   </defs>
 
+  <rect width="100%" height="100%" fill="#001306"/>
   <rect x="1.5" y="1.5" width="661" height="385" rx="20" fill="#001306" stroke="url(#frame)" stroke-width="3"/>
   <text x="24" y="48" fill="#f1faf4" font-size="28" font-weight="bold">Your first Jokik contribution</text>
+  <text class="intro" x="24" y="68">No envs are required to start contributing.</text>
   <!-- A branch splitting and merging back into the main line. -->
   <g transform="translate(534 35)" fill="#001306" stroke-width="2.5">
     <path d="M0 8H104" stroke="#608f79"/>
@@ -34,7 +37,7 @@
     </g>
   </g>
 
-  <g transform="translate(22 72)">
+  <g transform="translate(22 82)">
     <rect class="card" x=".5" y=".5" width="302" height="139" rx="13"/>
     <text class="number" x="18" y="30">01</text>
     <g class="icon" transform="translate(263 15)">
@@ -46,7 +49,7 @@
     <text class="hint" x="18" y="117">read the expected result.</text>
   </g>
 
-  <g transform="translate(339 72)">
+  <g transform="translate(339 82)">
     <rect class="card" x=".5" y=".5" width="302" height="139" rx="13"/>
     <text class="number" x="18" y="30">02</text>
     <g class="icon" transform="translate(263 15)">
@@ -58,7 +61,7 @@
     <text class="hint" x="18" y="117">credentials the task needs.</text>
   </g>
 
-  <g transform="translate(22 226)">
+  <g transform="translate(22 236)">
     <rect class="card" x=".5" y=".5" width="302" height="139" rx="13"/>
     <text class="number" x="18" y="30">03</text>
     <g class="icon" transform="translate(263 15)">
@@ -69,7 +72,7 @@
     <text class="hint" x="18" y="117">for help if you get stuck.</text>
   </g>
 
-  <g transform="translate(339 226)">
+  <g transform="translate(339 236)">
     <rect class="card" x=".5" y=".5" width="302" height="139" rx="13"/>
     <text class="number" x="18" y="30">04</text>
     <g class="icon" transform="translate(263 15)">
