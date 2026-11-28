@@ -46,6 +46,10 @@ Other contributors can receive **50% off their Codex subscription**, with Nikita
    cp .env.example .env.local
    ```
 
+   The Supabase URL and publishable key are needed to run locally. Other integrations are optional; you can contribute without configuring them. To request the Supabase values, use either link:
+
+   [![Ask Nikita](https://img.shields.io/badge/Ask%20Nikita-on%20LinkedIn-0a66c2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/nicitaacom/) [![Get envs and Codex](https://img.shields.io/badge/Get%20envs%20%2B%20Codex-chat%20with%20Nikita-008f83?style=for-the-badge&logo=keybase&logoColor=white)](https://jokik.fi/)
+
 3. Start the app:
 
    ```bash
