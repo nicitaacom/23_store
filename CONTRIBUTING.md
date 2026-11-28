@@ -40,13 +40,21 @@ Other contributors can receive **50% off their Codex subscription**, with Nikita
    pnpm install
    ```
 
-2. DM Nikita on [LinkedIn](https://www.linkedin.com/in/nicitaacom/) or in the chat on [jokik.fi](https://jokik.fi/) with your email to get the development values. Then create `.env.local`:
+2. Create `.env.local`:
 
    ```bash
    cp .env.example .env.local
    ```
 
-   The Supabase URL and publishable key are needed to run locally. Other integrations are optional; you can contribute without configuring them. To request the Supabase values, use either link:
+   **You can start contributing without any environment variables.** Copy `.env.example` to `.env.local` and pick a task.
+
+   **Need access to run the project or use Codex?** DM Nikita on LinkedIn or in the jokik.fi chat with your email address to request:
+
+   - Development environment values
+   - Access to edit GitHub Projects tasks
+   - A Codex subscription
+
+   Use either link to contact Nikita:
 
    [![Ask Nikita](https://img.shields.io/badge/Ask%20Nikita-on%20LinkedIn-0a66c2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/nicitaacom/)&nbsp;&nbsp;[![Get envs and Codex](https://img.shields.io/badge/Get%20envs%20%2B%20Codex-chat%20with%20Nikita-008f83?style=for-the-badge&logo=keybase&logoColor=white)](https://jokik.fi/)
 
@@ -60,7 +68,7 @@ Other contributors can receive **50% off their Codex subscription**, with Nikita
 
 🔒 Use test services and payment credentials. Keep secrets and real customer data out of commits, issues, screenshots, and pull requests. When asking for help, share the variable name and error message, not the secret.
 
-## Care about your eyes (healthcare)
+## 👀 Care about your eyes (healthcare)
 
 Dim your screen in the evening to reduce bright light before bedtime; this can support sleep. On Linux systems where the display is named `eDP-1`, run:
 

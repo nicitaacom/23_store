@@ -1,38 +1,85 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="300" viewBox="0 0 920 300" role="img" aria-labelledby="title desc">
-  <title id="title">Jokik beginner contribution path</title>
-  <desc id="desc">Choose a small issue, check whether it needs credentials, make and show the change, then open a pull request.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="664" height="388" viewBox="0 0 664 388" role="img" aria-labelledby="title" aria-describedby="desc">
+  <title id="title">Your first Jokik contribution</title>
+  <desc id="desc">Choose a small issue, check which files and credentials it needs, make the change, then share the results in a pull request.</desc>
   <defs>
-    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#4b7180"/></marker>
+    <linearGradient id="frame" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#9bf3c3"/>
+      <stop offset=".55" stop-color="#38856c"/>
+      <stop offset="1" stop-color="#6fbdaa"/>
+    </linearGradient>
+    <linearGradient id="panel" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#14352b"/>
+      <stop offset="1" stop-color="#0b201b"/>
+    </linearGradient>
     <style>
-      text { font-family: Inter, ui-sans-serif, system-ui, sans-serif; fill: #102a35 }
-      .title { font-size: 22px; font-weight: 700 }
-      .step { font-size: 16px; font-weight: 650 }
-      .hint { font-size: 13px; fill: #365663 }
-      .card { fill: #effbfc; stroke: #7acbd4; stroke-width: 2 }
+      text { font-family: "Inter", "Segoe UI", sans-serif; }
+      .card { fill: url(#panel); stroke: #355c4e; }
+      .number { fill: #a1edbd; font: bold 15px monospace; }
+      .step { fill: #f1faf4; font-size: 21px; font-weight: bold; }
+      .hint { fill: #c3d9ce; font-size: 16px; }
+      .icon { fill: none; stroke: #99dcb3; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     </style>
   </defs>
-  <rect width="920" height="300" rx="20" fill="#f8fcfd"/>
-  <text x="32" y="44" class="title">A first Jokik contribution</text>
-  <g fill="none" stroke="#4b7180" stroke-width="2.5" marker-end="url(#arrow)">
-    <path d="M218 154H246"/><path d="M438 154H466"/><path d="M658 154H686"/>
+
+  <rect x="1.5" y="1.5" width="661" height="385" rx="20" fill="#001306" stroke="url(#frame)" stroke-width="3"/>
+  <text x="24" y="48" fill="#f1faf4" font-size="28" font-weight="bold">Your first Jokik contribution</text>
+  <!-- A branch splitting and merging back into the main line. -->
+  <g transform="translate(534 35)" fill="#001306" stroke-width="2.5">
+    <path d="M0 8H104" stroke="#608f79"/>
+    <path d="M12 8C30 8 27-10 44-10H62C79-10 77 8 95 8" fill="none" stroke="#a1edbd"/>
+    <g stroke="#a1edbd">
+      <circle cx="12" cy="8" r="4"/>
+      <circle cx="53" cy="-10" r="4"/>
+      <circle cx="95" cy="8" r="4"/>
+    </g>
   </g>
-  <g>
-    <rect class="card" x="30" y="86" width="188" height="136" rx="14"/>
-    <text x="48" y="124" class="step">1 · Choose an issue</text>
-    <text x="48" y="154" class="hint">Look for “good first issue”</text>
-    <text x="48" y="176" class="hint">and read the expected result.</text>
-    <rect class="card" x="250" y="86" width="188" height="136" rx="14"/>
-    <text x="268" y="124" class="step">2 · Check setup</text>
-    <text x="268" y="154" class="hint">See the likely file, effort,</text>
-    <text x="268" y="176" class="hint">and credential requirement.</text>
-    <rect class="card" x="470" y="86" width="188" height="136" rx="14"/>
-    <text x="488" y="124" class="step">3 · Make the change</text>
-    <text x="488" y="154" class="hint">Follow the repo guide;</text>
-    <text x="488" y="176" class="hint">ask when you get stuck.</text>
-    <rect class="card" x="690" y="86" width="200" height="136" rx="14"/>
-    <text x="708" y="124" class="step">4 · Share a PR</text>
-    <text x="708" y="154" class="hint">Show visual changes;</text>
-    <text x="708" y="176" class="hint">link the issue and explain checks.</text>
+
+  <g transform="translate(22 72)">
+    <rect class="card" x=".5" y=".5" width="302" height="139" rx="13"/>
+    <text class="number" x="18" y="30">01</text>
+    <g class="icon" transform="translate(263 15)">
+      <circle cx="12" cy="12" r="9"/>
+      <circle cx="12" cy="12" r="2" fill="#99dcb3" stroke="none"/>
+    </g>
+    <text class="step" x="18" y="66">Choose an issue</text>
+    <text class="hint" x="18" y="95">Look for “good first issue” and</text>
+    <text class="hint" x="18" y="117">read the expected result.</text>
   </g>
-  <text x="32" y="264" class="hint">Small scope · clear finish line · no backend credentials for the starter tasks below</text>
+
+  <g transform="translate(339 72)">
+    <rect class="card" x=".5" y=".5" width="302" height="139" rx="13"/>
+    <text class="number" x="18" y="30">02</text>
+    <g class="icon" transform="translate(263 15)">
+      <rect x="1" y="3" width="22" height="17" rx="3"/>
+      <path d="m6 8 3 3-3 3m7 0h4"/>
+    </g>
+    <text class="step" x="18" y="66">Check setup</text>
+    <text class="hint" x="18" y="95">Check the files, effort, and any</text>
+    <text class="hint" x="18" y="117">credentials the task needs.</text>
+  </g>
+
+  <g transform="translate(22 226)">
+    <rect class="card" x=".5" y=".5" width="302" height="139" rx="13"/>
+    <text class="number" x="18" y="30">03</text>
+    <g class="icon" transform="translate(263 15)">
+      <path d="m7 7-5 5 5 5m10-10 5 5-5 5m-4-15-4 20"/>
+    </g>
+    <text class="step" x="18" y="66">Make the change</text>
+    <text class="hint" x="18" y="95">Follow the project guide and ask</text>
+    <text class="hint" x="18" y="117">for help if you get stuck.</text>
+  </g>
+
+  <g transform="translate(339 226)">
+    <rect class="card" x=".5" y=".5" width="302" height="139" rx="13"/>
+    <text class="number" x="18" y="30">04</text>
+    <g class="icon" transform="translate(263 15)">
+      <path d="M5 7v10m14 0v-6a6 6 0 0 0-6-6h-2m4-4-4 4 4 4"/>
+      <circle cx="5" cy="4.5" r="2.5"/>
+      <circle cx="5" cy="19.5" r="2.5"/>
+      <circle cx="19" cy="19.5" r="2.5"/>
+    </g>
+    <text class="step" x="18" y="66">Share a pull request</text>
+    <text class="hint" x="18" y="95">Link the issue, list your checks,</text>
+    <text class="hint" x="18" y="117">and show any visual changes.</text>
+  </g>
 </svg>
