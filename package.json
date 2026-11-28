@@ -1,6 +1,6 @@
 {
   "name": "joki",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "private": true,
   "packageManager": "pnpm@10.34.9",
   "scripts": {
@@ -10,6 +10,8 @@
     "start": "NODE_OPTIONS=\"${NODE_OPTIONS:+$NODE_OPTIONS }--disable-warning=DEP0040\" next start -p 3023",
     "lint": "eslint .",
     "type-check": "tsc -p tsconfig.json --noEmit",
+    "versions:apply": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/alias-hook.mjs scripts/versions/run.mjs",
+    "versions:dev": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.development.local --import ./tests/alias-hook.mjs scripts/versions/run.mjs",
     "backup:repair-files": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/alias-hook.mjs scripts/repair-backup-files.mjs",
     "test:commit-naming": "node --test .github/scripts/validate-commit-naming.test.mjs",
     "test:eslint-rules": "node --test eslint-rules/*.test.js",

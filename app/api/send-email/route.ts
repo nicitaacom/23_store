@@ -1,14 +1,11 @@
 import { NextResponse } from "next/server"
 
+import { canSendPaymentReceipt } from "@/libs/payment/canSendPaymentReceipt"
 import { describeResendSendFailure } from "@/utils/describeResendSendFailure"
+import { getStoreEmailSender } from "@/libs/resendSender"
 import { resend } from "@/libs/resend"
 
-export type TAPISendEmail = {
-  from: string
-  to: string
-  subject: string
-  html: string
-}
+export type TAPISendEmail = API.EmailsSendRequest
 
 function errorResponse(message: string, status: number, requestId: string) {
   return NextResponse.json({ error: message, requestId }, {
@@ -31,7 +28,7 @@ export async function POST(req: Request) {
     return errorResponse("The email details are incomplete. Reload this page and contact support if the message is still unavailable.", 400, requestId)
   }
 
-  const { to, subject, html } = body as Partial<TAPISendEmail>
+  const { to, subject, html, fromEmailUsername, sessionId, walletIntentId } = body as Partial<TAPISendEmail>
   if (
     typeof to !== "string" ||
     !to.trim() ||
@@ -46,7 +43,17 @@ export async function POST(req: Request) {
     )
   }
 
-  const sender = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim()
+  if (fromEmailUsername === "payment") {
+    try {
+      if (!(await canSendPaymentReceipt(to, sessionId, walletIntentId))) {
+        return errorResponse("A confirmed payment for this email address is required to send a receipt.", 403, requestId)
+      }
+    } catch {
+      return errorResponse("The store could not confirm the payment for this receipt. Please try again.", 503, requestId)
+    }
+  }
+
+  const sender = fromEmailUsername === "payment" ? getStoreEmailSender("payment") : process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim()
   if (!sender) {
     return NextResponse.json(
       { error: "Email delivery is unavailable because the store sender address is not configured. Contact support to complete the email settings." },

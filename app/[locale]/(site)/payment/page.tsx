@@ -14,7 +14,8 @@ export default function Payment() {
   const router = useRouter()
   const status = useSearchParams()?.get("status") ?? null
   const sessionId = useSearchParams()?.get("session_id") ?? null
-  const { cartStore } = usePaymentSteps(status, sessionId)
+  const walletIntentId = useSearchParams()?.get("wallet_intent_id") ?? null
+  const { cartStore } = usePaymentSteps(status, sessionId, walletIntentId)
   const t = useScopedI18n("payment")
 
   useNoProductsRedirect()

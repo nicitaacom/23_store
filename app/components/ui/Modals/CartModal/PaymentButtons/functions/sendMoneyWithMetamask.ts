@@ -65,7 +65,7 @@ export async function sendMoneyWithMetamask(
 
     const verification = await productsSDK.verifyWalletPayment({ intentId: createWalletPaymentIntentResp.intentId, transactionHash })
     if (!verification.valid) throw new Error("The store could not confirm the wallet transfer")
-    router.push(`${location.origin}/payment?status=success`)
+    router.push(`${location.origin}/payment?status=success&wallet_intent_id=${encodeURIComponent(createWalletPaymentIntentResp.intentId)}`)
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     if (message.includes("MetaMask Tx Signature: User denied the transaction signature.")) {

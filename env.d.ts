@@ -6,6 +6,7 @@ declare global {
       NEXT_PUBLIC_SUPABASE_URL: string
       NEXT_PUBLIC_SUPABASE_ANON_KEY: string
       SUPABASE_SERVICE_ROLE_KEY: string
+      SUPABASE_SECRET_KEY?: string
       STORAGE_LEGACY_SUPABASE_ORIGINS: string
       SUPABASE_DATABASE_ALLOWANCE_BYTES: string
       SUPABASE_STORAGE_ALLOWANCE_BYTES: string
@@ -39,6 +40,7 @@ declare global {
       NEXT_STRIPE_SECRET_KEY: string
 
       NEXT_RESEND_SECRET: string
+      RESEND_SECRET?: string
 
       NEXT_PUBLIC_SUPPORT_EMAIL: string
       NEXT_PUBLIC_SUPPORT_NOTIFICATION_EMAIL: string

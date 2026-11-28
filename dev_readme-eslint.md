@@ -219,9 +219,12 @@ query.
 
 ### Banned words (`no-banned-words`, hard error)
 
-This rule is a **hard rule, not a preference** - any hit is an `error` and fails `pnpm build`. It
-checks identifiers, string literals, and comments for:
+In TypeScript, a hit is an `error` and fails `pnpm build`. ESLint also warns about matches in
+`scripts/check-terminology.py`, including tokens inside uppercase underscore identifiers. The rule
+checks identifiers, string literals, and comments.
 
+- `exempt` and its variants, including `EXEMPT_PATHS`. Use a name that tells the reader which
+  check skips the path, such as `PATHS_WITHOUT_TERMINOLOGY_CHECK`.
 - `blob` (any case) - name the real noun for what the thing is (file, buffer, image). Exception:
   the literal Web API `Blob` constructor/type (`new Blob(...)`, `: Blob`) is not flagged - only a
   chosen variable/param name spelled `blob`/`Blob` is.

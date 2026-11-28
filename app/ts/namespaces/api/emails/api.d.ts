@@ -2,7 +2,10 @@
 
 declare namespace API {
   type EmailsSendRequest = {
-    from: string
+    from?: string
+    fromEmailUsername?: "payment"
+    sessionId?: string | null
+    walletIntentId?: string | null
     to: string | null
     subject: string
     html: string

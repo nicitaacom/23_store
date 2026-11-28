@@ -59,7 +59,7 @@ export async function sendMoneyWithSolana(
 
     const verification = await productsSDK.verifyWalletPayment({ intentId: createWalletPaymentIntentResp.intentId, transactionHash: signature })
     if (!verification.valid) throw new Error("The store could not confirm the Solana transfer")
-    router.push(`${location.origin}/payment?status=success`)
+    router.push(`${location.origin}/payment?status=success&wallet_intent_id=${encodeURIComponent(createWalletPaymentIntentResp.intentId)}`)
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error)
     if (errorMessage.includes("User rejected the request")) {

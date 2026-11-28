@@ -77,6 +77,5 @@ I mean only how it looks like because you may don't use flex at all and chieve `
 ### Order receipts
 
 Order receipts include the Joki logo and use the production storefront for product images and
-localized tracking and support links. The sender is the address configured for the Resend-verified
-store domain. Confirm that `NEXT_PUBLIC_SUPPORT_EMAIL` points to a `jokik.fi` address before sending
-customer receipts from production.
+localized tracking and support links. The email route checks the payment reference and sends the
+receipt through Resend from `payment@jokik.fi`. Support messages use `NEXT_PUBLIC_SUPPORT_EMAIL`.

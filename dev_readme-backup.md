@@ -186,7 +186,7 @@ The old export route read every table in one round trip via `supabaseAdmin.rpc("
 The new `rows/route.ts` does a simple `select("*")` per table instead (admin-gated, no per-row
 scoping — this schema has no per-user ownership model). The SQL function itself is left in the
 database, unused — dropping it is a separate decision on shared infrastructure, not made by this
-change. See the **DB BACKUP FUNCTION** section in `dev_readme-supbase-sql.md` if it's ever revisited.
+change. The SQL definition is in [the 0.1.1 functions](scripts/versions/sql/0.1.1/functions.sql).
 
 <br/>
 
@@ -343,9 +343,8 @@ current files archive. The remaining 210 references (170 unique paths) point to 
 that export and intentionally stay unchanged. That run predates plan-23, so it was measured on
 exact-string matching alone, against the 2 buckets of the time.
 
-Since plan-23, a restore needs the 6 buckets to exist in project B first — the **SQL query for
-buckets + policies** section of `dev_readme-supbase-sql.md`, run in the Supabase SQL Editor. No
-environment change beyond `NEXT_PUBLIC_SUPABASE_URL`, which is already set.
+A restore needs the six buckets in project B first. Version `0.1.1` creates any missing buckets.
+See the [Supabase SQL runbook](dev_readme-supbase-sql.md#3-tables-rls-and-indexes).
 
 Progress on both flows is byte-accurate on the files tab (`23 MB / 230 MB`) and count-based on the
 tables tab (`3 / 10 tables`) — CSV rows are not large enough for byte progress to be meaningful.
@@ -432,9 +431,9 @@ the importer cannot recover an email that is absent from the old archive.
 and the only ones on these two tables are `23_tickets_pkey`, `23_messages_pkey` and
 `23_messages_ticket_id_fkey` (`ON DELETE CASCADE`) — the `23_messages_sender_id_fkey` from the old
 import screenshot is gone, so anonymous rows (`sender_id = anonymousId_…`) import and restore like any
-other row. A fresh project gets the same shape from `dev_readme-supbase-sql.md`; its **ANONYMOUS
-TICKETS CLEANUP** section holds the pg_cron job that deletes anonymous tickets after a month of
-silence from the anonymous owner.
+other row. Version `0.1.1` sets up the same schema on a fresh project and schedules the job that
+deletes anonymous tickets after a month of inactivity from the owner.
+[Version 0.1.1 cron jobs](scripts/versions/sql/0.1.1/crons.sql)
 
 <br/>
 

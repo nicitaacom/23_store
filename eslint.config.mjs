@@ -4,10 +4,11 @@ import typescriptParser from "@typescript-eslint/parser"
 import unicorn from "eslint-plugin-unicorn"
 import localRules from "./eslint-rules/index.js"
 import jsonProcessors from "./eslint-rules/json-processor.js"
+import pythonProcessors from "./eslint-rules/python-terminology-processor.js"
 
 // One plugin object, reused by every block below. eslint 9.17 rejects a second block that
 // redefines "local-rules" with a different object, so the identity has to be shared.
-const localPlugin = { rules: localRules, processors: jsonProcessors }
+const localPlugin = { rules: localRules, processors: { ...jsonProcessors, ...pythonProcessors } }
 
 export default [
   {
@@ -183,5 +184,15 @@ export default [
     rules: {
       "local-rules/no-unused-dependencies": "warn",
     },
+  },
+  {
+    files: ["scripts/check-terminology.py"],
+    plugins: { "local-rules": localPlugin },
+    processor: "local-rules/python-terminology",
+  },
+  {
+    files: ["**/check-terminology.py/*.js"],
+    plugins: { "local-rules": localPlugin },
+    rules: { "local-rules/no-banned-words": "warn" },
   },
 ]

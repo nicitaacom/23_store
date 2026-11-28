@@ -19,7 +19,7 @@ import useUser from "@/store/user/useUser"
 
 type TPaymentVerificationResult = { error: unknown | null }
 
-export const usePaymentSteps = (status: string | null, sessionId: string | null) => {
+export const usePaymentSteps = (status: string | null, sessionId: string | null, walletIntentId: string | null) => {
   const router = useRouter()
   const cartStore = useCartStore()
   const { user } = useUser()
@@ -34,8 +34,10 @@ export const usePaymentSteps = (status: string | null, sessionId: string | null)
   const t = useI18n()
   const locale = useCurrentLocale()
 
-  const emailData = {
-    from: process.env.NEXT_PUBLIC_SUPPORT_EMAIL,
+  const emailData: API.EmailsSendRequest = {
+    fromEmailUsername: "payment",
+    sessionId,
+    walletIntentId,
     to: customerEmail,
     subject: t("payment.email.order_confirmed"),
     html: html,

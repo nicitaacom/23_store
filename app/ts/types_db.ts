@@ -364,6 +364,32 @@ export type Database = {
         }
         Relationships: []
       }
+      "23_version_email_deliveries": {
+        Row: {
+          id: string
+          version: string
+          email: string
+          status: Database["public"]["Enums"]["23_version_email_status"]
+          first_attempt_at: string | null
+          sent_at: string | null
+        }
+        Insert: {
+          id?: string
+          version: string
+          email: string
+          status?: Database["public"]["Enums"]["23_version_email_status"]
+          first_attempt_at?: string | null
+          sent_at?: string | null
+        }
+        Update: Partial<Database["public"]["Tables"]["23_version_email_deliveries"]["Insert"]>
+        Relationships: []
+      }
+      "23_versions": {
+        Row: { version: string; started_at: string; applied_at: string | null }
+        Insert: { version: string; started_at?: string; applied_at?: string | null }
+        Update: Partial<Database["public"]["Tables"]["23_versions"]["Insert"]>
+        Relationships: []
+      }
       "23_buying_flow_events": {
         Row: {
           checkout_kind: string | null
@@ -452,6 +478,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      execute_any_sql: { Args: { query: string }; Returns: undefined }
+      get_all_table_names: { Args: Record<string, never>; Returns: { table_name: string }[] }
       "23_storage_usage": { Args: Record<string, never>; Returns: Json }
       "23_storage_update_references": {
         Args: { table_name: string; row_key: Json; before_values: Json; after_values: Json }
@@ -485,7 +513,7 @@ export type Database = {
       }
     }
     Enums: {
-      [_ in never]: never
+      "23_version_email_status": "pending" | "sent"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -602,6 +630,6 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: { "23_version_email_status": ["pending", "sent"] },
   },
 } as const

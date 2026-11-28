@@ -5,14 +5,7 @@ import { emailsSDK } from "@/sdk/EmailsSDK/EmailsSDK"
 import { logFn } from "@/utils/logFn"
 import useToast from "@/store/ui/useToast"
 
-interface EmailData {
-  from: string
-  to: string | null
-  subject: string
-  html: string
-}
-
-export async function sendEmailFn(emailData: EmailData, setCurrentStep: Dispatch<SetStateAction<number>>, t: TI18nFunction) {
+export async function sendEmailFn(emailData: API.EmailsSendRequest, setCurrentStep: Dispatch<SetStateAction<number>>, t: TI18nFunction) {
   const toast = useToast.getState()
 
   try {
@@ -22,7 +15,7 @@ export async function sendEmailFn(emailData: EmailData, setCurrentStep: Dispatch
     setCurrentStep(7)
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error)
-    console.log(25, t("payment.error.email_sent"), errorMessage)
+    console.log(18, t("payment.error.email_sent"), errorMessage)
     toast.show("error", t("payment.error.email_sent"), errorMessage, 15000)
   }
 }
