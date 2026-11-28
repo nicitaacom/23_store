@@ -5,10 +5,11 @@ import unicorn from "eslint-plugin-unicorn"
 import localRules from "./eslint-rules/index.js"
 import jsonProcessors from "./eslint-rules/json-processor.js"
 import pythonProcessors from "./eslint-rules/python-terminology-processor.js"
+import svgProcessors from "./eslint-rules/svg-processor.js"
 
 // One plugin object, reused by every block below. eslint 9.17 rejects a second block that
 // redefines "local-rules" with a different object, so the identity has to be shared.
-const localPlugin = { rules: localRules, processors: { ...jsonProcessors, ...pythonProcessors } }
+const localPlugin = { rules: localRules, processors: { ...jsonProcessors, ...pythonProcessors, ...svgProcessors } }
 
 export default [
   {
@@ -163,6 +164,17 @@ export default [
       "local-rules": localPlugin,
     },
     processor: "local-rules/json",
+  },
+  {
+    files: ["**/*.svg"],
+    plugins: { "local-rules": localPlugin },
+    processor: "local-rules/svg",
+  },
+  {
+    // The SVG processor creates a virtual JavaScript file containing the original SVG as comments.
+    files: ["**/*.svg/*.js"],
+    plugins: { "local-rules": localPlugin },
+    rules: { "local-rules/require-dark-bg-svg": "warn" },
   },
   {
     // A fixture called Image.png is the point of the test - it stands for what a real paste arrives

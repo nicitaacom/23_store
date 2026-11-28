@@ -51,4 +51,5 @@ module.exports = {
   ...require("./require-storybook-url"),
   ...require("./no-untranslated-ui-i18n"),
   ...require("./no-vague-error-msg"),
+  ...require("./require-dark-bg-svg"),
 }
