@@ -1,12 +1,14 @@
 # 👋 Contribute to Jokik
 
-Help us build an open-source E-Commerce project. Bug fixes, UI improvements, documentation, and first-time contributions are all welcome!
+Contribute to build an open-source E-Commerce project. Bug fixes, UI improvements, documentation, and first-time contributions are all welcome!
 
-**[Find a task](https://github.com/users/nicitaacom/projects/5)** · **[Report a bug](https://github.com/nicitaacom/23_store/issues/new)** · **[Ask Nikita for help](https://www.linkedin.com/in/nicitaacom/)**
+[![Find a task](https://img.shields.io/badge/Tasks-choose%20a%20task-8250df?style=for-the-badge&logo=github&logoColor=white)](https://github.com/users/nicitaacom/projects/5) [![Report an issue](https://img.shields.io/badge/Issues-report%20an%20issue-d73a4a?style=for-the-badge&logo=github&logoColor=white)](https://github.com/nicitaacom/23_store/issues/new)<br>
+[![Ask Nikita](https://img.shields.io/badge/Ask%20Nikita-on%20LinkedIn-0a66c2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/nicitaacom/) [![Get envs and Codex](https://img.shields.io/badge/Get%20envs%20%2B%20Codex-chat%20with%20Nikita-008f83?style=for-the-badge&logo=keybase&logoColor=white)](https://jokik.fi/)
 
 ## 🎁 One month of Codex
 
 🚀 From **November 27 to December 27, 2026**, one contributor can receive **one month of a free Codex subscription**.
+Other contributors can receive **50% off their Codex subscription**, with Nikita covering the discount.
 
 **💡 What can contributors expect?**
 
@@ -38,13 +40,11 @@ Help us build an open-source E-Commerce project. Bug fixes, UI improvements, doc
    pnpm install
    ```
 
-2. Create your local configuration:
+2. DM Nikita on [LinkedIn](https://www.linkedin.com/in/nicitaacom/) or in the chat on [jokik.fi](https://jokik.fi/) with your email to get the development values. Then create `.env.local`:
 
    ```bash
    cp .env.example .env.local
    ```
-
-   [`.env.example`](./.env.example) lists the variables without real credentials. Running the project requires a working Supabase URL and publishable (or legacy anon) key, configured as `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. DM Nikita on [LinkedIn](https://www.linkedin.com/in/nicitaacom/) or through the chat in the bottom-right corner of [jokik.fi](https://jokik.fi/) and include your email address to request these development values. Other integrations can be configured when a task needs them. Never post secrets in an issue, chat, or pull request. For your own Supabase project, see the [SQL setup guide](./dev_readme-supbase-sql.md).
 
 3. Start the app:
 
@@ -52,7 +52,7 @@ Help us build an open-source E-Commerce project. Bug fixes, UI improvements, doc
    pnpm dev
    ```
 
-   Open [localhost:3023](http://localhost:3023). Some features need additional service configuration; ask for help if you're stuck.
+   Open [localhost:3023](http://localhost:3023).
 
 🔒 Use test services and payment credentials. Keep secrets and real customer data out of commits, issues, screenshots, and pull requests. When asking for help, share the variable name and error message, not the secret.
 
