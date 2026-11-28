@@ -3,7 +3,7 @@
 import { RefObject, useEffect, useRef } from "react"
 
 import { TMessageDB } from "@/ts/support/TMessageDB"
-import { getPusherClient, subscribePusherChannel } from "@/libs/pusher"
+import { releasePusherChannel, retainPusherChannel } from "@/libs/pusher"
 
 interface UseSubscribeToTicketMessagesProps {
   bottomRef: RefObject<HTMLUListElement>
@@ -31,10 +31,9 @@ export const useSubscribeToTicketMessages = ({
   useEffect(() => {
     if (!isEnabled || !ticketId) return
 
-    const pusherClient = getPusherClient()
     const channelName = ticketId
 
-    subscribePusherChannel(channelName)
+    const channel = retainPusherChannel(channelName)
 
     const scrollToBottomFn = () => {
       setTimeout(() => {
@@ -67,15 +66,13 @@ export const useSubscribeToTicketMessages = ({
       onSeen?.(updatedMessages)
     }
 
-    pusherClient.unbind("messages:new")
-    pusherClient.bind("messages:new", handleNewMessage)
-    pusherClient.unbind("messages:seen")
-    pusherClient.bind("messages:seen", handleSeen)
+    channel.bind("messages:new", handleNewMessage)
+    channel.bind("messages:seen", handleSeen)
 
     return () => {
-      pusherClient.unbind("messages:new", handleNewMessage)
-      pusherClient.unbind("messages:seen", handleSeen)
-      pusherClient.unsubscribe(channelName)
+      channel.unbind("messages:new", handleNewMessage)
+      channel.unbind("messages:seen", handleSeen)
+      releasePusherChannel(channelName)
     }
   }, [bottomRef, isEnabled, onSeen, setMessages, ticketId])
 }

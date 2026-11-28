@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 
 import { IUnseenMessages } from "@/ts/interfaces/IUnseenMessages"
 import { ITicketDB } from "@/ts/support/ITicketDB"
-import { getPusherClient, subscribePusherChannel } from "@/libs/pusher"
+import { releasePusherChannel, retainPusherChannel } from "@/libs/pusher"
 import useToast from "@/store/ui/useToast"
 import { useUnseenMessages } from "@/[locale]/(support)/store/useUnseenMessages"
 
@@ -53,10 +53,9 @@ export const useSupportTicketsSidebar = ({ initialTickets, unseenMessages }: Use
   }, [setUnreadMessages, unseenMessages])
 
   useEffect(() => {
-    const pusherClient = getPusherClient()
     const channelName = "tickets"
 
-    subscribePusherChannel(channelName)
+    const channel = retainPusherChannel(channelName)
 
     const handleOpen = (ticket: ITicketDB) => setTickets(currentTickets => addTicket(currentTickets, ticket))
 
@@ -79,21 +78,17 @@ export const useSupportTicketsSidebar = ({ initialTickets, unseenMessages }: Use
       setTickets(currentTickets => removeTicket(currentTickets, ticket.id))
     }
 
-    pusherClient.unbind("tickets:open")
-    pusherClient.bind("tickets:open", handleOpen)
-    pusherClient.unbind("tickets:update")
-    pusherClient.bind("tickets:update", handleTicketUpdate)
-    pusherClient.unbind("tickets:closeByUser")
-    pusherClient.bind("tickets:closeByUser", handleCloseByUser)
-    pusherClient.unbind("tickets:closeBySupport")
-    pusherClient.bind("tickets:closeBySupport", handleCloseBySupport)
+    channel.bind("tickets:open", handleOpen)
+    channel.bind("tickets:update", handleTicketUpdate)
+    channel.bind("tickets:closeByUser", handleCloseByUser)
+    channel.bind("tickets:closeBySupport", handleCloseBySupport)
 
     return () => {
-      pusherClient.unbind("tickets:open", handleOpen)
-      pusherClient.unbind("tickets:update", handleTicketUpdate)
-      pusherClient.unbind("tickets:closeByUser", handleCloseByUser)
-      pusherClient.unbind("tickets:closeBySupport", handleCloseBySupport)
-      pusherClient.unsubscribe(channelName)
+      channel.unbind("tickets:open", handleOpen)
+      channel.unbind("tickets:update", handleTicketUpdate)
+      channel.unbind("tickets:closeByUser", handleCloseByUser)
+      channel.unbind("tickets:closeBySupport", handleCloseBySupport)
+      releasePusherChannel(channelName)
     }
   }, [increaseUnreadMessages, router, show])
 

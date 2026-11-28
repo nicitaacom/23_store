@@ -21,3 +21,5 @@ export const pusherClient = {
 
 export const getPusherClient = fn(() => pusherClient);
 export const subscribePusherChannel = fn(() => channel);
+export const retainPusherChannel = fn(() => channel);
+export const releasePusherChannel = fn();

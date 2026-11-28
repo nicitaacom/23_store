@@ -4,7 +4,7 @@ import { MutableRefObject, useEffect, useRef } from "react"
 
 import { TProductDB } from "@/ts/product/TProductDB"
 import { createRawProductTranslations } from "@/utils/product"
-import { getPusherClient, subscribePusherChannel } from "@/libs/pusher"
+import { releasePusherChannel, retainPusherChannel } from "@/libs/pusher"
 import { getUserId } from "@/utils/getUserId"
 import { useOwnerProductsStore } from "@/store/user/ownerProductsStore"
 
@@ -74,7 +74,6 @@ export function useSubscribeToProductCreated({
   }, [decreasePendingTranslations, onProductCreated])
 
   useEffect(() => {
-    const pusherClient = getPusherClient()
     const channelName = "products"
 
     const productCreatedHandler = (payload: ProductCreatedEventPayload) => {
@@ -111,13 +110,12 @@ export function useSubscribeToProductCreated({
       onProductCreatedRef.current?.()
     }
 
-    subscribePusherChannel(channelName)
-    pusherClient.unbind("product:created")
-    pusherClient.bind("product:created", productCreatedHandler)
+    const channel = retainPusherChannel(channelName)
+    channel.bind("product:created", productCreatedHandler)
 
     return () => {
-      pusherClient.unbind("product:created", productCreatedHandler)
-      pusherClient.unsubscribe(channelName)
+      channel.unbind("product:created", productCreatedHandler)
+      releasePusherChannel(channelName)
     }
   }, [pendingCreatedProductsRef])
 }

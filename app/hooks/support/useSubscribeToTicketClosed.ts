@@ -2,7 +2,7 @@
 
 import { useEffect } from "react"
 
-import { getPusherClient, subscribePusherChannel } from "@/libs/pusher"
+import { releasePusherChannel, retainPusherChannel } from "@/libs/pusher"
 
 interface UseSubscribeToTicketClosedProps {
   isEnabled?: boolean
@@ -20,23 +20,20 @@ export const useSubscribeToTicketClosed = ({
   useEffect(() => {
     if (!isEnabled || !ticketId) return
 
-    const pusherClient = getPusherClient()
     const channelName = ticketId
 
-    subscribePusherChannel(channelName)
+    const channel = retainPusherChannel(channelName)
 
     const handleCloseByUser = () => onCloseByUser?.()
     const handleCloseBySupport = () => onCloseBySupport?.()
 
-    pusherClient.unbind("tickets:closeByUser")
-    pusherClient.bind("tickets:closeByUser", handleCloseByUser)
-    pusherClient.unbind("tickets:closeBySupport")
-    pusherClient.bind("tickets:closeBySupport", handleCloseBySupport)
+    channel.bind("tickets:closeByUser", handleCloseByUser)
+    channel.bind("tickets:closeBySupport", handleCloseBySupport)
 
     return () => {
-      pusherClient.unbind("tickets:closeByUser", handleCloseByUser)
-      pusherClient.unbind("tickets:closeBySupport", handleCloseBySupport)
-      pusherClient.unsubscribe(channelName)
+      channel.unbind("tickets:closeByUser", handleCloseByUser)
+      channel.unbind("tickets:closeBySupport", handleCloseBySupport)
+      releasePusherChannel(channelName)
     }
   }, [isEnabled, onCloseBySupport, onCloseByUser, ticketId])
 }
