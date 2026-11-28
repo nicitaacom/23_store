@@ -8,7 +8,40 @@ Before coding, read:
 
 Treat all three as mandatory project instructions.
 
+Whenever asked to commit, read `commit-patterns.md` before creating the commit and follow its
+subject and description requirements.
+
+Automatically commit completed task changes. If a requested change updates work already committed,
+amend the latest commit or use a rebase to fold the change into an earlier commit. Preserve unrelated
+work.
+
+Only show an auto-commit block when you made a commit. Indent each commit entry by four spaces,
+for example:
+
+```text
+**🏁 auto-commit:** Auto-committed: 2
+    fix: block (2026-10-08_at_21-50)
+```
+
+## Engineering practices
+
+Follow DRY, SOLID, and KISS. Reuse existing helpers, keep each module focused, and choose the
+simplest maintainable implementation that fits the project. Avoid duplicated logic and unnecessary
+abstractions.
+
+## File access boundary
+
+Do not create, read, update, or delete files outside `~/Documents/GitHub/23_store` unless the prompt
+explicitly asks for access to the outside path. This includes files under the home directory and
+global configuration. Apply this boundary to indirect file access through commands and tools as
+well.
+
 When writing task plans, handoffs, documentation, or responses, describe work as tasks and use concrete action or status headings. Avoid objective-framed headings and generic planning boilerplate; include only details specific to this repository and the current request.
+
+## Terminology block
+
+- The word `app` is banned in responses, plans, handoffs, and documentation for this project.
+- Refer to this repository as the website or the project instead.
 
 `development` is the main branch and deployment source. Work on `development`; do not create
 or switch to a feature branch for a plan. Merge existing migration work into `development`.
@@ -16,6 +49,21 @@ Before starting the next plan, commit all completed work and leave `development`
 Push `development` for an authorized release. Do not create a `production` branch or use
 `production-vite` or locked branches. Vercel's Production environment is not a Git branch name.
 
-Never read `.env.local`, including through test runners, development/build commands or Git hooks.
-Use verification that disables environment-file reads. The pre-push key-check hook reads this file;
-skip that hook for an authorized push without changing the persistent Git hook configuration.
+Never read `.env.local` or `.env.local.*`, including through test runners, development/build
+commands or Git hooks. Nikita explicitly authorizes reading `.env.development.local` when a task
+needs its development configuration. Do not expose its values in responses, logs, or tracked files.
+Use verification that disables other environment-file reads. The pre-push key-check hook reads
+`.env.local`; skip that hook for an authorized push without changing the persistent Git hook
+configuration.
+
+## Supabase SQL access
+
+Nikita authorizes the assistant to use the Supabase access token he provided in conversation when
+Nikita or a contributor explicitly requests SQL execution. Use it only for that requested SQL work
+and the intended development database. Do not put the token in this file, other tracked files,
+command output, or logs. Read `.env.development.local` only if needed to identify the development
+project; never read `.env.local` to obtain configuration.
+
+The Supabase access token provided in conversation and `OPENAI_API_KEY` are expected to expire on
+2027-02-26 (90 days after 2026-11-28). If either stops working after that date, ask Nikita to
+provide a renewed credential; do not look for it in `.env.local`.
