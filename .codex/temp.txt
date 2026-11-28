@@ -1,0 +1,16 @@
+. Issue #112 is a welcoming entry point, but “pick any task” still leaves newcomers deciding where to start. Create individual issues such as “Move focus to the title input after image upload,” each with:
+   - A screenshot or short video
+   - Expected behavior
+   - A likely file to look at
+   - An estimated difficulty or time
+   - A note on whether it needs backend credentials
+
+   Add good first issue and help wanted where appropriate. GitHub says the good first issue label can help surface issues to potential contributors. GitHub Docs
+2. Make the first run as easy as possible. Your guide now offers help with environment values, which is a good start. The next improvement would be a demo or test configuration that lets someone work on common UI tasks without waiting for credentials. Ask a new contributor to follow the setup guide while you watch where they get stuck.
+3. Respond quickly and tell people when to expect a review. Even “Thanks! I’ll review this by Friday” helps. You could aim to acknowledge questions and PRs within 48 hours and state that goal in the guide. Open Source Guides highlights responsiveness as a way to help contributors feel involved. Open Source Guides
+4. Make the Codex offer’s details clear. Explain how the one recipient is chosen, when they’ll receive access, and how the 50% usage condition will be checked. If those details aren’t decided yet, say you’ll discuss them with interested contributors. Keep the invitation to contribute visible for people who don’t receive the subscription too.
+5. Show the project and the people behind it. Add a short demo video or GIF near the top of the README. Show what Jokik does, the stack, and a link to beginner tasks. Share individual issues on LinkedIn with a screenshot and a direct invitation—for example: “Want your first Next.js contribution? This small keyboard-accessibility fix needs help.”
+6. Make reviews encouraging. Thank contributors, explain why you request changes, and distinguish required fixes from suggestions. Once a PR is merged, mention the contribution in a release note or thank-you post, with their permission if you’re sharing it outside GitHub.
+7. Reduce avoidable rules for first-time contributors. Keep required checks clear, but help people correct naming or workflow mistakes during review. For visual PRs, ask for screenshots or video; for documentation and other nonvisual work, let contributors submit without them.
+
+I’d start with three well-described beginner issues, then invite people to try one and use their feedback to improve setup. Track how many people express interest, open a first PR, and return for a second one—that will show you where contributors are getting stuck.

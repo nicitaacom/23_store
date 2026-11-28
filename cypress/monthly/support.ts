@@ -51,6 +51,15 @@ type TRealtimeEvidence = {
 
 export type TOpenAIRequestEvidence = { requestIds: string[]; attemptCount: number }
 
+export function postJsonInBrowser(route: string, body: string) {
+  return cy.window().then(browserWindow => browserWindow.fetch(route, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "content-type": "application/json" },
+    body,
+  }))
+}
+
 export function readOpenAIRequestEvidence(
   interception: Interception,
   options: {

@@ -42,7 +42,7 @@ export async function renderEmailFn(
       setCurrentStep(5)
     } catch (error) {
       if (error instanceof Error) {
-        console.log(49, t("payment.error.render_email_title"), error.message)
+        console.log(45, t("payment.error.render_email_title"), error.message)
       }
     }
   } else {

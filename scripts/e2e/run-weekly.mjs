@@ -105,8 +105,8 @@ async function runWeekly() {
     const targetHost = new URL(runEnvironment.E2E_BASE_URL).hostname.replace(/^www\./, "")
     runEnvironment.E2E_TEST_EMAIL_DOMAIN ??= targetHost
   }
-  runEnvironment.E2E_TEST_PASSWORD ??= runEnvironment.SUPABASE_SERVICE_ROLE_KEY
-    ? deriveRunTestPassword(runEnvironment.SUPABASE_SERVICE_ROLE_KEY, runId)
+  runEnvironment.E2E_TEST_PASSWORD ??= runEnvironment.SUPABASE_SECRET_KEY
+    ? deriveRunTestPassword(runEnvironment.SUPABASE_SECRET_KEY, runId)
     : randomBytes(32).toString("base64url")
 
   await mkdir(artifactDirectory, { recursive: true })

@@ -139,7 +139,10 @@ export function HamburgerMenu() {
 
   useOnEscOrClickOutside(containerRef, closeSidebar, { isHookEnabled: isSidebar, ignoreInputs: true })
 
+  const pathnameOnOpen = useRef(pathname)
   useEffect(() => {
+    if (pathnameOnOpen.current === pathname) return
+    pathnameOnOpen.current = pathname
     closeSidebar()
   }, [pathname, closeSidebar])
 
@@ -165,12 +168,10 @@ export function HamburgerMenu() {
   const overlayHandlers = useSwipeable({
     onSwipedLeft: closeSidebar,
     onSwipedUp: closeSidebar,
-    trackMouse: true,
   })
 
   const panelHandlers = useSwipeable({
     onSwipedLeft: closeSidebar,
-    trackMouse: true,
   })
 
   return (
@@ -181,6 +182,7 @@ export function HamburgerMenu() {
           type="button"
           aria-label={t("open_menu")}
           data-cy="open-mobile-menu"
+          data-click-outside-ignore=""
           aria-expanded={isSidebar}
           onClick={() => {
             openSidebar()

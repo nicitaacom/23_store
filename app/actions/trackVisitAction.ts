@@ -6,7 +6,6 @@ import { TTrackVisitResult } from "@/ts/types/TTrackVisitResult"
 import { createDeviceId, decodeDeviceId, encodeDeviceId, isValidDeviceId } from "@/utils/deviceId"
 import { decryptDeviceId, DEVICE_ID_COOKIE_NAME, encryptDeviceId } from "@/utils/deviceIdCookie"
 import { getCookie, setCookie } from "@/utils/helpersSSR"
-import { readUTMVisitGeography } from "@/utils/utmVisitMetadata"
 import {
   getRedisDeviceIdByFingerprint,
   getRedisDeviceIdByIp,
@@ -21,6 +20,7 @@ import { getRequestIp, isTrustworthyIp } from "@/utils/requestIp"
 import { getUser } from "@/actions/getUser"
 import { getVisitorDayEnd, getVisitorDayStart } from "@/utils/visitorDayBounds"
 import { insertDBUTMVisitAction } from "@/actions/insertDBUTMVisitAction"
+import { readUTMVisitGeography } from "@/utils/utmVisitMetadata"
 import supabaseServer from "@/libs/supabase/supabaseServer"
 
 interface UTMParams {

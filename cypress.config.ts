@@ -168,26 +168,26 @@ let preparedSupportFixturesPromise: Promise<Awaited<ReturnType<typeof prepareSup
 
 function getSupabaseTestClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+  const secretKey = process.env.SUPABASE_SECRET_KEY
 
-  if (!supabaseUrl || !serviceRoleKey) {
-    throw new Error("Cypress requires NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY")
+  if (!supabaseUrl || !secretKey) {
+    throw new Error("Cypress requires NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY")
   }
 
-  return createClient<Database>(supabaseUrl, serviceRoleKey, {
+  return createClient<Database>(supabaseUrl, secretKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   })
 }
 
 function getSupabaseRlsClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 
-  if (!supabaseUrl || !anonKey) {
-    throw new Error("Cypress requires NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY")
+  if (!supabaseUrl || !publishableKey) {
+    throw new Error("Cypress requires NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY")
   }
 
-  return createClient<Database>(supabaseUrl, anonKey, {
+  return createClient<Database>(supabaseUrl, publishableKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   })
 }

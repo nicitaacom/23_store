@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { motion } from "framer-motion"
+import { motion, useReducedMotion } from "framer-motion"
 import { BsCheck2 } from "react-icons/bs"
 import { twMerge } from "tailwind-merge"
 
@@ -26,6 +26,7 @@ export function MessageBox({ message, showTimezone, animateEntry }: MessageBoxPr
   const { isOwn, avatar_url } = useSender(message.sender_avatar_url || "", message.sender_id)
   const t = useScopedI18n("support")
   const { setImage } = useGlobalImagePreview()
+  const prefersReducedMotion = useReducedMotion()
   const [isOpeningImage, setIsOpeningImage] = useState(false)
   const [isImageBroken, setIsImageBroken] = useState(false)
 
@@ -33,9 +34,9 @@ export function MessageBox({ message, showTimezone, animateEntry }: MessageBoxPr
     return null
   }
 
-  const ownBubbleClass = "rounded-br border-success-accent/30 bg-success-accent/12 text-title shadow-compact"
-  const foreignBubbleClass = "rounded-bl border-border-color/30 bg-background/70 text-title shadow-compact"
-  const bubbleBaseClass = "w-fit max-w-full break-words rounded border px-3 py-2 text-[13px] leading-[1.5]"
+  const ownBubbleClass = "rounded-br-sm border-info/20 bg-info/10 text-title"
+  const foreignBubbleClass = "rounded-bl-sm border-border-color/20 bg-foreground/30 text-title"
+  const bubbleBaseClass = "w-fit max-w-full rounded-lg border px-3 py-2 text-sm leading-5 [overflow-wrap:anywhere]"
   const metaTime = formatTime(message.created_at, !showTimezone)
   const incomingLabel = message.sender_username || "Support"
 
@@ -69,7 +70,7 @@ export function MessageBox({ message, showTimezone, animateEntry }: MessageBoxPr
       className={twMerge("flex w-full items-end gap-2", isOwn && "justify-end")}
       data-cy="support-message"
       data-message-id={message.id}
-      initial={animateEntry ? { opacity: 0, y: 6 } : false}
+      initial={animateEntry && !prefersReducedMotion ? { opacity: 0, y: 6 } : false}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.12, ease: "easeOut" }}>
       {!isOwn && (
@@ -123,10 +124,10 @@ export function MessageBox({ message, showTimezone, animateEntry }: MessageBoxPr
           </div>
         )}
 
-        <div className={twMerge("flex items-center gap-1.5 px-1 text-[10px] text-subTitle", isOwn && "justify-end")}>
-          {!isOwn && <span className="font-medium text-subTitle">{incomingLabel}</span>}
-          {!isOwn && <span className="h-1 w-1 rounded-full bg-subTitle/40" />}
-          <span>{metaTime}</span>
+        <div className={twMerge("flex min-w-0 items-center gap-1.5 px-1 text-[11px] text-subTitle", isOwn && "justify-end")}>
+          {!isOwn && <span className="truncate font-medium text-subTitle">{incomingLabel}</span>}
+          {!isOwn && <span className="h-1 w-1 shrink-0 rounded-full bg-subTitle/40" />}
+          <time className="shrink-0" dateTime={message.created_at}>{metaTime}</time>
           {isOwn && (
             <span className="relative ml-1 flex items-center pr-2 text-success-accent">
               <BsCheck2 size={14} />

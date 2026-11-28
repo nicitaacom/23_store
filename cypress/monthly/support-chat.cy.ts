@@ -1,6 +1,6 @@
 import type { Interception } from "cypress/types/net-stubbing"
 
-import { recordResource, recordVerifiedRoute, recordVerifiedServiceOperation } from "./support"
+import { postJsonInBrowser, recordResource, recordVerifiedRoute, recordVerifiedServiceOperation } from "./support"
 
 type TRunAccount = { id: string; email: string; role: string }
 type TRunAccounts = Record<"owner" | "other" | "support" | "admin", TRunAccount>
@@ -30,6 +30,7 @@ describe("monthly real-service support conversation", function () {
     ticketId = ""
     resourceRegistered = false
     attachmentReference = null
+    cy.signIn(accounts.owner)
     cy.intercept("POST", "/api/telegram").as("telegramNotification")
     cy.intercept("POST", "/api/ticket/get-ticket-id").as("getTicketId")
     cy.intercept("POST", "/api/tickets/open").as("openTicket")
@@ -43,18 +44,18 @@ describe("monthly real-service support conversation", function () {
     cy.intercept("POST", "/api/messages/get-messages").as("getSupportMessages")
     cy.intercept("POST", "/api/tickets/close").as("closeSupportTicket")
     cy.intercept("POST", "/api/tickets/rate").as("rateSupportTicket")
-    cy.signIn(accounts.owner)
   })
 
   afterEach(() => {
     if (attachmentReference) {
       const reference = attachmentReference
       cy.signIn(accounts.owner)
-      cy.request({ method: "POST", url: "/api/storage/delete", body: { reference }, failOnStatusCode: false })
-        .then(response => {
-          expect(response.status, "owner deletes the exact support attachment through the storage API").to.equal(200)
-          return cy.wait<Interception>("@deleteSupportAttachment").then(interception =>
-            cy.task<string>("verifyStorageObjectAbsent", reference).then(verificationReference => ({ interception, verificationReference })))
+      cy.visit("/en/")
+      postJsonInBrowser("/api/storage/delete", JSON.stringify({ reference }))
+      cy.wait<Interception>("@deleteSupportAttachment")
+        .then(interception => {
+          expect(interception.response?.statusCode, "owner deletes the exact support attachment through the storage API").to.equal(200)
+          return cy.task<string>("verifyStorageObjectAbsent", reference).then(verificationReference => ({ interception, verificationReference }))
         }).then(({ interception, verificationReference }) => recordVerifiedRoute({
           method: "POST",
           route: "/api/storage/delete",
@@ -89,6 +90,7 @@ describe("monthly real-service support conversation", function () {
     cy.get('[data-cy="support-chat-panel"]').should("be.visible")
     cy.wait<Interception>("@getTicketId", { timeout: 30000 }).then(interception => {
       expect(interception.response?.statusCode).to.equal(200)
+      expect(interception.request.body).to.include({ userId: accounts.owner.id })
       expect(interception.response?.body, "run-owned account has no open ticket before this journey").to.equal("")
       return cy.task<TSupportReadback>("readRunSupportTicket", { ticketId, ownerId: accounts.owner.id }).then(readback => {
         expect(readback, "ticket lookup has no matching database row").to.equal(null)
@@ -104,6 +106,7 @@ describe("monthly real-service support conversation", function () {
     })
     cy.wait<Interception>("@getSupportMessages", { timeout: 30000 }).then(interception => {
       expect(interception.response?.statusCode).to.equal(200)
+      expect(interception.request.body).to.include({ userId: accounts.owner.id })
       expect(interception.response?.body, "empty conversation lookup has no messages").to.deep.equal([])
       return recordVerifiedRoute({
         method: "POST",
@@ -342,10 +345,12 @@ describe("monthly real-service support conversation", function () {
     })
 
     cy.signIn(accounts.owner)
+    cy.intercept("POST", "/api/messages/get-messages").as("ownerConversationReload")
     cy.visit("/en")
-    cy.wait<Interception>("@getSupportMessages", { timeout: 30000 }).then(interception => {
+    cy.wait<Interception>("@ownerConversationReload", { timeout: 30000 }).then(interception => {
       customerReadInterception = interception
       expect(interception.response?.statusCode).to.equal(200)
+      expect(interception.request.body).to.include({ userId: accounts.owner.id })
       expect(interception.response?.body).to.have.length(3)
       return cy.task<TSupportReadback>("readRunSupportTicket", { ticketId, ownerId: accounts.owner.id })
     }).then(readback => {

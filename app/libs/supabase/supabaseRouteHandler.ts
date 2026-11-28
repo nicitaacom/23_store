@@ -9,6 +9,6 @@ export async function supabaseRouteHandler() {
 
   return createRouteHandlerClient<Database>(
     { cookies: () => cookieStore as unknown as ReturnType<typeof cookies> },
-    { supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL, supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY },
+    { supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL, supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY },
   )
 }

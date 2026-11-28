@@ -1,14 +1,40 @@
-import { RefObject, useEffect } from "react"
+import { RefObject, useLayoutEffect, useRef } from "react"
 
-export function useScrollToBottom(bottomRef: RefObject<HTMLUListElement>, isDropdown: boolean) {
-  useEffect(() => {
-    //Timeout needed for focus and scroll to bottom - without it foucs and scrollToBottom doesn't work
-    setTimeout(() => {
-      // setFocus("message") // TODO - set focus on input
-      if (bottomRef.current) {
-        bottomRef.current.scrollTop = bottomRef.current.scrollHeight
-      }
-    }, 25)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isDropdown])
+import { TMessageDB } from "@/ts/support/TMessageDB"
+
+export function useScrollToBottom(
+  bottomRef: RefObject<HTMLUListElement>,
+  isOpen: boolean,
+  ticketId: string | null,
+  lastMessage: TMessageDB | undefined,
+  userId: string | undefined,
+) {
+  const followsLatest = useRef(true)
+  const latestMessageId = lastMessage?.id
+  const latestSenderId = lastMessage?.sender_id
+
+  useLayoutEffect(() => {
+    followsLatest.current = true
+  }, [isOpen, ticketId])
+
+  useLayoutEffect(() => {
+    const list = bottomRef.current
+    if (!isOpen || !list) return
+
+    if (followsLatest.current || latestSenderId === userId) {
+      list.scrollTop = list.scrollHeight
+      followsLatest.current = true
+    }
+
+    const observer = new ResizeObserver(() => {
+      if (followsLatest.current) list.scrollTop = list.scrollHeight
+    })
+    observer.observe(list)
+    return () => observer.disconnect()
+  }, [bottomRef, isOpen, latestMessageId, latestSenderId, ticketId, userId])
+
+  return function handleScroll(event: React.UIEvent<HTMLUListElement>) {
+    const { clientHeight, scrollHeight, scrollTop } = event.currentTarget
+    followsLatest.current = scrollHeight - scrollTop - clientHeight <= 40
+  }
 }

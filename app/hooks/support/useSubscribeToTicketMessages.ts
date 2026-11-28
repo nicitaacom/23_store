@@ -6,7 +6,7 @@ import { TMessageDB } from "@/ts/support/TMessageDB"
 import { releasePusherChannel, retainPusherChannel } from "@/libs/pusher"
 
 interface UseSubscribeToTicketMessagesProps {
-  bottomRef: RefObject<HTMLUListElement>
+  bottomRef?: RefObject<HTMLUListElement>
   isEnabled: boolean
   messages: TMessageDB[]
   onSeen?: (updatedMessages: TMessageDB[]) => void
@@ -36,6 +36,7 @@ export const useSubscribeToTicketMessages = ({
     const channel = retainPusherChannel(channelName)
 
     const scrollToBottomFn = () => {
+      if (!bottomRef) return
       setTimeout(() => {
         if (bottomRef.current) {
           bottomRef.current.scrollTop = bottomRef.current.scrollHeight

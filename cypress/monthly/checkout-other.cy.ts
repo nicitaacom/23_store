@@ -216,7 +216,7 @@ describe("monthly other checkout providers", function () {
           sourcePath: "app/api/create-paypal-session/route.ts",
           functionName: "POST",
           callName: "supabase-select",
-          fingerprint: 'supabaseAdmin .from("23_products") .select("id,translations,price,img_url,variants") .in("id", productIds)',
+          fingerprint: 'supabaseAdmin .from("23_products") .select("id,translations,price,on_stock,img_url,variants") .in("id", productIds)',
           requestId: checkoutRequestId,
           scenarioId: "checkout-other",
           resourceId: product?.id,

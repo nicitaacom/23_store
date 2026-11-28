@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="548" height="300" viewBox="0 0 548 300"
+     role="img" aria-labelledby="title" aria-describedby="desc">
+  <title id="title">0.1.2 · Release announcement</title>
+  <desc id="desc">The version queues one announcement per distinct confirmed store email address. The message comes from updates@jokik.fi, announces version 0.1.2, and links to the configured store URL.</desc>
+  <defs>
+    <style>
+      svg { font-family: Inter, "Segoe UI", sans-serif; fill: #eef8f0; }
+      .label { fill: #aec4b6; font-size: 15px; }
+      .body { font-size: 16px; }
+    </style>
+  </defs>
+  <rect x="1.5" y="1.5" width="545" height="297" rx="18" fill="#001306" stroke="#69b899" stroke-width="3"/>
+  <text x="22" y="40" font-size="25" font-weight="bold">0.1.2 · Release announcement</text>
+  <rect x="22" y="62" width="504" height="216" rx="10" fill="#14271f" stroke="#78ba8b"/>
+  <g transform="translate(38 77)" fill="none" stroke="#a6edb9" stroke-width="1.8" stroke-linejoin="round">
+    <rect width="22" height="16" rx="3"/>
+    <path d="m1 2 10 7 10-7"/>
+  </g>
+  <text x="70" y="91" fill="#a6edb9" font-size="15" font-weight="bold">+ New email</text>
+  <g class="label">
+    <text x="38" y="121">From</text>
+    <text x="38" y="147">Audience</text>
+  </g>
+  <g class="body">
+    <text x="125" y="121">updates@jokik.fi</text>
+    <text x="125" y="147">Confirmed store addresses · one per address</text>
+  </g>
+  <path d="M23 163h502" stroke="#3c5849"/>
+  <text x="38" y="193" font-size="20" font-weight="bold">Jokik has been updated to version 0.1.2</text>
+  <g class="body">
+    <text x="38" y="225">Jokik has been updated to version 0.1.2.</text>
+    <text x="38" y="255">Visit the store at &lt;store URL&gt;</text>
+  </g>
+</svg>

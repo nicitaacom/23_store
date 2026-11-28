@@ -197,10 +197,10 @@ type TPlannedUpload = {
 type TRow = Record<string, unknown>
 
 const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "")
-const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? ""
-if (!supabaseUrl || !serviceRoleKey) throw new Error("NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required")
+const secretKey = process.env.SUPABASE_SECRET_KEY ?? ""
+if (!supabaseUrl || !secretKey) throw new Error("NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY are required")
 
-const supabase = createClient(supabaseUrl, serviceRoleKey)
+const supabase = createClient(supabaseUrl, secretKey)
 
 const localFilesByName = await readLocalFilesByName()
 const contentTypeByFileName = await readContentTypeByFileName()

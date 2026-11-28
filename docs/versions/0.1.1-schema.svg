@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="548" height="388" viewBox="0 0 548 388"
+     role="img" aria-labelledby="title" aria-describedby="desc">
+  <title id="title">0.1.1 · Two schema additions</title>
+  <desc id="desc">When missing, the migration adds password_reset_required to 23_users with a default of false and creates the 23_versions table with version, started_at, and applied_at fields.</desc>
+  <defs>
+    <style>
+      svg { font-family: Inter, "Segoe UI", sans-serif; fill: #eef8f0; }
+      .name { font: bold 18px monospace; }
+      .field { font: 15px monospace; }
+      .new { fill: #a6edb9; font-size: 15px; font-weight: bold; }
+      .muted { fill: #b8cbbf; font-size: 15px; }
+    </style>
+  </defs>
+  <rect x="1.5" y="1.5" width="545" height="385" rx="18" fill="#001306" stroke="#69b899" stroke-width="3"/>
+  <text x="22" y="40" font-size="25" font-weight="bold">0.1.1 · Two schema additions</text>
+
+  <text x="23" y="82" class="name">DB Schema · 23_users</text>
+  <text x="511" y="82" text-anchor="end" class="new">+ New column</text>
+  <rect x="22" y="95" width="504" height="81" rx="7" fill="#14261f" stroke="#496457"/>
+  <rect x="214" y="95" width="312" height="81" rx="7" fill="#173e29" stroke="#95daa6"/>
+  <path d="M22 136h504" stroke="#54755e"/>
+  <g class="field">
+    <text x="36" y="121">username</text>
+    <text x="230" y="121">password_reset_required</text>
+    <text x="36" y="161">reader</text>
+    <text x="230" y="161">false</text>
+  </g>
+
+  <rect x="22" y="202" width="504" height="164" rx="9" fill="#173e29" stroke="#95daa6" stroke-width="2"/>
+  <text x="36" y="231" class="name">DB Schema · 23_versions</text>
+  <text x="511" y="231" text-anchor="end" class="new">+ New table</text>
+  <path d="M23 247h502" stroke="#60866a"/>
+  <g class="field">
+    <text x="36" y="276">version</text>
+    <text x="36" y="311">started_at</text>
+    <text x="36" y="346">applied_at</text>
+  </g>
+  <g class="muted">
+    <text x="230" y="276">text · primary key</text>
+    <text x="230" y="311">timestamptz · defaults to now()</text>
+    <text x="230" y="346">timestamptz · nullable</text>
+  </g>
+</svg>

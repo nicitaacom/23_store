@@ -8,14 +8,14 @@ import { twMerge } from "tailwind-merge"
 
 import { IFormDataAddProduct } from "@/ts/product/IFormDataAddProduct"
 import { useAdminPanelChanged } from "../AdminPanelChangedContext"
+import { claimFieldRevision, confirmPrice, isLatestFieldRevision } from "@/utils/confirmStoredFields"
 import { formatCurrency } from "@/utils/currencyFormatter"
+import { presentStoredUpdateError } from "@/utils/presentStoredUpdateError"
 import { productsSDK } from "@/sdk/ProductsSDK/ProductsSDK"
 import { useLoading } from "@/store/ui/useLoading"
 import { useOwnerProductsStore } from "@/store/user/ownerProductsStore"
 import { useScopedI18n } from "@/locales/client"
 import useToast from "@/store/ui/useToast"
-import { claimFieldRevision, confirmPrice, isLatestFieldRevision } from "@/utils/confirmStoredFields"
-import { presentStoredUpdateError } from "@/utils/presentStoredUpdateError"
 import { ProductInput } from "@/components/ui/Inputs/Validation"
 
 interface FormatPriceFormProps {
@@ -129,11 +129,11 @@ export function FormatPriceForm({ id, price }: FormatPriceFormProps) {
         {isEditing ? (
           <form className="flex items-center gap-1.5" onSubmit={event => handleSubmit(onSubmit)(event)}>
             <ProductInput
+              style={{ width: `${formatCurrency(price).length}ch`, height: 20, padding: 0 }}
               className={twMerge(
                 "block h-5 border-0 bg-transparent px-0 py-0 text-sm font-semibold leading-5 text-title",
                 isUpdating && "cursor-progress",
               )}
-              style={{ width: `${formatCurrency(price).length}ch`, height: 20, padding: 0 }}
               data-cy="product-price-input"
               id="price"
               register={register}

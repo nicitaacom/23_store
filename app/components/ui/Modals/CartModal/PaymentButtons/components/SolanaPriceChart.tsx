@@ -1,7 +1,7 @@
 "use client"
 
-import { useCurrentLocale, useI18n } from "@/locales/client"
 import { useSolanaPriceChart } from "../hooks/useSolanaPriceChart"
+import { useCurrentLocale, useI18n } from "@/locales/client"
 
 // http://localhost:6006/?path=/story/commerce-checkout--cart
 export function SolanaPriceChart() {

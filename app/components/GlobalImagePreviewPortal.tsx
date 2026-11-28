@@ -5,8 +5,8 @@ import Image from "next/image"
 import { AnimatePresence, motion } from "framer-motion"
 import { IoClose } from "react-icons/io5"
 
-import { OrganicCanvasBackground } from "./OrganicCanvasBackground"
 import { BodyPortal } from "./BodyPortal"
+import { OrganicCanvasBackground } from "./OrganicCanvasBackground"
 import { useGlobalImagePreview } from "@/store/ui/useGlobalImagePreview"
 import { useScopedI18n } from "@/locales/client"
 

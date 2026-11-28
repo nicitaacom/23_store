@@ -1,6 +1,6 @@
 import type { Interception } from "cypress/types/net-stubbing"
 
-import { recordResource, recordVerifiedRoute, recordVerifiedServiceOperation } from "./support"
+import { postJsonInBrowser, recordResource, recordVerifiedRoute, recordVerifiedServiceOperation } from "./support"
 
 type TRunAccount = { id: string; email: string; role: string }
 type TRunAccounts = Record<"owner" | "other" | "support" | "admin", TRunAccount>
@@ -267,7 +267,7 @@ describe("weekly Stripe TEST checkout from the actual cart", function () {
           sourcePath: "app/api/create-checkout-session/route.ts",
           functionName: "POST",
           callName: "supabase-select",
-          fingerprint: "supabaseAdmin .from(\"23_products\") .select(\"id, translations, price, img_url, variants\") .in(\"id\", productIds)",
+          fingerprint: "supabaseAdmin .from(\"23_products\") .select(\"id, translations, price, on_stock, img_url, variants\") .in(\"id\", productIds)",
           requestId: String(applicationRequestId),
           scenarioId,
           resourceId: product?.id,
@@ -289,16 +289,13 @@ describe("weekly Stripe TEST checkout from the actual cart", function () {
             cy.contains(expectedName, { timeout: 30000 }).should("be.visible")
           }))
       })
-      .then(() => cy.request({
-        method: "POST",
-        url: "/api/verify-payment",
-        body: { session_id: sessionId },
-        failOnStatusCode: false,
-      }).then(response => cy.wait<{ session_id: string }, { valid: boolean }>("@verifyUnpaidStripeCheckout").then(interception => ({ response, interception }))))
-      .then(({ response, interception }) => {
-        expect(response.status, "the application does not mark an unpaid Stripe session as paid").to.equal(400)
-        expect(response.body).to.deep.equal({ valid: false })
-        const stripeRequestId = response.headers["x-stripe-request-id"]
+      .then(() => cy.visit("/en/"))
+      .then(() => postJsonInBrowser("/api/verify-payment", JSON.stringify({ session_id: sessionId })))
+      .then(() => cy.wait<{ session_id: string }, { valid: boolean }>("@verifyUnpaidStripeCheckout"))
+      .then(interception => {
+        expect(interception.response?.statusCode, "the application does not mark an unpaid Stripe session as paid").to.equal(400)
+        expect(interception.response?.body).to.deep.equal({ valid: false })
+        const stripeRequestId = getHeader(interception, "x-stripe-request-id")
         expect(stripeRequestId, "server exposes Stripe's actual payment-status read request id").to.be.a("string")
         return recordVerifiedRoute({
           method: "POST",
@@ -323,19 +320,15 @@ describe("weekly Stripe TEST checkout from the actual cart", function () {
   })
 
   it("explains malformed cart input before making any Stripe request", () => {
+    cy.visit("/en/")
     cy.intercept("POST", "/api/create-checkout-session").as("rejectMalformedStripeCheckout")
 
-    return cy.request({
-      method: "POST",
-      url: "/api/create-checkout-session",
-      body: { products: "not a cart", email: accounts.owner.email },
-      failOnStatusCode: false,
-    }).then(response => cy.wait<{ products: string }, { error: string }>("@rejectMalformedStripeCheckout")
-      .then(interception => ({ response, interception })))
-      .then(({ response, interception }) => {
-        expect(response.status).to.equal(400)
-        expect(response.body.error).to.equal("Your cart is empty or has invalid item details. Review the items before starting payment.")
-        expect(response.headers).not.to.have.property("x-stripe-request-id")
+    postJsonInBrowser("/api/create-checkout-session", JSON.stringify({ products: "not a cart", email: accounts.owner.email }))
+    return cy.wait<{ products: string }, { error: string }>("@rejectMalformedStripeCheckout")
+      .then(interception => {
+        expect(interception.response?.statusCode).to.equal(400)
+        expect(interception.response?.body.error).to.equal("Your cart is empty or has invalid item details. Review the items before starting payment.")
+        expect(interception.response?.headers).not.to.have.property("x-stripe-request-id")
         return recordVerifiedRoute({
           method: "POST",
           route: "/api/create-checkout-session",
@@ -446,7 +439,7 @@ describe("weekly Stripe TEST checkout from the actual cart", function () {
               sourcePath: "app/api/create-checkout-session/route.ts",
               functionName: "POST",
               callName: "supabase-select",
-              fingerprint: "supabaseAdmin .from(\"23_products\") .select(\"id, translations, price, img_url, variants\") .in(\"id\", productIds)",
+              fingerprint: "supabaseAdmin .from(\"23_products\") .select(\"id, translations, price, on_stock, img_url, variants\") .in(\"id\", productIds)",
               requestId: String(applicationRequestId),
               scenarioId,
               resourceId: createdProduct.id,

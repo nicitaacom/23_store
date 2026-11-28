@@ -6,6 +6,7 @@ import { twMerge } from "tailwind-merge"
 
 import { Button } from ".."
 import { categoryViewsSDK } from "@/sdk/CategoryViewsSDK/CategoryViewsSDK"
+import { getCartQuantityForVariant } from "@/utils/cartProducts"
 import { useAnonCategoryViewsStore } from "@/store/categories/useAnonCategoryViewsStore"
 import useCartStore from "@/store/user/cartStore"
 import { useScopedI18n } from "@/locales/client"
@@ -16,25 +17,27 @@ interface AddToCartButtonProps {
   categoryId?: string | null
   className?: string
   variantId?: string | null
+  stock?: number
 }
 /**
  *
  * @deprecated
  */
 // http://localhost:6006/?path=/story/ui-controls-selectioncontrols--selection
-export function AddToCartButton({ productId, categoryId, className, variantId }: AddToCartButtonProps) {
+export function AddToCartButton({ productId, categoryId, className, variantId, stock }: AddToCartButtonProps) {
   const t = useScopedI18n("product")
   const cartStore = useCartStore()
   const { user } = useUser()
   const { addView } = useAnonCategoryViewsStore()
+  const atStockLimit = stock !== undefined && getCartQuantityForVariant(cartStore.products, productId, variantId) + 1 > stock
 
   const handleAddToCart = useCallback(() => {
-    cartStore.increaseProductQuantity(productId, variantId ?? null)
+    if (!cartStore.increaseProductQuantity(productId, variantId, null, stock)) return
     if (!categoryId) return
     if (user) categoryViewsSDK.incrementDBCategoryView({ category_id: categoryId, delta: 3 }).catch(() => {})
     else addView(categoryId, 3)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [productId, variantId, categoryId, user])
+  }, [productId, variantId, categoryId, stock, user])
 
   return (
     <Button
@@ -43,6 +46,7 @@ export function AddToCartButton({ productId, categoryId, className, variantId }:
       variant="success"
       size="md"
       rounded="lg"
+      disabled={atStockLimit}
       shadow="sm"
       rightIcon={<BsCart3 className="text-lg" />}
       onClick={handleAddToCart}>

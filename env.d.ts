@@ -4,12 +4,9 @@ declare global {
       NEXT_PUBLIC_PRODUCTION_URL: string
 
       NEXT_PUBLIC_SUPABASE_URL: string
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: string
-      SUPABASE_SERVICE_ROLE_KEY: string
-      SUPABASE_SECRET_KEY?: string
-      STORAGE_LEGACY_SUPABASE_ORIGINS: string
-      SUPABASE_DATABASE_ALLOWANCE_BYTES: string
-      SUPABASE_STORAGE_ALLOWANCE_BYTES: string
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: string
+      SUPABASE_SECRET_KEY: string
+
 
       UPSTASH_REDIS_REST_URL: string
       UPSTASH_REDIS_REST_TOKEN: string
@@ -39,8 +36,7 @@ declare global {
 
       NEXT_STRIPE_SECRET_KEY: string
 
-      NEXT_RESEND_SECRET: string
-      RESEND_SECRET?: string
+      RESEND_SECRET: string
 
       NEXT_PUBLIC_SUPPORT_EMAIL: string
       NEXT_PUBLIC_SUPPORT_NOTIFICATION_EMAIL: string
@@ -49,7 +45,6 @@ declare global {
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: string
       TURNSTILE_SECRET_KEY: string
       YANDEX_GEOCODING_API_KEY: string
-      NEXT_PUBLIC_YANDEX_GEOCODING_API_KEY: string
 
 
       PINECONE_INDEX: string
@@ -88,6 +83,7 @@ declare global {
       STORAGE_CLEANUP_ENABLED: string
       R2_ACCOUNT_STANDARD_ONLY: string
 
+      NEXT_PUBLIC_E2E: string
       E2E_SUITE: string
       E2E_BASE_URL: string
       E2E_RUN_ID: string

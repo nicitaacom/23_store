@@ -86,7 +86,7 @@ async function fetchFakeShopProducts() {
 async function resolveOwnerId() {
   const supabase = createRouteHandlerClient(
     { cookies },
-    { supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL, supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY },
+    { supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL, supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY },
   )
   const {
     data: { user },
@@ -104,7 +104,7 @@ export async function GET() {
 
   const supabase = createRouteHandlerClient(
     { cookies },
-    { supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL, supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY },
+    { supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL, supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY },
   )
   const ownerFragment = ownerId.replace(/-/g, "").slice(0, 12)
   const response = await supabase
@@ -142,7 +142,7 @@ export async function POST(req: Request) {
 
   const supabase = createRouteHandlerClient(
     { cookies },
-    { supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL, supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY },
+    { supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL, supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY },
   )
   const response = await supabase.from("23_products").insert(products).select("id")
 

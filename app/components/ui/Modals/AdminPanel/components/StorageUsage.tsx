@@ -37,7 +37,7 @@ function Bar({ ratio, tone = "meter" }: { ratio: number; tone?: "meter" | "compa
   const width = ratio <= 0 ? "0%" : `${Math.min(100, Math.max(ratio * 100, 2))}%`
   return (
     <div className="h-2.5 overflow-hidden rounded-full bg-foreground/70">
-      <div className={`h-full rounded-full ${tone === "compare" ? "bg-brand" : fillClass(ratio)}`} style={{ width }} />
+      <div style={{ width }} className={`h-full rounded-full ${tone === "compare" ? "bg-brand" : fillClass(ratio)}`} />
     </div>
   )
 }
@@ -49,13 +49,13 @@ function Ring({ ratio }: { ratio: number }) {
   const dash = circumference * shown
   return (
     <svg className={`h-28 w-28 ${ratio >= 1 ? "text-danger" : ratio >= WARN_AT ? "text-warning" : "text-brand"}`} viewBox="0 0 120 120" aria-hidden>
-      <circle cx="60" cy="60" r={radius} className="fill-none stroke-current opacity-20" strokeWidth="10" />
+      <circle className="fill-none stroke-current opacity-20" cx="60" cy="60" r={radius} strokeWidth="10" />
       {shown > 0 && (
         <circle
+          className="fill-none stroke-current"
           cx="60"
           cy="60"
           r={radius}
-          className="fill-none stroke-current"
           strokeWidth="10"
           strokeLinecap="round"
           strokeDasharray={`${dash} ${circumference - dash}`}

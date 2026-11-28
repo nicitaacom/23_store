@@ -9,12 +9,12 @@ export async function getRunOwnedUser(request: Request, runId: unknown): Promise
   }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  if (!supabaseUrl || !anonKey) {
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  if (!supabaseUrl || !publishableKey) {
     return { response: NextResponse.json({ error: "The account service is unavailable." }, { status: 503 }) }
   }
 
-  const supabase = createClient(supabaseUrl, anonKey, { auth: { autoRefreshToken: false, persistSession: false } })
+  const supabase = createClient(supabaseUrl, publishableKey, { auth: { autoRefreshToken: false, persistSession: false } })
   const { data, error } = await supabase.auth.getUser(token)
   if (error || !data.user) {
     return { response: NextResponse.json({ error: "The run account session is invalid." }, { status: 401 }) }

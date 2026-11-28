@@ -15,17 +15,20 @@ dark style for the AdminPanel forms. `MessageInput` is a chat-specific textarea,
 
 ### MessageInput.tsx
 
-The shared chat composer for BOTH the customer chat window and the support reply footer. Value + image
-live in `useMessagesStore`. Props:
+The customer chat and support reply footer share this composer. `useMessages` holds the text,
+attachment, and pending send state. Enter inserts a newline, and Ctrl+Enter or Cmd+Enter sends.
+The textarea expands with its content up to a height that leaves room for the transcript on short screens.
+Send failures leave the draft available for retry. A successful send clears the submitted draft and
+attachment when they still match what the user sent.
 
-- `placeholder?` — textarea placeholder (defaults to "Type a new message...").
-- `onSend?(messageBody, image)` — when set, the composer clears its value, resets height, and calls
-  this (the support reply path). **Omitting `onSend` runs the customer flow unchanged** —
-  `uploadImagesAndSendMessage` with the same arguments as before.
+- `placeholder?` sets the input label and placeholder. It defaults to the localized customer chat prompt.
+- `autoFocus?` defaults to `true`. The customer chat manages focus when opening and closing its panel.
+- `disabled?` disables editing and sending while the conversation is loading.
+- `onSend?(messageBody, image)` sends a support reply. Omit it to use `uploadImagesAndSendMessage` for customer messages.
 
 ```tsx
 // customer chat window
-<MessageInput placeholder={t("message_placeholder")} />
+<MessageInput autoFocus={false} disabled={isLoading} placeholder={t("message_placeholder")} />
 // support reply
 <MessageInput onSend={handleSend} placeholder={t("reply_placeholder")} />
 ```

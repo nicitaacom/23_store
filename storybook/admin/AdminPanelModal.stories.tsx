@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { useLoading } from "@/store/ui/useLoading";
-import { HttpResponse, http } from "../mocks/requestHandlers";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { fixtureCategories, headphonesProduct } from "../fixtures";
+import { HttpResponse, http } from "../mocks/requestHandlers";
+import { useLoading } from "@/store/ui/useLoading";
 import { AdminPanelModal } from "@/components/ui/Modals/AdminPanel/AdminPanelModal";
 
 const meta = {

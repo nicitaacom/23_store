@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
-import { HttpResponse, http } from "../mocks/requestHandlers"
 import { expect, waitFor, within } from "storybook/test"
 
+import { HttpResponse, http } from "../mocks/requestHandlers"
 import { AuthModal } from "@/[locale]/(auth)/AuthModal/AuthModal"
 import { OpenSupportChatButton } from "@/[locale]/(site)/support/components/OpenSupportChatButton"
 import { UTMTracker } from "@/[locale]/UTMTracker"

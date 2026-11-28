@@ -66,4 +66,34 @@ For other templates, change the text `Verify your email on jokik` and `Verify em
 
 <br/>
 
-[Provider callback URLs](dev_readme-self-hosted-supabase.md#public-supabase-endpoint)
+### Providers
+
+`Email` `Google` `Github`
+
+![supbase-providers](https://i.imgur.com/4ygbhD2.png)
+
+<details> <summary><b>URL configuration</b></summary>
+
+```
+
+Site url - https://23-store.vercel.app
+
+http://localhost:3023/\*\*
+
+https://23-store.vercel.app/auth/callback/credentials
+
+https://23-store.vercel.app/?modal=AuthModal&variant=resetPassword&code=**
+
+https://23-store.vercel.app/error?error_description=**
+
+https://23-store.vercel.app/**
+
+https://23-store.vercel.app/auth/callback/oauth?provider=**
+
+https://www.jokik.fi/**
+
+```
+
+</details>
+
+<br/>

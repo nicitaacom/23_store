@@ -7,10 +7,8 @@ and hardcoded dark-only hex with off-brand violet/slate (the message thread). Th
 loaded". This doc is the single place that writes down the ONE look every support surface now shares,
 with a copy-paste class string per pattern so a new support component matches without guessing.
 
-Reference: the AdminPanel modal (`app/components/ui/Modals/AdminPanel`) — gradient header, brand-green
-accents, uppercase micro-labels, framer-motion springs. We do NOT copy it blindly; we reuse its recipes.
-
-Accent is brand green (`success-accent`). The violet / slate / dark-hex family is gone from support.
+The support dashboard uses the AdminPanel header and status styles. The customer chat uses a flat
+header, a neutral surface, and `info` for focus outlines and the sender's message tint.
 
 ## 1. Where each surface lives
 
@@ -34,11 +32,14 @@ Accent is brand green (`success-accent`). The violet / slate / dark-hex family i
 
 ### Panel surfaces
 
-- Chat window / modal-like panels: `bg-modal-surface` — `SupportButtonDropdown` shell.
+- Customer chat uses `bg-background` on the panel and `border-border-color/25`
+  on its dividers. The header and composer keep their height while the transcript fills the middle
+  and scrolls independently. On short phones the panel fills the viewport and respects safe areas.
+- Modal-like panels use `bg-modal-surface`.
 - Dashboard sidebar shell: `bg-foreground/5` inside `rounded-lg border border-border-color/35`.
 - Full-screen states + contact cards: `bg-foreground/35`.
 
-### Gradient header (thread + chat window)
+### Dashboard thread header
 
 Wrap the header in `OrganicCanvasBackground` (find it at `app/components/OrganicCanvasBackground.tsx`):
 
@@ -46,9 +47,9 @@ Wrap the header in `OrganicCanvasBackground` (find it at `app/components/Organic
 <OrganicCanvasBackground
   className="overflow-hidden border-b border-border-color/30 bg-[radial-gradient(circle_at_top_left,rgba(63,224,107,0.12),transparent_30%),linear-gradient(135deg,rgba(17,20,26,0.98),rgba(23,29,38,0.96))]"
   parentClassName="relative flex items-center justify-between gap-3 px-3 py-3 tablet:px-4"
-  particleCount={3}          // 2 for the smaller chat window
+  particleCount={3}
   brandHsl="137, 82%, 52%"
-  verticalOverflow={18}>     // 12 for the smaller chat window
+  verticalOverflow={18}>
 ```
 
 The gradient is a fixed dark radial — text/icons on it use white / `text-success-accent` tokens, not
@@ -71,24 +72,26 @@ Same shape, swap the color: `border-<color>/20-30 bg-<color>/10-12 text-<color>`
 "rounded border border-danger/30 bg-danger/12 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-danger"
 ```
 
-### Accent icon button (send, close)
+### Chat actions
 
-```
-flex h-8 w-8 shrink-0 items-center justify-center rounded border border-success-accent/30 bg-success-accent/10 text-success-accent transition-colors duration-150 hover:bg-success-accent/15 disabled:cursor-not-allowed disabled:opacity-45
-```
+The send button uses `bg-title text-background` when enabled and `bg-foreground/50 text-subTitle`
+when disabled. Close actions use `text-subTitle hover:bg-foreground/40 hover:text-title`.
+Both use 44px targets and visible focus outlines. Enter starts a new line and Ctrl+Enter or Cmd+Enter sends.
 
 ### Message bubbles (`MessageBox`)
 
 ```tsx
 // own
-"rounded-br border-success-accent/30 bg-success-accent/12 text-title shadow-compact"
+"rounded-br-sm border-info/20 bg-info/10 text-title"
 // foreign
-"rounded-bl border-border-color/30 bg-background/70 text-title shadow-compact"
+"rounded-bl-sm border-border-color/20 bg-foreground/30 text-title"
 ```
 
 ### Scroll area
 
 Long lists / threads use the shared `.panel-scroll` utility (defined in `globals.css`).
+The customer transcript follows new messages when the reader is near the bottom. Sending a message
+also scrolls to the latest entry.
 
 ## 4. Motion (framer-motion)
 
@@ -96,8 +99,8 @@ Small elements 75–150ms; bigger surfaces need longer — a larger surface take
 
 | Element | Pattern | Timing |
 | --- | --- | --- |
-| Chat window panel | `AnimatePresence` + `motion.div` (opacity/y/scale) | spring stiffness 380, damping 32 (~200ms) |
-| New-message pop-in | `MessageBox` root `motion.li`, guarded so initial load never animates | duration 0.12s easeOut |
+| Chat window panel | `motion.div` moves 4px on open | duration 150ms |
+| New-message pop-in | `MessageBox` root `motion.li` animates new arrivals | duration 0.12s easeOut |
 | Ticket-row re-sort | `SidebarTicketRow` `motion.li layout="position"` inside `AnimatePresence mode="popLayout"` | layout spring stiffness 420, damping 34 (~150ms) |
 
-Badges and headers stay static. Existing 150ms CSS hover transitions stay CSS.
+The customer panel and new-message animation respect reduced-motion preferences.

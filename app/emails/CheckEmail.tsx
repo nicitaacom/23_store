@@ -98,11 +98,11 @@ export function CheckEmail({
                 marginBottom: "24px",
               }}>
               <Img
+                style={{ display: "block", margin: "0 auto 16px" }}
                 src={new URL("joki-light.png", JOKI_STOREFRONT).href}
                 alt="Joki"
                 width="135"
                 height="32"
-                style={{ display: "block", margin: "0 auto 16px" }}
               />
               <Heading style={{ lineHeight: "1.3" }} className="m-0 text-[28px] font-bold text-title text-center">
                 {orderConfirmed}

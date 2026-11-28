@@ -438,7 +438,7 @@ describe("monthly real-service personalization storage", function () {
                 sourcePath: "app/api/create-checkout-session/route.ts",
                 functionName: "POST",
                 callName: "supabase-select",
-              fingerprint: "supabaseAdmin .from(\"23_products\") .select(\"id, translations, price, img_url, variants\") .in(\"id\", productIds)",
+              fingerprint: "supabaseAdmin .from(\"23_products\") .select(\"id, translations, price, on_stock, img_url, variants\") .in(\"id\", productIds)",
                 requestId: String(applicationRequestId),
                 scenarioId: "checkout-stripe",
                 resourceId: fixture.id,

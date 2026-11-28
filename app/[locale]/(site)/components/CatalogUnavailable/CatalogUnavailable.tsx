@@ -31,7 +31,7 @@ export function CatalogUnavailable({ databaseMessage, databaseStatus, autoRecove
         <p className="max-w-lg text-sm text-subTitle">
           {t("catalog_development_hint", {
             urlVariable: "NEXT_PUBLIC_SUPABASE_URL",
-            keyVariable: "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            keyVariable: "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
           })}
         </p>
       )}

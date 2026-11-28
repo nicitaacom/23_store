@@ -1,146 +1,121 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-import { FiSend } from "react-icons/fi"
+import { useId, useRef, useState } from "react"
+import { FiArrowUp } from "react-icons/fi"
 import { twMerge } from "tailwind-merge"
 
+import { useSupportComposerEffects } from "./hooks/useSupportComposerEffects"
 import { getUserId } from "@/utils/getUserId"
 import { uploadImagesAndSendMessage } from "@/functions/support/uploadImagesAndSendMessage"
 import { useI18n } from "@/locales/client"
 import { useMessages } from "@/store/ui/useMessages"
-import { useSupportPrefilledMessage } from "@/store/ui/useSupportPrefilledMessage"
 import useToast from "@/store/ui/useToast"
 import { PastedImagePreview } from "@/components/SupportButton/components/PastedImagePreview"
 
 interface MessageInputProps {
+  autoFocus?: boolean
   className?: string
+  disabled?: boolean
   placeholder?: string
-  /** When set, the composer clears itself and calls this instead of the customer send flow (support reply path). */
   onSend?: (messageBody: string, image: File | null) => Promise<void>
 }
 
-// http://localhost:6006/?path=/story/support-supportexample--closed-button
-export function MessageInput({ className, placeholder, onSend }: MessageInputProps) {
+// http://localhost:6006/?path=/story/ui-inputs-messageinput--message
+export function MessageInput({ autoFocus = true, className, disabled, placeholder, onSend }: MessageInputProps) {
   const t = useI18n()
-  const { messageBodyValue, setMessageBodyValue, image } = useMessages()
-  const { message: prefilledMessage, clear: clearPrefilledMessage } = useSupportPrefilledMessage()
-  const [height, setHeight] = useState(52)
-  const [prevMessageBodyValue, setPrevMessageBodyValue] = useState(messageBodyValue)
-
+  const { messageBodyValue, setMessageBodyValue, image, isSendingMessage } = useMessages()
+  const [hasSendError, setHasSendError] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
-  const userId = getUserId()
+  const shortcutsId = useId()
 
-  // "Request a category" (CategoryPillBar) writes the text here, opens the chat window and this seeds
-  // the composer with it exactly once - never over typed text.
-  useEffect(() => {
-    if (!prefilledMessage) return
-    if (!messageBodyValue.trim().length) setMessageBodyValue(prefilledMessage)
-    clearPrefilledMessage()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prefilledMessage])
-
-  if (messageBodyValue !== prevMessageBodyValue) {
-    setPrevMessageBodyValue(messageBodyValue)
-    const lineCount = messageBodyValue.split("\n").length
-    setHeight(Math.max(42, 42 + (lineCount - 1) * 24))
-  }
+  useSupportComposerEffects(textareaRef, messageBodyValue, !onSend)
 
   async function submitMessage() {
-    if (!messageBodyValue.trim().length && !image) return
+    const draft = useMessages.getState()
+    const messageBody = draft.messageBodyValue.trim()
+    if (disabled || draft.isSendingMessage || (!messageBody && !draft.image)) return
 
-    if (onSend) {
-      const messageBody = messageBodyValue.trim()
-      try {
-        await onSend(messageBody, image)
-        setMessageBodyValue("")
-        setHeight(36)
-      } catch (error) {
-        console.error("Support reply failed", error)
-        useToast.getState().show("error", t("message.error.not_saved_title"), t("message.error.not_saved_body"))
-      }
-      return
-    }
+    const submittedFrom = textareaRef.current
+    useMessages.setState({ isSendingMessage: true })
+    setHasSendError(false)
 
     try {
-      await uploadImagesAndSendMessage(t, setHeight, messageBodyValue.trim(), userId, textareaRef)
-    } catch (error) {
-      console.error("Support message submission failed", error)
-      useToast.getState().show("error", t("message.error.not_saved_title"), t("message.error.not_saved_body"))
-    }
-  }
-
-  const handleKeyDown = async (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === "Enter") {
-      if (event.shiftKey) {
-        event.preventDefault()
-
-        const cursorPosition = event.currentTarget.selectionStart
-        const beforeText = messageBodyValue.slice(0, cursorPosition)
-        const afterText = messageBodyValue.slice(cursorPosition)
-        const newValue = `${beforeText}\n${afterText}`
-        setMessageBodyValue(newValue)
-
-        setTimeout(() => {
-          if (textareaRef.current) {
-            textareaRef.current.selectionStart = textareaRef.current.selectionEnd = cursorPosition + 1
-            ensureCursorVisibility(textareaRef.current)
-            textareaRef.current.scrollTop = textareaRef.current.scrollHeight
-          }
-        }, 0)
-      } else {
-        event.preventDefault()
-        await submitMessage()
+      if (onSend) {
+        await onSend(messageBody, draft.image)
+      } else if (!(await uploadImagesAndSendMessage(t, messageBody, getUserId(), draft.image))) {
+        setHasSendError(true)
+        return
       }
+
+      useMessages.setState(current => ({
+        messageBodyValue:
+          (!onSend || textareaRef.current === submittedFrom) && current.messageBodyValue === draft.messageBodyValue
+            ? ""
+            : current.messageBodyValue,
+        image: current.image === draft.image ? null : current.image,
+      }))
+    } catch {
+      setHasSendError(true)
+      useToast.getState().show("error", t("message.error.not_saved_title"), t("message.error.not_saved_body"))
+    } finally {
+      useMessages.setState({ isSendingMessage: false })
     }
   }
 
-  const handleChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setMessageBodyValue(event.target.value)
-  }
+  function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) return
+    if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
 
-  function ensureCursorVisibility(textarea: HTMLTextAreaElement) {
-    const lineHeight = 24
-    const { clientHeight, scrollTop } = textarea
-    const cursorPosition = textarea.selectionStart
-    const cursorLine = textarea.value.substring(0, cursorPosition).split("\n").length
-    const topLineVisible = Math.ceil(scrollTop / lineHeight) + 1
-    const bottomLineVisible = topLineVisible + Math.floor(clientHeight / lineHeight) - 1
-
-    if (cursorLine < topLineVisible || cursorLine > bottomLineVisible) {
-      const newScrollTop = (cursorLine - Math.floor(clientHeight / lineHeight)) * lineHeight
-      textarea.scrollTop = newScrollTop
-    }
+    event.preventDefault()
+    if (!event.repeat) void submitMessage()
   }
 
   return (
-    <div className="w-full border-t border-border-color/35 bg-modal-surface px-2 py-2">
+    <div className="w-full shrink-0 border-t border-border-color/25 px-3 pb-2 pt-3">
       <PastedImagePreview />
-      <div className="support-composer flex items-end gap-1.5 rounded-xl border border-border-color/25 bg-foreground/30 px-2.5 py-2 shadow-compact transition-colors duration-150 focus-within:border-brand/40 focus-within:bg-foreground/45 laptop:gap-2 laptop:px-4 laptop:py-2.5">
+      <div className="support-composer flex items-end gap-2 rounded-lg border border-border-color/40 bg-foreground/20 p-1.5 transition-colors focus-within:border-info focus-within:ring-1 focus-within:ring-info">
         <textarea
-          style={{
-            overflowY: "auto",
-            height: `${height}px`,
-          }}
           className={twMerge(
-            "hide-scrollbar min-h-[24px] w-full resize-none bg-transparent py-1 text-sm leading-6 text-title outline-none placeholder:text-subTitle/55 focus-visible:!outline-none",
+            "panel-scroll min-h-[44px] max-h-[min(7rem,28dvh)] min-w-0 flex-1 resize-none overflow-y-auto bg-transparent px-2 py-2 text-base leading-6 text-title outline-none placeholder:text-subTitle focus-visible:!outline-none laptop:text-sm",
             className,
           )}
+          aria-label={placeholder ?? t("support.message_placeholder")}
+          aria-describedby={shortcutsId}
           data-cy="support-message-input"
+          disabled={disabled}
           ref={textareaRef}
-          placeholder={placeholder ?? "Type a new message..."}
+          rows={1}
+          placeholder={placeholder ?? t("support.message_placeholder")}
           value={messageBodyValue}
-          onChange={handleChange}
+          onChange={event => setMessageBodyValue(event.target.value)}
           onKeyDown={handleKeyDown}
-          autoFocus></textarea>
+          autoFocus={autoFocus}
+        />
         <button
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-success-accent/30 bg-success-accent/15 text-success-accent transition-colors duration-150 hover:bg-success-accent/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success-accent/70 disabled:cursor-not-allowed disabled:opacity-45"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-title text-background transition-opacity enabled:hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-info disabled:bg-foreground/50 disabled:text-subTitle"
           aria-label={t("common.send_message")}
+          aria-keyshortcuts="Control+Enter Meta+Enter"
           data-cy="support-message-send"
-          disabled={!messageBodyValue.trim().length && !image}
-          onClick={submitMessage}
+          disabled={disabled || isSendingMessage || (!messageBodyValue.trim() && !image)}
+          onClick={() => void submitMessage()}
           type="button">
-          <FiSend size={16} />
+          {isSendingMessage ? (
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" aria-hidden="true" />
+          ) : (
+            <FiArrowUp aria-hidden="true" size={20} />
+          )}
         </button>
+      </div>
+      {hasSendError && (
+        <p className="mt-1.5 px-1 text-xs font-medium text-danger" role="alert">
+          {t("message.error.not_saved_title")}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 px-1 pt-1.5 text-xs">
+        <p className="sr-only text-subTitle [@media(pointer:fine)]:not-sr-only" id={shortcutsId}>
+          {t("support.composer_shortcuts", { send: "Ctrl/⌘ + Enter", newline: "Enter" })}
+        </p>
+        <p className="text-subTitle" role="status">{isSendingMessage && t("support.sending_message")}</p>
       </div>
     </div>
   )

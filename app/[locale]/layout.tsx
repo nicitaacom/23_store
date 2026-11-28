@@ -59,7 +59,7 @@ export default async function RootLayout({
   let roles: string[] = []
   let preferredLanguage: TLocaleTag | null = null
   if (normalizedUser?.id) {
-    const { data } = await supabase.from("23_users").select("*").eq("id", normalizedUser.id).single()
+    const { data } = await supabase.from("23_users").select("roles, preferred_language").eq("id", normalizedUser.id).single()
     roles = data?.roles ?? []
     const accountLanguage = data?.preferred_language
     preferredLanguage = isLocaleTag(accountLanguage) ? accountLanguage : null

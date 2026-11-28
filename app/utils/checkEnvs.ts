@@ -3,6 +3,7 @@ import { createHash, createHmac } from "node:crypto"
 import type { TKeyCheckReport } from "@/ts/types/TKeyCheckReport"
 import type { TKeyProbe } from "@/ts/types/TKeyProbe"
 import { parseTinifyApiKeys } from "@/utils/parseTinifyApiKeys"
+import { supabaseApiKeyHeaders } from "@/libs/supabase/apiKeyHeaders"
 
 /** Skip the pre-push run when the last green run is newer than this. */
 export const PUSH_CHECK_EVERY_DAYS = 3
@@ -99,32 +100,32 @@ function checkNumber(value: string): string | null {
 /* ── live probes ──────────────────────────────────────────────────────────────────────────────── */
 
 /**
- * `/auth/v1/settings`, not `/rest/v1/`. PostgREST's root now answers an anon key with
+ * `/auth/v1/settings`, not `/rest/v1/`. PostgREST's root can reject a publishable key with
  * `401 Only the service_role API key can be used for this endpoint`, so the root reports a perfectly
- * good anon key as revoked. The auth settings are what the browser reads with this key anyway.
+ * good publishable key as revoked. The auth settings are what the browser reads with this key anyway.
  */
-async function checkSupabaseAnonKey(anonKey: string): Promise<string | null> {
+async function checkSupabasePublishableKey(publishableKey: string): Promise<string | null> {
   const supabaseUrl = readKey("NEXT_PUBLIC_SUPABASE_URL")
   if (!supabaseUrl) return "needs NEXT_PUBLIC_SUPABASE_URL"
 
-  const { status, body } = await requestKey(`${supabaseUrl}/auth/v1/settings`, { headers: { apikey: anonKey } })
+  const { status, body } = await requestKey(`${supabaseUrl}/auth/v1/settings`, { headers: { apikey: publishableKey } })
 
   return status === 200 ? null : describeStatus(status, body)
 }
 
-async function checkSupabaseServiceRoleKey(serviceRoleKey: string): Promise<string | null> {
+async function checkSupabaseSecretKey(secretKey: string): Promise<string | null> {
   const supabaseUrl = readKey("NEXT_PUBLIC_SUPABASE_URL")
   if (!supabaseUrl) return "needs NEXT_PUBLIC_SUPABASE_URL"
 
   const { status, body } = await requestKey(`${supabaseUrl}/auth/v1/admin/users?page=1&per_page=1`, {
-    headers: { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}` },
+    headers: supabaseApiKeyHeaders(secretKey),
   })
 
   return status === 200 ? null : describeStatus(status, body)
 }
 
 /**
- * Only that the host is up and serving Supabase. Any HTTP answer proves that, so a revoked anon key
+ * Only that the host is up and serving Supabase. Any HTTP answer proves that, so a revoked publishable key
  * fails on its own line instead of reporting the URL as broken too.
  */
 async function checkSupabaseUrl(supabaseUrl: string): Promise<string | null> {
@@ -285,10 +286,15 @@ async function checkTinifyApiKeyArr(rawApiKeys: string): Promise<string | null> 
  * STS GetCallerIdentity signed by hand with SigV4. The AWS SDK would need a different client in every
  * project (lambda here, S3 in 26, scheduler in 14), while this one function copies over unchanged.
  */
+function checkAwsAccessKeyId(accessKeyId: string): string | null {
+  return /^[A-Z0-9]{20}$/.test(accessKeyId) ? null : "must hold a 20-character AWS access key ID"
+}
+
 async function checkAwsSecretAccessKey(secretAccessKey: string): Promise<string | null> {
   const accessKeyId = readKey("AWS_ACCESS_KEY_ID")
   const region = readKey("NEXT_PUBLIC_AWS_REGION") || "eu-central-1"
   if (!accessKeyId) return "needs AWS_ACCESS_KEY_ID"
+  if (secretAccessKey.length !== 40) return "must hold a 40-character AWS secret access key"
 
   const host = `sts.${region}.amazonaws.com`
   const requestBody = "Action=GetCallerIdentity&Version=2011-06-15"
@@ -309,12 +315,9 @@ async function checkAwsSecretAccessKey(secretAccessKey: string): Promise<string 
   ].join("\n")
 
   const scope = `${dateStamp}/${region}/sts/aws4_request`
-  const stringToSign = [
-    "AWS4-HMAC-SHA256",
-    amzDate,
-    scope,
-    createHash("sha256").update(canonicalRequest).digest("hex"),
-  ].join("\n")
+  const stringToSign = ["AWS4-HMAC-SHA256", amzDate, scope, createHash("sha256").update(canonicalRequest).digest("hex")].join(
+    "\n",
+  )
 
   const dateKey = createHmac("sha256", `AWS4${secretAccessKey}`).update(dateStamp).digest()
   const regionKey = createHmac("sha256", dateKey).update(region).digest()
@@ -352,29 +355,54 @@ async function checkProductionUrl(productionUrl: string): Promise<string | null>
  * next push instead of going unchecked forever.
  */
 export const KEY_PROBES: TKeyProbe[] = [
-  { name: "STORAGE_PROVIDER", tier: "shape", optional: true, check: value => ["supabase", "r2"].includes(value) ? null : "must be supabase or r2" },
-  { name: "STORAGE_MIGRATION_PAUSED", tier: "shape", optional: true, check: value => ["true", "false"].includes(value) ? null : "must be true or false" },
-  { name: "STORAGE_CLEANUP_ENABLED", tier: "shape", optional: true, check: value => ["true", "false"].includes(value) ? null : "must be true or false" },
+  {
+    name: "STORAGE_PROVIDER",
+    tier: "shape",
+    optional: true,
+    check: value => (["supabase", "r2"].includes(value) ? null : "must be supabase or r2"),
+  },
+  {
+    name: "STORAGE_MIGRATION_PAUSED",
+    tier: "shape",
+    optional: true,
+    check: value => (["true", "false"].includes(value) ? null : "must be true or false"),
+  },
+  {
+    name: "STORAGE_CLEANUP_ENABLED",
+    tier: "shape",
+    optional: true,
+    check: value => (["true", "false"].includes(value) ? null : "must be true or false"),
+  },
   { name: "STORAGE_LEGACY_SUPABASE_ORIGINS", tier: "skip", optional: true },
   { name: "NEXT_PUBLIC_R2_PUBLIC_URL", tier: "shape", requiredWhen: { name: "STORAGE_PROVIDER", value: "r2" }, check: checkUrl },
-  { name: "R2_ACCOUNT_ID", tier: "shape", requiredWhen: { name: "STORAGE_PROVIDER", value: "r2" }, check: value => /^[a-f0-9]{32}$/i.test(value) ? null : "must hold the 32-character account id" },
+  {
+    name: "R2_ACCOUNT_ID",
+    tier: "shape",
+    requiredWhen: { name: "STORAGE_PROVIDER", value: "r2" },
+    check: value => (/^[a-f0-9]{32}$/i.test(value) ? null : "must hold the 32-character account id"),
+  },
   { name: "R2_ACCESS_KEY_ID", tier: "skip", requiredWhen: { name: "STORAGE_PROVIDER", value: "r2" } },
   { name: "R2_SECRET_ACCESS_KEY", tier: "skip", requiredWhen: { name: "STORAGE_PROVIDER", value: "r2" } },
   { name: "R2_BUCKET", tier: "skip", requiredWhen: { name: "STORAGE_PROVIDER", value: "r2" } },
-  { name: "R2_ACCOUNT_STANDARD_ONLY", tier: "shape", optional: true, check: value => ["true", "false"].includes(value) ? null : "must be true or false" },
+  {
+    name: "R2_ACCOUNT_STANDARD_ONLY",
+    tier: "shape",
+    optional: true,
+    check: value => (["true", "false"].includes(value) ? null : "must be true or false"),
+  },
   { name: "CLOUDFLARE_R2_ANALYTICS_TOKEN", tier: "skip", optional: true },
   { name: "SUPABASE_DATABASE_ALLOWANCE_BYTES", tier: "shape", optional: true, check: checkNumber },
   { name: "SUPABASE_STORAGE_ALLOWANCE_BYTES", tier: "shape", optional: true, check: checkNumber },
   { name: "NEXT_PUBLIC_PRODUCTION_URL", tier: "live", check: checkProductionUrl },
 
   { name: "NEXT_PUBLIC_SUPABASE_URL", tier: "live", check: checkSupabaseUrl },
-  { name: "NEXT_PUBLIC_SUPABASE_ANON_KEY", tier: "live", check: checkSupabaseAnonKey },
-  { name: "SUPABASE_SERVICE_ROLE_KEY", tier: "live", check: checkSupabaseServiceRoleKey },
+  { name: "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", tier: "live", check: checkSupabasePublishableKey },
+  { name: "SUPABASE_SECRET_KEY", tier: "live", check: checkSupabaseSecretKey },
 
   { name: "UPSTASH_REDIS_REST_URL", tier: "shape", check: checkUrl },
   { name: "UPSTASH_REDIS_REST_TOKEN", tier: "live", check: checkUpstashRestToken },
 
-  { name: "AWS_ACCESS_KEY_ID", tier: "shape", check: value => checkPrefix(value, "AKIA") },
+  { name: "AWS_ACCESS_KEY_ID", tier: "shape", check: checkAwsAccessKeyId },
   { name: "AWS_SECRET_ACCESS_KEY", tier: "live", check: checkAwsSecretAccessKey },
   { name: "NEXT_PUBLIC_AWS_REGION", tier: "shape", check: value => checkPrefix(value, "eu-") },
 
@@ -384,7 +412,7 @@ export const KEY_PROBES: TKeyProbe[] = [
 
   { name: "NEXT_STRIPE_SECRET_KEY", tier: "live", check: checkStripeSecretKey },
 
-  { name: "NEXT_RESEND_SECRET", tier: "live", check: checkResendSecret },
+  { name: "RESEND_SECRET", tier: "live", check: checkResendSecret },
   { name: "NEXT_PUBLIC_SUPPORT_EMAIL", tier: "shape", check: checkEmail },
   { name: "NEXT_PUBLIC_SUPPORT_NOTIFICATION_EMAIL", tier: "shape", check: checkEmail },
 
@@ -509,14 +537,10 @@ export function daysSince(isoTimestamp: string | null | undefined): number | nul
  * Without the second rule one revoked key sends a message every single week until it is fixed, and a
  * report you have already read teaches you to ignore the next one.
  */
-export function shouldSendKeyAlert(
-  failingNames: string[],
-  lastAlert: { names: string[]; sentAt: string } | null,
-): boolean {
+export function shouldSendKeyAlert(failingNames: string[], lastAlert: { names: string[]; sentAt: string } | null): boolean {
   if (!lastAlert) return true
 
-  const isSameSet =
-    lastAlert.names.length === failingNames.length && failingNames.every(name => lastAlert.names.includes(name))
+  const isSameSet = lastAlert.names.length === failingNames.length && failingNames.every(name => lastAlert.names.includes(name))
   if (!isSameSet) return true
 
   const daysSinceAlert = daysSince(lastAlert.sentAt)

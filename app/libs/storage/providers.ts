@@ -8,6 +8,7 @@ import type { TBuckets } from "@/ts/types/TBuckets"
 import { isStoragePath, STORAGE_BUCKETS, storagePublicUrl } from "./references"
 import { r2Credentials, R2_UPLOAD_PREFIXES, SUPABASE_STAGING_BUCKET, SUPABASE_STAGING_MAX_BYTES, UPLOAD_SIGNATURE_SECONDS } from "./config"
 import supabaseAdmin from "@/libs/supabase/supabaseAdmin"
+import { supabaseApiKeyHeaders } from "@/libs/supabase/apiKeyHeaders"
 import type { IStorageProvider, TStorageObject, TStoragePage, TStorageProviderName, TStorageUploadSession } from "@/ts/storage"
 
 const PAGE_SIZE = 100
@@ -148,10 +149,12 @@ export class SupabaseStorageProvider implements IStorageProvider {
 
   async publish(session: TStorageUploadSession): Promise<void> {
     // Provider-side copy keeps backup bytes outside Next.js, including overwrite operations.
+    const secretKey = process.env.SUPABASE_SECRET_KEY
+    if (!secretKey) throw new Error("SUPABASE_SECRET_KEY is not configured")
     const response = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/copy`, {
       method: "POST", headers: {
-        Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`,
-        apikey: process.env.SUPABASE_SERVICE_ROLE_KEY, "Content-Type": "application/json", "x-upsert": String(session.upsert),
+        ...supabaseApiKeyHeaders(secretKey),
+        "Content-Type": "application/json", "x-upsert": String(session.upsert),
       },
       body: JSON.stringify({ bucketId: SUPABASE_STAGING_BUCKET, sourceKey: session.stagePath,
         destinationBucket: session.reference.bucket, destinationKey: session.reference.path,

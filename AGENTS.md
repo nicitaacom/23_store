@@ -25,6 +25,11 @@ Check that the rendered entry visibly starts with four spaces. For example:
     fix: block (2026-10-08_at_21-50)
 ```
 
+If a commit message includes a `🚨 TODO` section, repeat that entire section verbatim in the chat
+response after committing. Start it with the exact heading `🚨 TODO`; preserve every numbered item,
+line break, and SQL statement. Do not paraphrase, shorten, or omit the block. This applies in every
+chat.
+
 ## Engineering practices
 
 Follow DRY, SOLID, and KISS. Reuse existing helpers, keep each module focused, and choose the

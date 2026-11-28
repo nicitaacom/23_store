@@ -244,82 +244,13 @@ describe("monthly real-service catalog and cart", function () {
     cy.get(`[data-cy="product-quantity-increase-${fixture.id}-${variant.id}"]`).click()
     verifyCartSave(2)
 
-    let stockLimitViolation = false
-    cy.get(`[data-cy="product-quantity-increase-${fixture.id}-${variant.id}"]`).then($button => {
-      if ($button.is(":disabled")) return
-      stockLimitViolation = true
-      return cy.wrap($button).click().then(() => cy.wait<Interception>("@persistRunCartQuantity3", { timeout: 20000 }))
-        .then(interception => cy.task<{ cart: Record<string, unknown>; verificationReference: string }>("waitForRunCart", {
-          ownerId: accounts.owner.id,
-          expected: productCart(fixture, 3),
-        }).then(readback => {
-          expect(readback.cart).to.deep.equal(productCart(fixture, 3))
-          return recordVerifiedServiceOperation({
-            sourcePath: "app/storages/DBStorage.ts",
-            functionName: "saveProducts",
-            callName: "supabase-update",
-            requestId: String(interception.id),
-            scenarioId: "catalog-cart",
-            resourceId: fixture.id,
-            verificationReference: readback.verificationReference,
-            details: { expectedStock: variant.quantity, persistedQuantity: 3 },
-          }).then(() => cy.task("appendE2EEvidence", {
-            kind: "application-defect",
-            status: "failed",
-            scenarioId: "catalog-cart",
-            resourceId: fixture.id,
-            message: `The quantity control remained enabled beyond variant stock ${variant.quantity}; Supabase accepted quantity 3.`,
-            verificationReference: readback.verificationReference,
-            at: new Date().toISOString(),
-          }, { log: false }))
-        }))
-    })
-
-    let soldOutVariantViolation = false
-    cy.get(`[data-cy="product-variant-option-Size-Sold out"]`).then($option => {
-      if ($option.is(":disabled")) return
-      soldOutVariantViolation = true
-      return cy.wrap($option).click()
-        .then(() => cy.get(`[data-cy="add-to-cart-${fixture.id}-${soldOutVariant.id}"]`).should("be.enabled").click())
-        .then(() => cy.wait<Interception>(`@persistRunCartQuantity${stockLimitViolation ? 4 : 3}`, { timeout: 20000 }))
-        .then(interception => {
-          const expectedCart = {
-            ...productCart(fixture, stockLimitViolation ? 3 : 2),
-            ...productCart(fixture, 1, soldOutVariant),
-          }
-          return cy.task<{ cart: Record<string, unknown>; verificationReference: string }>("waitForRunCart", {
-            ownerId: accounts.owner.id,
-            expected: expectedCart,
-          }).then(readback => {
-            expect(readback.cart).to.deep.equal(expectedCart)
-            return recordVerifiedServiceOperation({
-              sourcePath: "app/storages/DBStorage.ts",
-              functionName: "saveProducts",
-              callName: "supabase-update",
-              requestId: String(interception.id),
-              scenarioId: "catalog-cart",
-              resourceId: fixture.id,
-              verificationReference: readback.verificationReference,
-              details: { soldOutVariantId: soldOutVariant.id, persistedQuantity: 1 },
-            }).then(() => cy.task("appendE2EEvidence", {
-              kind: "application-defect",
-              status: "failed",
-              scenarioId: "catalog-cart",
-              resourceId: fixture.id,
-              message: `The sold-out variant ${soldOutVariant.id} remained selectable and was added to the run-owned cart.`,
-              verificationReference: readback.verificationReference,
-              at: new Date().toISOString(),
-            }, { log: false }))
-          })
-        })
-    })
-    cy.then(() => {
-      if (stockLimitViolation || soldOutVariantViolation) {
-        throw new Error(`Cart stock behavior failed: ${[
-          stockLimitViolation ? "quantity exceeded available variant stock" : "",
-          soldOutVariantViolation ? "sold-out variant could be added" : "",
-        ].filter(Boolean).join("; ")}`)
-      }
-    })
+    cy.get(`[data-cy="product-quantity-increase-${fixture.id}-${variant.id}"]`).should("be.disabled")
+    cy.get('[data-cy="product-variant-option-Size-Sold out"]').click().should("have.attr", "aria-pressed", "true")
+    cy.get('[data-cy="request-product-replenishment"]').should("be.visible")
+    cy.get(`[data-cy="add-to-cart-${fixture.id}-${soldOutVariant.id}"]`).should("not.exist")
+    cy.task<{ cart: Record<string, unknown> }>("waitForRunCart", {
+      ownerId: accounts.owner.id,
+      expected: productCart(fixture, 2),
+    }).its("cart").should("deep.equal", productCart(fixture, 2))
   })
 })

@@ -14,8 +14,8 @@ pnpm cypress:install-browsers
 ```
 
 The legacy Cypress Node process requires `NEXT_PUBLIC_SUPABASE_URL`,
-`NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`. It receives them from the invoking
-process and never loads `.env.local`. The service-role key stays in Node and is not exposed to the
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY`. It receives them from the invoking
+process and never loads `.env.local`. The secret key stays in Node and is not exposed to the
 browser. The legacy suite has its own fixed fixtures and local-server behavior.
 
 Run it with:

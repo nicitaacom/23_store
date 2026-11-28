@@ -175,7 +175,7 @@ and messages. TEST-mode Stripe alone does not prove isolation or approval. No fl
   result being tested.
 - For email, the actual send request returns a Resend id. Verify delivery through
   `/api/e2e/resend-status`, which uses the deployed runtime credential and checks the exact run
-  account recipient, subject, and terminal provider event. Do not pass `NEXT_RESEND_SECRET` to CI.
+  account recipient, subject, and terminal provider event. Do not pass `RESEND_SECRET` to CI.
 - For storage, verify the exact downloaded public bytes and SHA-256 using the returned public URL.
   Delete through the real owner-authorized `/api/storage/delete` route. The runner must not need R2
   credentials. Cleanup signs in as the exact run account and uses a short-lived bearer token.
@@ -211,14 +211,14 @@ not wait for an animation or request spinner before the next click.
 
 The six named groups use the specs in the table below, plus the checks added for the gaps:
 
-| Group | Specs |
-| --- | --- |
-| payments | `checkout-stripe.cy.ts`, `checkout-other.cy.ts`, `payments.cy.ts` |
-| support-chat | `support-chat.cy.ts` |
-| ai-requests | `ai-tools.cy.ts`, `ai-chat-memory.cy.ts`, `ai-requests.cy.ts` |
-| products-crud | `product-create.cy.ts`, `product-edit.cy.ts`, `product-delete.cy.ts`, `product-background.cy.ts`, `product-races.cy.ts`, `catalog-cart.cy.ts`, `products-crud.cy.ts` |
-| i18n | `i18n.cy.ts` |
-| responsiveness | `responsiveness.cy.ts` |
+| Group          | Specs                                                                                                                                                                |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| payments       | `checkout-stripe.cy.ts`, `checkout-other.cy.ts`, `payments.cy.ts`                                                                                                    |
+| support-chat   | `support-chat.cy.ts`                                                                                                                                                 |
+| ai-requests    | `ai-tools.cy.ts`, `ai-chat-memory.cy.ts`, `ai-requests.cy.ts`                                                                                                        |
+| products-crud  | `product-create.cy.ts`, `product-edit.cy.ts`, `product-delete.cy.ts`, `product-background.cy.ts`, `product-races.cy.ts`, `catalog-cart.cy.ts`, `products-crud.cy.ts` |
+| i18n           | `i18n.cy.ts`                                                                                                                                                         |
+| responsiveness | `responsiveness.cy.ts`                                                                                                                                               |
 
 `products-crud.cy.ts` checks the catalog form, the search page, and admin edit and delete search, including a name match, a description-only match, and a variant label. `payments.cy.ts` opens the canceled payment screen after a real cart add. Stripe TEST session creation stays in the checkout specs, so this file does not open a second session. `ai-requests.cy.ts` checks rejected AI input before a provider call. Successful OpenAI calls stay in `ai-tools.cy.ts` and `ai-chat-memory.cy.ts`.
 

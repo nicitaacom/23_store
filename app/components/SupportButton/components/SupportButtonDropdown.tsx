@@ -1,14 +1,13 @@
 "use client"
 
-import { Fragment, useRef, useState } from "react"
+import { Fragment, RefObject, useRef, useState } from "react"
 import { BiSupport } from "react-icons/bi"
-import { IoMdClose } from "react-icons/io"
+import { FiMessageSquare, FiX } from "react-icons/fi"
 
 import { useSupportDropdownTicketClosedState } from "../hooks/useSupportDropdownTicketClosedState"
 import { DragAndDropArea } from "./DragAndDropArea/DragAndDropArea"
-import { MarkTicketAsCompletedUser } from "../components/MarkTicketAsCompletedUser"
-import { MessageBox } from "../components/MessageBox"
-import { MessageInput } from "../../ui/Inputs/MessageInput"
+import { MarkTicketAsCompletedUser } from "./MarkTicketAsCompletedUser"
+import { MessageBox } from "./MessageBox"
 import { getAnonymousId } from "@/functions/getAnonymousId"
 import { getSupportMessageDayLabel, isSupportMessageSameDay } from "@/utils/support/getSupportMessageDayLabel"
 import { useLoading } from "@/store/ui/useLoading"
@@ -19,10 +18,10 @@ import { useScrollToBottom } from "@/hooks/ui/supportButton/useScrollToBottom"
 import { useSubscribeToTicketMessages } from "@/hooks/support/useSubscribeToTicketMessages"
 import { useSupportDropdown } from "@/store/ui/useSupportDropdown"
 import useUser from "@/store/user/useUser"
-import { OrganicCanvasBackground } from "@/components/OrganicCanvasBackground"
+import { MessageInput } from "@/components/ui/Inputs/MessageInput"
 
-// http://localhost:6006/?path=/story/support-supportexample--closed-button
-export default function SupportButtonDropdown() {
+// http://localhost:6006/?path=/story/support-supportexample--open-conversation
+export default function SupportButtonDropdown({ panelRef }: { panelRef: RefObject<HTMLElement> }) {
   const t = useScopedI18n("support")
   const bottomRef = useRef<HTMLUListElement>(null)
   const { user } = useUser()
@@ -30,16 +29,16 @@ export default function SupportButtonDropdown() {
   const { isLoading } = useLoading()
   const { isDropdown, closeDropdown } = useSupportDropdown()
   const { messages, ticketId, setMessages } = useMessages()
+  const lastMessage = messages.at(-1)
 
-  // messages present on first render come from the initial fetch and must not animate; only later arrivals pop in
+  // Animate arrivals after the conversation first opens.
   const [initialIds] = useState(() => new Set(messages.map(message => message.id)))
 
   useMarkMessagesAsSeen(isDropdown, ticketId, messages, userId, isLoading)
-  useScrollToBottom(bottomRef, isDropdown)
+  const handleScroll = useScrollToBottom(bottomRef, isDropdown && !isLoading, ticketId, lastMessage, userId)
   const { isClosedBySupport } = useSupportDropdownTicketClosedState(ticketId, setMessages)
 
   useSubscribeToTicketMessages({
-    bottomRef,
     isEnabled: !!userId && isDropdown,
     messages,
     setMessages,
@@ -47,78 +46,77 @@ export default function SupportButtonDropdown() {
   })
 
   return (
-    <section className="support-chat-panel relative flex h-[440px] max-h-[calc(100dvh-96px)] w-[min(92vw,390px)] flex-col overflow-hidden rounded-lg border border-border-color/35 bg-modal-surface shadow-compact-lg mobile:h-[540px]" data-cy="support-chat-panel">
-      <OrganicCanvasBackground
-        className="h-auto shrink-0 overflow-hidden border-b border-border-color/30 bg-[radial-gradient(circle_at_top_left,rgba(63,224,107,0.06),transparent_30%),linear-gradient(135deg,rgba(17,20,26,0.98),rgba(23,29,38,0.96))]"
-        parentClassName="relative flex items-start justify-between gap-2 px-3 py-3"
-        particleCount={2}
-        brandHsl="137, 82%, 52%"
-        canvasOpacity={0.4}
-        verticalOverflow={12}>
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-white/16 bg-white/8 text-success-accent">
-            <BiSupport size={18} />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-success/85">{t("title")}</p>
-            <h1 className="text-[16px] font-semibold text-white mobile:text-[18px]">{t("ready_title")}</h1>
-            <p className="mt-0.5 text-[11px] text-white/55">{t("response_time", { number: 15 })}</p>
-          </div>
+    <section
+      className="support-chat-panel relative flex h-[520px] max-h-[calc(100dvh-max(1rem,env(safe-area-inset-bottom))-5rem-env(safe-area-inset-top))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-border-color/30 bg-background text-title shadow-[0_18px_60px_rgba(0,0,0,0.26)] outline-none laptop:max-h-[calc(100dvh-6rem-env(safe-area-inset-top))]"
+      aria-labelledby="support-chat-title"
+      data-cy="support-chat-panel"
+      id="support-chat"
+      ref={panelRef}
+      tabIndex={-1}>
+      <header className="flex shrink-0 items-center gap-3 border-b border-border-color/25 px-3 py-2">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-foreground/40 text-title">
+          <BiSupport aria-hidden="true" size={19} />
         </div>
-        <div className="flex shrink-0 gap-1">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-base font-semibold leading-5" id="support-chat-title">{t("title")}</h1>
+          <p className="mt-0.5 text-xs text-subTitle">{t("response_time", { number: 15 })}</p>
+        </div>
+        <div className="flex shrink-0 items-center gap-0.5">
+          {(ticketId && messages.length > 0 || isClosedBySupport) && (
+            <MarkTicketAsCompletedUser
+              isClosedBySupport={isClosedBySupport}
+              key={ticketId || "empty-ticket"}
+              messagesLength={messages.length}
+              ticketId={ticketId}
+            />
+          )}
           <button
-            className="flex h-11 w-11 items-center justify-center rounded border border-white/16 bg-white/8 text-white/85 transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success-accent/70"
+            className="flex h-11 w-11 items-center justify-center rounded-md text-subTitle transition-colors hover:bg-foreground/40 hover:text-title focus-visible:outline focus-visible:outline-2 focus-visible:outline-info"
             aria-label={t("close_chat")}
             data-cy="support-chat-close"
             onClick={closeDropdown}
             type="button">
-            <IoMdClose size={22} />
+            <FiX aria-hidden="true" size={20} />
           </button>
-          <MarkTicketAsCompletedUser
-            isClosedBySupport={isClosedBySupport}
-            key={ticketId || "empty-ticket"}
-            messagesLength={messages.length}
-            ticketId={ticketId}
-          />
         </div>
-      </OrganicCanvasBackground>
+      </header>
 
       {isLoading ? (
-        <div className="flex flex-1 items-center justify-center px-4">
-          <div className="rounded border border-border-color/35 bg-background/35 px-4 py-3 text-center">
-            <p className="text-sm font-medium text-title">{t("loading_messages")}...</p>
-          </div>
+        <div className="flex min-h-0 flex-1 items-center justify-center px-4">
+          <p className="text-sm text-subTitle" role="status">{t("loading_messages")}…</p>
+        </div>
+      ) : messages.length ? (
+        <div className="flex min-h-0 flex-1 flex-col" role="log" aria-label={t("title")}>
+          <ul
+            className="panel-scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 py-4"
+            onScroll={handleScroll}
+            ref={bottomRef}>
+            {messages.map((message, index) => (
+              <Fragment key={message.id}>
+                {(index === 0 || !isSupportMessageSameDay(messages[index - 1].created_at, message.created_at)) && (
+                  <li className="flex items-center gap-2 text-xs text-subTitle before:h-px before:flex-1 before:bg-border-color/20 after:h-px after:flex-1 after:bg-border-color/20">
+                    <time dateTime={message.created_at}>{getSupportMessageDayLabel(message.created_at)}</time>
+                  </li>
+                )}
+                <MessageBox animateEntry={!initialIds.has(message.id)} message={message} />
+              </Fragment>
+            ))}
+          </ul>
         </div>
       ) : (
-        <div className="support-chat-body relative flex min-h-0 flex-col bg-background/35">
-          {messages.length ? (
-            <ul className="panel-scroll flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 py-3" ref={bottomRef}>
-              {messages.map((message, index) => (
-                <Fragment key={message.id}>
-                  {(index === 0 || !isSupportMessageSameDay(messages[index - 1].created_at, message.created_at)) && (
-                    <li className="flex justify-center py-1">
-                      <span className="rounded border border-border-color/35 bg-background/70 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.16em] text-subTitle">
-                        {getSupportMessageDayLabel(message.created_at)}
-                      </span>
-                    </li>
-                  )}
-                  <MessageBox animateEntry={!initialIds.has(message.id)} message={message} />
-                </Fragment>
-              ))}
-            </ul>
-          ) : (
-            <div className="flex flex-1 items-center justify-center px-4 py-5">
-              <div className="max-w-[260px] rounded border border-border-color/35 bg-background/35 px-4 py-5 text-center">
-                <p className="text-base font-semibold text-title">{t("ready_title")}</p>
-                <p className="mt-2 text-sm text-subTitle">{t("no_messages_yet")}.</p>
-              </div>
+        <div className="panel-scroll grid min-h-0 flex-1 place-items-center overflow-y-auto px-5 py-4 text-center">
+          <div className="grid justify-items-center gap-1.5">
+            <div className="mb-1.5 flex h-11 w-11 items-center justify-center rounded-xl bg-foreground/40 text-subTitle">
+              <FiMessageSquare aria-hidden="true" size={21} />
             </div>
-          )}
-          <MessageInput placeholder={t("message_placeholder")} />
+            <p className="text-sm font-semibold text-title">{t("no_messages_yet")}</p>
+            <p className="text-sm text-subTitle">{t("start_conversation")}</p>
+          </div>
         </div>
       )}
 
-      <DragAndDropArea />
+      <MessageInput disabled={isLoading} placeholder={t("message_placeholder")} autoFocus={false} />
+      {!isLoading && <DragAndDropArea />}
     </section>
   )
 }

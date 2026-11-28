@@ -8,13 +8,13 @@ import { twMerge } from "tailwind-merge"
 import { useAdminPanelChanged } from "../AdminPanelChangedContext"
 import { CategoryDropdown } from "./CategoryDropdown"
 import { categoriesSDK } from "@/sdk/CategoriesSDK/CategoriesSDK"
+import { claimFieldRevision, confirmCategory, isLatestFieldRevision } from "@/utils/confirmStoredFields"
+import { presentStoredUpdateError } from "@/utils/presentStoredUpdateError"
 import { productsSDK } from "@/sdk/ProductsSDK/ProductsSDK"
 import { useCategories } from "@/store/categories/useCategories"
 import { useI18n } from "@/locales/client"
 import { useOwnerProductsStore } from "@/store/user/ownerProductsStore"
 import useToast from "@/store/ui/useToast"
-import { claimFieldRevision, confirmCategory, isLatestFieldRevision } from "@/utils/confirmStoredFields"
-import { presentStoredUpdateError } from "@/utils/presentStoredUpdateError"
 
 interface FormatCategoryFormProps {
   id: string

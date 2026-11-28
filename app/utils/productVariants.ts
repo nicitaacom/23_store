@@ -1,4 +1,3 @@
-import { TProductDB, TProductTranslations } from "@/ts/product/TProductDB"
 import { TProductVariant } from "@/ts/product/TProductVariant"
 import {
   TMockupRect,
@@ -6,8 +5,9 @@ import {
   TPrintArea,
   TProductPersonalization,
 } from "@/ts/product/TPersonalization"
-import { normalizeProductImageUrls, normalizeProductTranslations } from "./product"
+import { TProductDB, TProductTranslations } from "@/ts/product/TProductDB"
 import { cleanVariantOptions } from "./variantOptions"
+import { normalizeProductImageUrls, normalizeProductTranslations } from "./product"
 
 // price and quantity are optional on the raw row — legacy variants predate both fields
 type TProductVariantCandidate = Omit<TProductVariant, "price" | "quantity"> & {

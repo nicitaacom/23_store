@@ -19,7 +19,7 @@ export function MessagesFooter({ ticket_id }: { ticket_id: string }) {
   const toast = useToast()
   const t = useI18n()
   const { user } = useUser()
-  const { messageBodyValue, setMessageBodyValue, setImage } = useMessages()
+  const { messageBodyValue, setMessageBodyValue } = useMessages()
   const { setDraft, clearDraft } = useSupportReplyDrafts()
 
   // Seed this ticket's draft into the shared composer on mount / ticket change, and on unmount reset the
@@ -36,6 +36,7 @@ export function MessagesFooter({ ticket_id }: { ticket_id: string }) {
   }, [messageBodyValue, ticket_id, setDraft, clearDraft])
 
   async function handleSend(messageBody: string, image: File | null) {
+    const submittedDraft = useSupportReplyDrafts.getState().draftsByTicketId[ticket_id]
     let images: string[] | undefined = undefined
     if (image) {
       const uploadImageResp = await uploadImageFn({
@@ -44,7 +45,7 @@ export function MessagesFooter({ ticket_id }: { ticket_id: string }) {
         ...getSupportImageBucketAndFolder(),
         fileName: getTimestampFileName(image.name),
       })
-      if (typeof uploadImageResp === "string") {
+      if (!uploadImageResp || typeof uploadImageResp === "string") {
         console.error("Support reply image upload failed", uploadImageResp)
         throw new Error("Support reply image upload failed")
       }
@@ -63,8 +64,7 @@ export function MessagesFooter({ ticket_id }: { ticket_id: string }) {
     if (response.realtimeDelivered === false || response.ticketMetadataUpdated === false) {
       toast.show("warning", t("message.warning.notification_title"), t("message.warning.notification_body"))
     }
-    setImage(null)
-    clearDraft(ticket_id)
+    if (useSupportReplyDrafts.getState().draftsByTicketId[ticket_id] === submittedDraft) clearDraft(ticket_id)
   }
 
   return <MessageInput onSend={handleSend} placeholder={t("support.reply_placeholder")} />

@@ -128,7 +128,7 @@ export async function POST(req: NextRequest) {
 
   const supabase = createRouteHandlerClient(
     { cookies },
-    { supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL, supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY },
+    { supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL, supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY },
   )
   let user: { id: string } | null = null
   try {

@@ -36,6 +36,7 @@ type Props = TProductDB & {
   containerClassName?: string
   showViewButton?: boolean
   variantId?: string | null
+  designId?: string | null
   compact?: boolean
 }
 
@@ -46,10 +47,14 @@ function Product({ ...product }: Props) {
   // A label is all a variant needs to be real - size variants (S/M/L) look identical in a photo, so
   // they have no image of their own and show as a text chip instead of a swatch.
   const variants = useMemo(() => product.variants?.filter(variant => variant.label) || [], [product.variants])
-  const derivedVariantId = product.variantId || variants.find(variant => variant.quantity > 0)?.id || variants[0]?.id || ""
+  const isVariantSelectionLocked = Boolean(product.cartKey)
+  const derivedVariantId = isVariantSelectionLocked
+    ? product.variantId ?? ""
+    : product.variantId || variants.find(variant => variant.quantity > 0)?.id || variants[0]?.id || ""
   const [selectedVariantId, setSelectedVariantId] = useState(derivedVariantId)
   const [prevDerivedVariantId, setPrevDerivedVariantId] = useState(derivedVariantId)
-  const selectedVariant = variants.find(variant => variant.id === selectedVariantId) || variants[0]
+  const selectedVariant = variants.find(variant => variant.id === selectedVariantId) ?? (isVariantSelectionLocked ? undefined : variants[0])
+  const variantId = isVariantSelectionLocked ? product.variantId : selectedVariant?.id
   // eslint-disable-next-line react-hooks/exhaustive-deps -- getProductGalleryImages only reads product.img_url
   const previewImages = useMemo(() => getProductGalleryImages(product), [product.img_url])
   const selectedVariantImage = selectedVariant?.image_url
@@ -57,11 +62,9 @@ function Product({ ...product }: Props) {
     ? [selectedVariantImage, ...previewImages.filter(image => image !== selectedVariantImage)]
     : previewImages
   const selectedPrice = getProductPriceForVariant(product, selectedVariant?.id)
-  const isVariantSelectionLocked = Boolean(product.cartKey)
-  // Effective stock for the line in view: the chosen variant's quantity, or product on_stock when variantless.
-  // 0 = sold out, so a single sold-out variant disables only that variant — not the whole product.
-  const availableStock = getAvailableStock(product, selectedVariant?.id)
-  const isOutOfStock = availableStock === 0
+  const missingCartVariant = isVariantSelectionLocked && !selectedVariant && (Boolean(variantId) || variants.length > 0)
+  const availableStock = missingCartVariant ? 0 : getAvailableStock(product, variantId)
+  const isOutOfStock = availableStock < 1
   const personalizationConfig = resolvePersonalizationConfig(product, selectedVariant?.id)
 
   if (derivedVariantId !== prevDerivedVariantId) {
@@ -156,14 +159,14 @@ function Product({ ...product }: Props) {
         )}
 
         {/* 5. Stock + locked-variant badges */}
-        <div className={twMerge("hidden flex-wrap items-center gap-2 laptop:flex", product.compact && "flex")}>
+        <div className={twMerge("hidden flex-wrap items-center gap-2 laptop:flex", (isVariantSelectionLocked || product.compact) && "flex")}>
           <span
             className={twMerge(
               "inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[11px] font-medium uppercase tracking-[0.16em]",
               isOutOfStock ? "border-warning/30 bg-warning/10 text-warning" : "border-success/25 bg-success/10 text-success",
             )}>
             <span className={twMerge("h-1.5 w-1.5 rounded-full shrink-0", isOutOfStock ? "bg-warning" : "bg-success")} />
-            {isOutOfStock ? "Out of stock" : `${formatNumber(availableStock)} units`}
+            {isOutOfStock ? t("out_of_stock_label") : t("units_available", { count: formatNumber(availableStock) })}
           </span>
 
           {/* Locked variant chip (in cart context) */}
@@ -175,25 +178,27 @@ function Product({ ...product }: Props) {
           )}
         </div>
 
-        <section className="mt-auto hidden flex-wrap items-center gap-2 pt-1 laptop:flex">
-          {!isOutOfStock && (
-            <ProductQuantity productId={product.id} productPrice={selectedPrice} variantId={selectedVariant?.id} />
+        <section className={twMerge("mt-auto hidden flex-wrap items-center gap-2 pt-1 laptop:flex", isVariantSelectionLocked && "flex")}>
+          {(!isOutOfStock || isVariantSelectionLocked) && (
+            <ProductQuantity productId={product.id} productPrice={selectedPrice} variantId={variantId} designId={product.designId} />
           )}
-          {isOutOfStock ? (
+          {isOutOfStock && !isVariantSelectionLocked ? (
             <div className="flex w-full justify-end">
               <RequestReplanishmentButton product={product} />
             </div>
           ) : (
             <>
-              {personalizationConfig && (
+              {personalizationConfig && !isVariantSelectionLocked && (
                 <PersonalizeButton className="h-8 min-h-0 px-2 text-xs" productId={product.id} variantId={selectedVariant?.id} />
               )}
               <ProductButtons
                 ownerId={product.owner_id}
                 productId={product.id}
                 showViewButton={product.showViewButton}
-                variantId={selectedVariant?.id}
+                variantId={variantId}
+                designId={product.designId}
                 categoryId={product.category_id}
+                stock={availableStock}
               />
             </>
           )}

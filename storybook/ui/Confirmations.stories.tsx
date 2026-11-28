@@ -10,8 +10,8 @@ import { useGlobalImagePreview } from "@/store/ui/useGlobalImagePreview"
 import { AreYouSureClearCartModal } from "@/components/ui/Modals/AreYouSureClearCartModal"
 import { AreYouSureDeleteProductModal } from "@/components/ui/Modals/AreYouSureDeleteProductModal"
 import { AreYouSureMarkTicketAsCompletedSupportModal } from "@/components/ui/Modals/AreYouSureMarkTicketAsCompletedSupportModal"
-import { FileImagePreview, GlobalImagePreviewPortal } from "@/components/GlobalImagePreviewPortal"
 import { BodyPortal } from "@/components/BodyPortal"
+import { FileImagePreview, GlobalImagePreviewPortal } from "@/components/GlobalImagePreviewPortal"
 
 const previewFile = new File(["storybook"], "preview.png", { type: "image/png" })
 

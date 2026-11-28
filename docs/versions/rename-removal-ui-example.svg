@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="548" height="512" viewBox="0 0 548 512"
+     role="img" aria-labelledby="title" aria-describedby="desc">
+  <title id="title">Illustrative changes · Schema and UI</title>
+  <desc id="desc">In a fictional inventory table, old_tag is removed and title is renamed to name. The same SKU keeps the value Lamp. A separate UI example adds a count badge showing three inside the button rendered by RequestReplanishmentButton.tsx.</desc>
+  <defs>
+    <style>
+      svg { font-family: Inter, "Segoe UI", sans-serif; fill: #eef8f0; }
+      .field { font: 15px monospace; }
+      .caption { fill: #bfd1c5; font-size: 15px; }
+      .control { fill: #9ebffa; font-size: 17px; font-weight: 500; }
+    </style>
+    <g id="refresh" fill="none" stroke="#9ebffa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 7a6 6 0 0 0-10-3L3 7m0-5v5h5m-5 4a6 6 0 0 0 10 3l3-3m0 5v-5h-5"/>
+    </g>
+  </defs>
+  <rect x="1.5" y="1.5" width="545" height="509" rx="18" fill="#001306" stroke="#69b899" stroke-width="3"/>
+  <text x="22" y="33" font-size="25" font-weight="bold">Worked example · Schema and UI</text>
+  <text x="22" y="56" class="caption">DB Schema · inventory</text>
+
+  <text x="22" y="78" font-size="18" font-weight="bold">Before</text>
+  <text x="363" y="78" fill="#ffbbbb" font-size="15" font-weight="bold">− Removed column</text>
+  <rect x="22" y="90" width="504" height="71" rx="6" fill="#14261f" stroke="#496457"/>
+  <rect x="356" y="90" width="170" height="71" rx="6" fill="#492529" stroke="#ea9198"/>
+  <path d="M22 125h504M156 90v71" stroke="#526459"/>
+  <g class="field">
+    <text x="36" y="113">sku</text><text x="36" y="150">P-08</text>
+    <text x="170" y="113" fill="#b0d2ff">title</text><text x="170" y="150">Lamp</text>
+    <text x="370" y="113">old_tag</text><text x="370" y="150">sale</text>
+  </g>
+  <text x="22" y="202" font-size="18" font-weight="bold">After</text>
+  <text x="526" y="202" fill="#b0d2ff" text-anchor="end" font-size="15" font-weight="bold">Renamed · title → name</text>
+  <rect x="22" y="214" width="334" height="71" rx="6" fill="#14261f" stroke="#496457"/>
+  <path d="M22 249h334M156 214v71" stroke="#526459"/>
+  <g class="field">
+    <text x="36" y="237">sku</text><text x="36" y="274">P-08</text>
+    <text x="170" y="237" fill="#b0d2ff">name</text><text x="170" y="274">Lamp</text>
+  </g>
+
+  <path d="M22 311h504" stroke="#395346"/>
+  <text x="22" y="336" font-size="20" font-weight="bold">Add the request count to the button</text>
+  <text x="22" y="356" class="caption">RequestReplanishmentButton.tsx</text>
+  <g class="caption">
+    <text x="22" y="393">Before</text>
+    <text x="22" y="456">After</text>
+  </g>
+  <g class="control">
+    <rect x="99" y="365" width="270" height="44" rx="4" fill="#161a20" stroke="#536b99"/>
+    <text x="115" y="393">Request replenishment</text>
+    <use href="#refresh" x="334" y="378"/>
+    <rect x="99" y="428" width="306" height="44" rx="4" fill="#161a20" stroke="#536b99"/>
+    <text x="115" y="456">Request replenishment</text>
+    <rect x="332" y="438" width="26" height="24" rx="12" fill="#1c304c" stroke="#627fa9"/>
+    <text x="345" y="455" text-anchor="middle" font-size="14">3</text>
+    <use href="#refresh" x="371" y="441"/>
+  </g>
+  <path d="M345 465v22h15" fill="none" stroke="#9cdbaf" stroke-width="1.5"/>
+  <text x="368" y="492" fill="#a6edb9" font-size="15" font-weight="bold">+ New badge</text>
+</svg>

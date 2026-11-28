@@ -118,6 +118,13 @@ chore: drop unused deps
 A filler `1. nothing - applied and verified here` is **rejected** for the same reason. Both shapes —
 filler and make-work — train me to skip the block, and then the one that matters gets skipped too.
 
+### Repeat the TODO block in chat
+
+After committing a message that contains a `🚨 TODO` section, paste the complete section verbatim
+into the chat response. Keep the heading exactly `🚨 TODO`, and preserve all numbered actions,
+continuation lines, and SQL. Do not paraphrase, shorten, or omit any part. This is required in every
+chat, including a later or new chat.
+
 **The block is required whenever the commit touches** `.env*`, `env.d.ts`, a `migrations/` or
 `supabase/` folder, a `.sql` file, or a `dev_readme*sql*` doc — those always leave a variable to set
 or SQL to run. A file that merely holds the word (`app/libs/supabaseAdmin.ts`) does not count.

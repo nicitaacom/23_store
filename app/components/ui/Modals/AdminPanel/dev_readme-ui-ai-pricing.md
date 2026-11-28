@@ -63,8 +63,7 @@ then product id                               stable tie-break
 - Set `OPENAI_API_KEY` in the application runtime.
 - Set `PRICE_WEBHOOK_SECRET` to the same long random value stored as
   `price_webhook_secret` in Supabase Vault.
-- Run the **AI price proposals** block in `dev_readme-supbase-sql.md` after replacing its
-  production-domain and secret placeholders.
+- Apply the AI pricing table and policy SQL from section 2 of `dev_readme-supbase-sql.md`. Then apply its function and schedule SQL from section 3 after replacing the production-domain and secret placeholders.
 - The scheduled endpoint accepts only `Authorization: Bearer <PRICE_WEBHOOK_SECRET>`.
 
 ## 5. Decided against

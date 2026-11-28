@@ -11,12 +11,13 @@ interface ProductQuantityProps {
   productId: string
   productPrice: number
   variantId?: string | null
+  designId?: string | null
 }
 
 // http://localhost:6006/?path=/story/commerce-product--normal
-export function ProductQuantity({ productId, productPrice, variantId }: ProductQuantityProps) {
+export function ProductQuantity({ productId, productPrice, variantId, designId }: ProductQuantityProps) {
   const { products } = useCartStore()
-  const quantity = products?.[createCartProductKey(productId, variantId)]?.quantity ?? 0
+  const quantity = products?.[createCartProductKey(productId, variantId, designId)]?.quantity ?? 0
   const t = useScopedI18n("product")
 
   const subTotal = useMemo(() => {

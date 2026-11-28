@@ -86,7 +86,7 @@ export function MarkTicketAsCompletedUser({ isClosedBySupport, ticketId, message
     <>
       <button
         className={twMerge(
-          "flex h-11 w-11 items-center justify-center rounded border border-white/16 bg-white/8 text-white/85 transition-colors duration-150 hover:border-success-accent/40 hover:bg-success-accent/15 hover:text-success-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success-accent/70",
+          "flex h-11 w-11 items-center justify-center rounded-md text-subTitle transition-colors hover:bg-foreground/40 hover:text-title focus-visible:outline focus-visible:outline-2 focus-visible:outline-info",
           messagesLength === 0 && "cursor-not-allowed opacity-55",
         )}
         disabled={messagesLength === 0}

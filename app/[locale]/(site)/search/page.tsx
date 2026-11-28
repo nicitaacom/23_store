@@ -1,8 +1,8 @@
 import { Metadata } from "next"
 
+import { selectCatalogProducts } from "../functions/selectCatalogProducts"
 import { NoProductsFound } from "./NoProductsFound"
 import { Products } from "../components"
-import { selectCatalogProducts } from "../functions/selectCatalogProducts"
 import { SearchTracker } from "./SearchTracker"
 import { filterProductsBySearchQuery } from "@/utils/productSearch"
 import { getI18n } from "@/locales/server"

@@ -51,11 +51,17 @@ export async function invokeTranslateProductLambda(
   payload: TProductInsertPayload,
 ): Promise<TInvokeTranslateProductLambdaResponse | string> {
   try {
+    const accessKeyId = process.env.AWS_ACCESS_KEY_ID
+    const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY
+
     if (!lambdaRegion) throw new Error("Missing AWS region for translate lambda")
-    if (!process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY)
+    if (!accessKeyId || !secretAccessKey)
       throw new Error("AWS translation-worker credentials are not configured")
-    if (!process.env.NEXT_PUBLIC_AWS_REGION)
-      throw new Error("AWS translation-worker region is not configured")
+    if (!/^[A-Z0-9]{20}$/.test(accessKeyId))
+      throw new Error("AWS translation-worker access key ID must be 20 uppercase letters or digits")
+    if (secretAccessKey.length !== 40)
+      throw new Error("AWS translation-worker secret access key must be 40 characters")
+    if (!process.env.NEXT_PUBLIC_AWS_REGION) throw new Error("AWS translation-worker region is not configured")
 
     const lambdaPayload = buildLambdaPayload(payload)
 
@@ -112,15 +118,19 @@ export async function invokeTranslateProductLambda(
   } catch (error) {
     const errorName = error instanceof Error ? error.name : ""
     const errorMessage = error instanceof Error ? error.message : ""
-    const safeFailure = /credentials are not configured|region is not configured/i.test(errorMessage)
+    const safeFailure = /credentials are not configured|region is not configured|access key ID must be|secret access key must be/i.test(
+      errorMessage,
+    )
       ? "Product translation could not start because the server's AWS worker configuration is incomplete. Check the product list before starting another creation, and contact the store administrator to configure AWS credentials and region."
       : /AccessDenied|UnauthorizedOperation/i.test(errorName)
         ? "Product translation could not start because AWS denied access to the translation worker. Check the product list before starting another creation, and contact the store administrator to restore Lambda invoke permission."
-        : /CredentialsProvider|InvalidClientToken|UnrecognizedClient|ExpiredToken|SignatureDoesNotMatch/i.test(`${errorName} ${errorMessage}`)
+        : /CredentialsProvider|InvalidClientToken|UnrecognizedClient|ExpiredToken|SignatureDoesNotMatch/i.test(
+              `${errorName} ${errorMessage}`,
+            )
           ? "Product translation could not start because AWS rejected the server credentials. Check the product list before starting another creation, and contact the store administrator to restore AWS credentials."
-        : /ResourceNotFound|FunctionError|Translation worker returned/i.test(`${errorName} ${errorMessage}`)
-          ? "The AWS translation worker is unavailable or returned an execution error. Check the product list before starting another creation, and contact the store administrator to check the worker deployment."
-          : "AWS did not confirm whether product translation started. Check the product list before starting another creation, and contact the store administrator to check AWS worker access."
+          : /ResourceNotFound|FunctionError|Translation worker returned/i.test(`${errorName} ${errorMessage}`)
+            ? "The AWS translation worker is unavailable or returned an execution error. Check the product list before starting another creation, and contact the store administrator to check the worker deployment."
+            : "AWS did not confirm whether product translation started. Check the product list before starting another creation, and contact the store administrator to check AWS worker access."
     return safeFailure
   }
 }

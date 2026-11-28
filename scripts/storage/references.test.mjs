@@ -5,7 +5,7 @@ import { tmpdir } from "node:os"
 import path from "node:path"
 
 process.env.NEXT_PUBLIC_SUPABASE_URL = "https://source.example"
-process.env.SUPABASE_SERVICE_ROLE_KEY = "fixture-service-role"
+process.env.SUPABASE_SECRET_KEY = "fixture-service-role"
 process.env.NEXT_PUBLIC_R2_PUBLIC_URL = "https://files.example"
 const { rewriteVerifiedReferences, applyReferenceChange, revertReferenceJournal } = await import("./references.mjs")
 

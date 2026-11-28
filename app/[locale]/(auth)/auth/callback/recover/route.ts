@@ -19,7 +19,7 @@ export async function GET(request: Request) {
     // 2. Exchange cookies to set session and get session data
     const supabase = createRouteHandlerClient(
       { cookies },
-      { supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL, supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY },
+      { supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL, supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY },
     )
     const response = await supabase.auth.exchangeCodeForSession(code)
     if (response.error) {

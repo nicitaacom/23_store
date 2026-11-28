@@ -18,6 +18,7 @@ describe("responsive layout", () => {
     it(`keeps the short-screen mobile menu and language picker reachable at ${width}×${height}`, () => {
       cy.viewport(width, height)
       cy.visit("/en")
+      cy.get("html").should("have.attr", "data-client-ready", "true")
       cy.get('[data-cy="open-mobile-menu"]').click()
 
       cy.get('aside [aria-label="Close menu"]').should("be.visible").should(control => {
@@ -57,6 +58,7 @@ describe("responsive layout", () => {
   it("keeps catalog search, create, preview, and page-size actions easy to tap", () => {
     cy.viewport(320, 480)
     cy.visit("/en")
+    cy.get("html").should("have.attr", "data-client-ready", "true")
 
     ;[
       '[data-cy="catalog-search-submit"]',
@@ -64,7 +66,7 @@ describe("responsive layout", () => {
       '[data-cy="catalog-preview-page"]',
       '[data-cy="products-per-page"]',
     ].forEach(selector => {
-      cy.get(selector).should("be.visible").should(control => {
+      cy.get(selector).scrollIntoView().should("be.visible").should(control => {
         const bounds = control[0].getBoundingClientRect()
         expect(bounds.width, `${selector} touch width`).to.be.at.least(44)
         expect(bounds.height, `${selector} touch height`).to.be.at.least(44)

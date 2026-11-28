@@ -1,10 +1,10 @@
 import { createClient } from "@supabase/supabase-js"
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-if (!supabaseUrl || !serviceRoleKey) throw new Error("CI Supabase URL or service-role key is missing")
+const secretKey = process.env.SUPABASE_SECRET_KEY
+if (!supabaseUrl || !secretKey) throw new Error("CI Supabase URL or secret key is missing")
 
-const supabase = createClient(supabaseUrl, serviceRoleKey, {
+const supabase = createClient(supabaseUrl, secretKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 })
 
@@ -13,7 +13,7 @@ for (const table of ["23_users", "23_users_cart", "23_products", "23_buying_flow
   if (error) {
     throw new Error(
       `CI Supabase check failed for ${table} at ${new URL(supabaseUrl).host}: ${error.message}. ` +
-      "Check that the GitHub Actions Supabase URL and service-role key point to the store database and its tables are present.",
+      "Check that the GitHub Actions Supabase URL and secret key point to the store database and its tables are present.",
     )
   }
 }

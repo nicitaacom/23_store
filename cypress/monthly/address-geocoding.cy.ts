@@ -355,7 +355,7 @@ describe("weekly real Yandex address autocomplete and Stripe TEST checkout", fun
             sourcePath: "app/api/create-checkout-session/route.ts",
             functionName: "POST",
             callName: "supabase-select",
-            fingerprint: "supabaseAdmin .from(\"23_products\") .select(\"id, translations, price, img_url, variants\") .in(\"id\", productIds)",
+            fingerprint: "supabaseAdmin .from(\"23_products\") .select(\"id, translations, price, on_stock, img_url, variants\") .in(\"id\", productIds)",
             requestId: String(applicationRequestId),
             scenarioId: "checkout-stripe",
             resourceId: createdProduct.id,

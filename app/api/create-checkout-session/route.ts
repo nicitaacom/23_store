@@ -7,29 +7,11 @@ import { getProductVariantSelectionLabel } from "@/utils/variantOptions"
 import { getURL } from "@/utils/helpers"
 import { stripe } from "@/libs/stripe"
 import supabaseAdmin from "@/libs/supabase/supabaseAdmin"
+import { CheckoutInputError, resolveCheckoutCart, TCheckoutCartItem, TCheckoutCatalogProduct } from "@/libs/payment/resolveCheckoutCart"
 
-type TCheckoutCartItem = {
-  productId: string
-  variantId?: string | null
-  designId?: string | null
-  quantity: number
-}
-
-type TCheckoutProductRow = {
-  id: string
+type TCheckoutProductRow = TCheckoutCatalogProduct & {
   translations: unknown
-  price: number
   img_url: string[]
-  variants: unknown
-}
-
-class CheckoutInputError extends Error {
-  status: number
-
-  constructor(message: string, status = 409) {
-    super(message)
-    this.status = status
-  }
 }
 
 function errorResponse(message: string, status: number, requestId: string) {
@@ -100,22 +82,9 @@ function buildStripeLineItems(
   products: TCheckoutProductRow[],
   designs: Array<{ id: string; product_id: string; variant_id: string | null }>,
 ) {
-  const productsById = new Map(products.map(product => [product.id, product]))
   const designsById = new Map(designs.map(design => [design.id, design]))
 
-  return cartItems.map(cartItem => {
-    const product = productsById.get(cartItem.productId)
-    if (!product) throw new CheckoutInputError("A cart product is no longer available. Remove it from the cart before payment.")
-
-    const variants = Array.isArray(product.variants) ? product.variants as TProductVariant[] : []
-    const variant = cartItem.variantId ? variants.find(candidate => candidate.id === cartItem.variantId) ?? null : null
-    if (cartItem.variantId && !variant) {
-      throw new CheckoutInputError("A selected product option is no longer available. Choose another option before payment.")
-    }
-    if (variants.length > 0 && !variant) {
-      throw new CheckoutInputError("Choose a product option before starting payment.", 400)
-    }
-
+  return resolveCheckoutCart(cartItems, products).map(({ item: cartItem, product, variant }) => {
     if (cartItem.designId) {
       const design = designsById.get(cartItem.designId)
       if (!design || design.product_id !== product.id || design.variant_id !== (variant?.id ?? null)) {
@@ -173,10 +142,10 @@ export async function POST(request: Request) {
 
   try {
     const productIds = [...new Set(body.products.map(item => item.productId))]
-    // eslint-disable-next-line local-rules/use-rls-supabase-client -- Checkout may be guest-facing; the server reads authoritative public product prices, titles and images instead of trusting client values.
+    // eslint-disable-next-line local-rules/use-rls-supabase-client -- Guest checkout reads current stock and authoritative product data instead of trusting client values.
     const { data: productRows, error: productReadError } = await supabaseAdmin
       .from("23_products")
-      .select("id, translations, price, img_url, variants")
+      .select("id, translations, price, on_stock, img_url, variants")
       .in("id", productIds)
 
     if (productReadError) {

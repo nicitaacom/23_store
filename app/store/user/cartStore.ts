@@ -4,7 +4,7 @@ import { subscribeWithSelector } from "zustand/middleware"
 import { TRecordCartProduct } from "@/ts/product/TRecordCartProduct"
 import { TProductAfterDB } from "@/ts/product/TProductAfterDB"
 import useUser from "./useUser"
-import { createCartProductKey, getProductVariantById } from "@/utils/cartProducts"
+import { createCartProductKey, getCartQuantityForVariant, getProductVariantById } from "@/utils/cartProducts"
 import { getStorage } from "@/utils/getStorage"
 import { logFn } from "@/utils/logFn"
 import { normalizeProducts } from "@/utils/productVariants"
@@ -18,9 +18,9 @@ interface CartStore {
   keepExistingProductsRecord: (food: TRecordCartProduct) => Promise<TRecordCartProduct> // for case I user delete some food
   selectProductsData: () => Promise<TProductAfterDB[]>
   getCartQuantity: () => number
-  increaseProductQuantity: (id: string, variantId?: string | null, designId?: string | null) => void
-  decreaseProductQuantity: (id: string, variantId?: string | null) => void
-  clearProductQuantity: (id: string, variantId?: string | null) => void
+  increaseProductQuantity: (id: string, variantId?: string | null, designId?: string | null, stock?: number) => boolean
+  decreaseProductQuantity: (id: string, variantId?: string | null, designId?: string | null) => void
+  clearProductQuantity: (id: string, variantId?: string | null, designId?: string | null) => void
   getProductsPrice: () => number
   hasProducts: () => boolean
   clearCart: () => void
@@ -100,26 +100,21 @@ const cartStore = (set: SetState, get: GetState): CartStore => ({
         }, 0)
       : 0
   },
-  increaseProductQuantity(id: string, variantId?: string | null, designId?: string | null) {
+  increaseProductQuantity(id, variantId, designId, stock) {
     const updatedProducts = { ...get().products }
     const cartKey = createCartProductKey(id, variantId, designId)
 
-    // Block adding a sold-out variant (quantity 0). Only enforced when we already hold the
-    // line's product data — a fresh add from the product page is guarded by the UI instead.
-    const lineData = get().productsData.find(productData => productData.cartKey === cartKey)
-    if (lineData?.selectedVariant && lineData.selectedVariant.quantity === 0) return
+    const lineData = get().productsData.find(line => line.cartKey === cartKey)
+    const availableStock = stock ?? lineData?.selectedVariant?.quantity ?? lineData?.on_stock
+    if (availableStock !== undefined && getCartQuantityForVariant(updatedProducts, id, variantId) + 1 > availableStock) return false
 
     const updatedProductsData = get().productsData.map(productData =>
       productData.cartKey === cartKey ? { ...productData, quantity: productData.quantity + 1 } : productData,
     )
     const product = updatedProducts[cartKey]
 
-    // if user try to add more product in cart than on stock
-    // ignore on_stock due to new store implementation
-    // if (product && product.quantity === on_stock) return
-
     if (product) {
-      updatedProducts[cartKey].quantity++
+      updatedProducts[cartKey] = { ...product, quantity: product.quantity + 1 }
     } else {
       updatedProducts[cartKey] = {
         id,
@@ -136,12 +131,13 @@ const cartStore = (set: SetState, get: GetState): CartStore => ({
       products: updatedProducts,
       productsData: updatedProductsData,
     }))
+    return true
   },
 
-  decreaseProductQuantity(id: string, variantId?: string | null) {
+  decreaseProductQuantity(id, variantId, designId) {
     const updatedProducts = { ...get().products }
     let updatedProductsData = [...get().productsData]
-    const cartKey = createCartProductKey(id, variantId)
+    const cartKey = createCartProductKey(id, variantId, designId)
     const product = updatedProducts[cartKey]
 
     if (!product) return
@@ -150,7 +146,7 @@ const cartStore = (set: SetState, get: GetState): CartStore => ({
       delete updatedProducts[cartKey]
       updatedProductsData = updatedProductsData.filter(updatedProduct => updatedProduct.cartKey !== cartKey)
     } else {
-      updatedProducts[cartKey].quantity--
+      updatedProducts[cartKey] = { ...product, quantity: product.quantity - 1 }
       updatedProductsData = updatedProductsData.map(updatedProduct =>
         updatedProduct.cartKey === cartKey ? { ...updatedProduct, quantity: updatedProduct.quantity - 1 } : updatedProduct,
       )
@@ -161,10 +157,10 @@ const cartStore = (set: SetState, get: GetState): CartStore => ({
       productsData: updatedProductsData,
     }))
   },
-  clearProductQuantity(id: string, variantId?: string | null) {
+  clearProductQuantity(id, variantId, designId) {
     const updatedProducts = { ...get().products }
     let updatedProductsData = [...get().productsData]
-    const cartKey = createCartProductKey(id, variantId)
+    const cartKey = createCartProductKey(id, variantId, designId)
     const product = updatedProducts[cartKey]
 
     if (!product) return

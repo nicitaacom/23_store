@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { sortCatalogProducts } from "./sortCatalogProducts"
 import { TProductDB } from "@/ts/product/TProductDB"
+import { sortCatalogProducts } from "./sortCatalogProducts"
 
 function product(id: string, onStock: number, categoryId: string, quantities?: number[]): TProductDB {
   return {

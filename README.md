@@ -30,17 +30,17 @@
 
 ## Stack
 
-| Layer               | Tech                                                              |
-| ------------------- | ----------------------------------------------------------------- |
-| Framework           | Next.js 16 + TypeScript + Tailwind                                |
-| Auth + DB + Storage | Supabase                                                          |
-| Payments            | Stripe · PayPal · MetaMask                                        |
-| State               | Zustand                                                           |
-| Real-time           | Pusher                                                            |
+| Layer               | Tech                                                                                                                                   |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework           | Next.js 16 + TypeScript + Tailwind                                                                                                     |
+| Auth + DB + Storage | Supabase                                                                                                                               |
+| Payments            | Stripe · PayPal · MetaMask                                                                                                             |
+| State               | Zustand                                                                                                                                |
+| Real-time           | Pusher                                                                                                                                 |
 | AI                  | OpenAI GPT-5.4-nano on AWS Lambda for new-product i18n; GPT-6 Luna for product-text edits, category suggestions, and print-area checks |
-| Email               | Resend                                                            |
-| Price data          | CoinMarketCap API                                                 |
-| Infra               | Vercel (web) + Docker (local)                                     |
+| Email               | Resend                                                                                                                                 |
+| Price data          | CoinMarketCap API                                                                                                                      |
+| Infra               | Vercel (web) + Docker (local)                                                                                                          |
 
 ---
 
@@ -130,8 +130,8 @@ Full SQL (tables, RLS policies, storage buckets, backup function) → [dev_readm
 **Maintaining This Project**
 
 I fix one issue - see another - fix another - see the next one - it's never ending mirage<br/>
-All these successfull people are telling one advice - **focus** - so I will focus on 1 project instead of 3
-
+All these successfull people are telling one advice - **focus** - so I will focus on 1 project instead of 3<br/>
+Contributors are always welcome.
 
 ---
 

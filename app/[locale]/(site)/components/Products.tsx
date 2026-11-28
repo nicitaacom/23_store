@@ -32,8 +32,8 @@ function Products({ products }: ProductsProps) {
         }}>
         {products?.map(product => (
           <motion.li
-            key={product.id}
             className="min-w-0"
+            key={product.id}
             layout="position"
             variants={{ visible: { opacity: 1, y: 0 } }}
             transition={{

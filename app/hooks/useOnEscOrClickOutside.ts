@@ -44,11 +44,13 @@ function useEscOrClickOutside(
     isInner?: boolean
     /** If true → ignore focused inputs and close immediately on Esc */
     ignoreInputs?: boolean
+    /** Close on Escape while any element has focus. */
+    closeOnEscape?: boolean
     /** Keep Escape handling while leaving outside clicks to an explicit close button. */
     ignoreOutsideClicks?: boolean
   } = {},
 ) {
-  const { isHookEnabled = true, isInner = false, ignoreInputs = false, ignoreOutsideClicks = false } = options
+  const { isHookEnabled = true, isInner = false, ignoreInputs = false, closeOnEscape = false, ignoreOutsideClicks = false } = options
 
   useEffect(() => {
     if (!isHookEnabled) return
@@ -71,13 +73,13 @@ function useEscOrClickOutside(
     }
 
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return
+      if (e.key !== "Escape" || e.isComposing) return
       if (!ref.current) return
 
       const active = document.activeElement
       const isInputFocused = active && ["INPUT", "TEXTAREA", "SELECT"].includes((active.tagName || "").toUpperCase())
 
-      if (ignoreInputs && isInputFocused) {
+      if (closeOnEscape || (ignoreInputs && isInputFocused)) {
         onClose()
         e.stopPropagation()
         return
@@ -108,7 +110,7 @@ function useEscOrClickOutside(
       document.removeEventListener("mousedown", handleClick, true)
       document.removeEventListener("contextmenu", handleClick, true)
     }
-  }, [ref, onClose, isHookEnabled, isInner, ignoreInputs, ignoreOutsideClicks])
+  }, [ref, onClose, isHookEnabled, isInner, ignoreInputs, closeOnEscape, ignoreOutsideClicks])
 }
 
 export default useEscOrClickOutside

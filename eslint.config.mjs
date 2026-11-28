@@ -39,6 +39,13 @@ export default [
       "react-hooks/exhaustive-deps": "warn",
       "no-console": "off",
 
+      // Temporary profiling aid: --fix inserts render logs into memoized components.
+      "local-rules/temp-debug-memo-render-log": "warn",
+      "local-rules/no-pointless-memo": "warn",
+      "local-rules/prefer-use-callback": "warn",
+      "local-rules/require-5-states": "warn",
+      "local-rules/require-fn-naming": "warn",
+
       "unicorn/catch-error-name": ["warn", { name: "error" }],
 
       "local-rules/envs-order": "warn",

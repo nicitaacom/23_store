@@ -8,14 +8,14 @@ import { twMerge } from "tailwind-merge"
 
 import { IFormDataAddProduct } from "@/ts/product/IFormDataAddProduct"
 import { useAdminPanelChanged } from "../AdminPanelChangedContext"
+import { claimFieldRevision, confirmStock, isLatestFieldRevision } from "@/utils/confirmStoredFields"
 import { formatNumber, parseFormattedNumber } from "@/utils/numberFormatter"
+import { presentStoredUpdateError } from "@/utils/presentStoredUpdateError"
 import { productsSDK } from "@/sdk/ProductsSDK/ProductsSDK"
 import { useLoading } from "@/store/ui/useLoading"
 import { useOwnerProductsStore } from "@/store/user/ownerProductsStore"
 import { useScopedI18n } from "@/locales/client"
 import useToast from "@/store/ui/useToast"
-import { claimFieldRevision, confirmStock, isLatestFieldRevision } from "@/utils/confirmStoredFields"
-import { presentStoredUpdateError } from "@/utils/presentStoredUpdateError"
 import { ProductInput } from "@/components/ui/Inputs/Validation"
 
 interface FormatOnStockFormProps {
@@ -143,11 +143,11 @@ export function FormatOnStockForm({ id, onStock, isDerivedFromVariants = false }
         {isEditing ? (
           <form className="flex items-center gap-1.5" onSubmit={event => handleSubmit(onSubmit)(event)}>
             <ProductInput
+              style={{ width: `${(formatNumber(onStock) || onStock.toString()).length}ch`, height: 20, padding: 0 }}
               className={twMerge(
                 "block h-5 border-0 bg-transparent px-0 py-0 text-sm font-medium leading-5 text-title",
                 isUpdating && "cursor-progress",
               )}
-              style={{ width: `${(formatNumber(onStock) || onStock.toString()).length}ch`, height: 20, padding: 0 }}
               data-cy="product-stock-input"
               id="onStock"
               type="numeric"

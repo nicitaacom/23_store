@@ -7,25 +7,25 @@ Contribute to build an open-source E-Commerce project. Bug fixes, UI improvement
 
 ## 🎁 One month of Codex
 
-🚀 From **November 27 to December 27, 2026**, one contributor can receive **one month of a free Codex subscription**.
+🚀 From **November 27 to December 27, 2026**, one contributor can receive **one month of a free Codex subscription**.<br/>
 Other contributors can receive **50% off their Codex subscription**, with Nikita covering the discount.
 
 **💡 What can contributors expect?**
 
-- 👀 Once you have Codex access and share your progress in chat, Nikita gets a notification and aims to review your work within one day.
-- 👑 Room to make decisions: choose the UI and database design that fits your task without waiting for approval on every detail.
-- 🥳 Monthly team meetups in Hamburg are coming.
 - 👨‍💻 Feedback and help from [Nikita, the team lead developer](https://www.linkedin.com/in/nicitaacom/).
+- 👀 Once you have Codex access and share your progress in chat, Nikita gets a notification and aims to review your work within one day.
+- 📈 Open-source experience for your CV: “Contributed to the open-source Jokik E-Commerce project.”
+- 👑 Room to make decisions: choose `task` `UI` and `database design` without micro-management.
 - 📚 A documented project and help getting from `git clone` to `pnpm dev`.
 - 📋 Organized GitHub tasks and experience with an Agile Kanban board and iterations.
-- 📈 Open-source experience for your CV: “Contributed to the open-source Jokik E-Commerce project.”
+- 🥳 Monthly team meetups in Hamburg are coming.
 
 **🎯 Conditions to qualify**
 
-- Be willing to contribute to this project for the next month.
+- Be commited to contribute to this project for the next month.
 - Spend at least **50% of your token usage on Luna or Terra** contributing to this project. You can use the rest for your own projects, experiments, or learning.
 
-**👋 How to get started:** DM Nikita on [LinkedIn](https://www.linkedin.com/in/nicitaacom/) or use the chat in the bottom-right corner of [jokik.fi](https://jokik.fi/). Include your email address so Nikita can arrange Codex access and give you access to edit GitHub tasks. You can also [express your interest on issue #112](https://github.com/nicitaacom/23_store/issues/112); don't post your email or secrets in a public comment.
+**👋 How to get started:** DM Nikita on [LinkedIn](https://www.linkedin.com/in/nicitaacom/) or use the chat in the bottom-right corner of [jokik.fi](https://jokik.fi/). Include your email address so Nikita can arrange Codex access and give you access to edit GitHub tasks.
 
 ## 🚀 Get started
 
@@ -109,4 +109,4 @@ docs: explain contributor setup
 
 Keep commits focused and include a description. See [commit conventions](./commit-patterns.md) for details. CI checks PR titles, commits, and code; see the [CI workflow](./.github/workflows/ci.yml). If a check needs access you don't have, note it in your PR and ask for help.
 
-💬 Questions or ideas? [Message Nikita](https://www.linkedin.com/in/nicitaacom/) — we're happy to help you get started.
+💬 Questions or ideas? [DM Nikita on linkedin](https://www.linkedin.com/in/nicitaacom/)

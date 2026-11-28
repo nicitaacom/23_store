@@ -11,6 +11,7 @@ import { ModalQueryContainer } from "../ModalContainers/ModalQueryContainer"
 import { PersonalizePreview } from "./components/PersonalizePreview"
 import { PersonalizeQualityBadge } from "./components/PersonalizeQualityBadge"
 import { computePrintMetrics, resolvePersonalizationConfig } from "@/utils/printMetrics"
+import { getAvailableStock, getCartQuantityForVariant } from "@/utils/cartProducts"
 import useCartStore from "@/store/user/cartStore"
 import { useCurrentLocale, useI18n, useScopedI18n } from "@/locales/client"
 import { usePasteImages } from "@/hooks/ui/usePasteImages"
@@ -78,6 +79,12 @@ export function PersonalizeModal({ products }: PersonalizeModalProps) {
   async function addPersonalizedProductToCart() {
     if (!config || !product || !designFile) return
 
+    const stock = getAvailableStock(product, variantId)
+    if (getCartQuantityForVariant(useCartStore.getState().products, product.id, variantId) >= stock) {
+      toast.show("warning", tGlobal("product.out_of_stock_label"), tGlobal("product.out_of_stock_label"))
+      return
+    }
+
     setIsUploading(true)
     const uploadDesignResp = await uploadDesignFn({
       t: tGlobal,
@@ -97,7 +104,10 @@ export function PersonalizeModal({ products }: PersonalizeModalProps) {
       return
     }
 
-    increaseProductQuantity(product.id, variantId, uploadDesignResp.designId)
+    if (!increaseProductQuantity(product.id, variantId, uploadDesignResp.designId, stock)) {
+      toast.show("warning", tGlobal("product.out_of_stock_label"), tGlobal("product.out_of_stock_label"))
+      return
+    }
     toast.show("success", t("added_title"), t("added_subtitle"))
     window.history.replaceState(null, "", `/${locale}`)
     window.dispatchEvent(new PopStateEvent("popstate"))

@@ -21,11 +21,11 @@ export default function ProductsPerPage({ className }: { className?: string }) {
   const dropdownContainerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    if (!showDropdown) return
+
     const handler = (e: MouseEvent) => {
-      if (e.target instanceof Element) {
-        if (!dropdownContainerRef.current?.contains(e.target)) {
-          setShowDropdown(false)
-        }
+      if (e.target instanceof Element && !dropdownContainerRef.current?.contains(e.target)) {
+        setShowDropdown(false)
       }
     }
 
@@ -34,7 +34,7 @@ export default function ProductsPerPage({ className }: { className?: string }) {
     return () => {
       document.removeEventListener("mousedown", handler)
     }
-  }, [])
+  }, [showDropdown])
 
   /* for closing on esc */
   useEffect(() => {
@@ -85,7 +85,7 @@ export default function ProductsPerPage({ className }: { className?: string }) {
         type="button"
         aria-label={`${selectedPerPage} ${t("per_page")}`}
         aria-expanded={showDropdown}
-        onClick={() => setShowDropdown(!showDropdown)}>
+        onClick={() => setShowDropdown(true)}>
         <div className="flex flex-row items-center justify-between gap-x-2">
           <div className="flex items-center">
             {selectedPerPage} <span className="hidden tablet:inline">{t("per_page")}</span>
@@ -96,13 +96,10 @@ export default function ProductsPerPage({ className }: { className?: string }) {
 
       {/* Dropdown content */}
       <div
-        className={`absolute top-[-600%] left-[-1px] right-[-1px]
-      border-[1px] border-solid border-foreground z-10 bg-background
-       flex flex-col text-md text-center ${
-         showDropdown
-           ? "opacity-100 visible translate-y-[5px] transition-all duration-300"
-           : "opacity-0 invisible translate-y-[25px] transition-all duration-300"
-       }`}
+        className={`absolute bottom-full left-[-1px] right-[-1px] z-10 mb-1
+      flex-col border-[1px] border-solid border-foreground bg-background text-center text-md ${
+        showDropdown ? "flex visible opacity-100" : "pointer-events-none invisible hidden opacity-0"
+      }`}
         onMouseLeave={() => setHover(null)}>
         {perPage.map(perPage => (
           <Link

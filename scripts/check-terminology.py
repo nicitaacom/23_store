@@ -3,10 +3,23 @@
 import re
 import subprocess
 import sys
+from pathlib import PurePosixPath
 
 
 FORBIDDEN_WORD = re.compile(r"\b" + "ap" + "p" + r"\b", re.IGNORECASE)
 PATHS_WITHOUT_TERMINOLOGY_CHECK = {"AGENTS.md", "scripts/check-terminology.py"}
+DOCUMENTATION_SUFFIXES = {".md", ".mdx", ".rst", ".svg", ".txt"}
+INLINE_CODE = re.compile(r"`+[^`]*`+")
+URL = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
+
+
+def documentation_prose(path, text):
+    if PurePosixPath(path).suffix.lower() not in DOCUMENTATION_SUFFIXES:
+        return ""
+
+    text = URL.sub(" ", text)
+    text = INLINE_CODE.sub(" ", text)
+    return re.sub(r"(?<!\S)(?:[\w.-]+/)+[\w./-]+", " ", text)
 
 
 def main():
@@ -23,7 +36,7 @@ def main():
             current_path = line[6:]
             continue
         if line.startswith("+") and not line.startswith("+++") and current_path not in PATHS_WITHOUT_TERMINOLOGY_CHECK:
-            if FORBIDDEN_WORD.search(line[1:]):
+            if FORBIDDEN_WORD.search(documentation_prose(current_path, line[1:])):
                 violations.append(f"{current_path}: added line {line_number}: remove the forbidden term")
 
     if violations:

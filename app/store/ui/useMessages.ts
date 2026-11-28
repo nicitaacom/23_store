@@ -17,6 +17,8 @@ type MessagesStore = {
   image: File | null
   setImage: (image: File | null) => void
 
+  isSendingMessage: boolean
+
   ticketId: string | null // by null I mean its specially set to null because no ticket in DB
   setTicketId: (ticketId: string) => void
 
@@ -36,6 +38,8 @@ export const useMessages = create<MessagesStore>()((set, get) => ({
 
   image: null,
   setImage: (image: File | null) => set(() => ({ image: image })),
+
+  isSendingMessage: false,
 
   ticketId: null,
   unseenMessagesNumber: 0,

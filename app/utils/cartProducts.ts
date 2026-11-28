@@ -1,3 +1,4 @@
+import { TRecordCartProduct } from "@/ts/product/TRecordCartProduct"
 import { TProductVariant } from "@/ts/product/TProductVariant"
 import { TProductDB } from "@/ts/product/TProductDB"
 
@@ -6,6 +7,11 @@ import { TProductDB } from "@/ts/product/TProductDB"
 export function createCartProductKey(productId: string, variantId?: string | null, designId?: string | null) {
   const variantKey = variantId ? `${productId}::${variantId}` : productId
   return designId ? `${variantKey}::${designId}` : variantKey
+}
+
+export function getCartQuantityForVariant(cart: TRecordCartProduct | null | undefined, productId: string, variantId?: string | null) {
+  return Object.values(cart ?? {}).reduce((quantity, line) =>
+    line.id === productId && (line.variantId ?? null) === (variantId ?? null) ? quantity + line.quantity : quantity, 0)
 }
 
 export function getProductVariantById(product: Pick<TProductDB, "variants">, variantId?: string | null): TProductVariant | null {

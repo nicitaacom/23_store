@@ -1,7 +1,6 @@
 import "server-only"
 
 const YANDEX_API_KEY_ENV = "YANDEX_GEOCODING_API_KEY"
-const YANDEX_PUBLIC_API_KEY_ENV = "NEXT_PUBLIC_YANDEX_GEOCODING_API_KEY"
 const YANDEX_SUGGEST_ORIGIN = "https://suggest-maps.yandex.ru"
 const YANDEX_GEOCODER_ORIGIN = "https://geocode-maps.yandex.ru"
 const REQUEST_TIMEOUTS_MS = [3_500, 7_500] as const
@@ -32,9 +31,7 @@ export type TYandexProviderResponse = {
 }
 
 function getYandexApiKey() {
-  // Keep the server-only name preferred, while accepting the existing public Yandex key
-  // configured for the delivery-address autocomplete feature.
-  const key = process.env[YANDEX_API_KEY_ENV] ?? process.env[YANDEX_PUBLIC_API_KEY_ENV]
+  const key = process.env[YANDEX_API_KEY_ENV]
   if (!key?.trim()) {
     throw new AddressProviderError(
       "Address suggestions are not configured. Enter the address manually or contact the store owner.",
@@ -221,10 +218,13 @@ export async function requestYandexAddressProvider(
     }
   }
 
-  throw lastFailure ?? new AddressProviderError(
-    "Yandex address search did not complete. Enter the address manually and contact the store owner if this continues.",
-    "ADDRESS_PROVIDER_UNAVAILABLE",
-    REQUEST_TIMEOUTS_MS.length,
+  throw (
+    lastFailure ??
+    new AddressProviderError(
+      "Yandex address search did not complete. Enter the address manually and contact the store owner if this continues.",
+      "ADDRESS_PROVIDER_UNAVAILABLE",
+      REQUEST_TIMEOUTS_MS.length,
+    )
   )
 }
 

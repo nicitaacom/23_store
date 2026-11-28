@@ -35,6 +35,7 @@ export default function Layout({ children, user, preferredLanguage }: LayoutProp
     // Update mode when darkMode state changes
     htmlElement.classList.toggle("light", !darkMode.isDarkMode)
     htmlElement.classList.toggle("dark", darkMode.isDarkMode)
+    htmlElement.dataset.clientReady = "true"
   }, [darkMode.isDarkMode])
 
   return (

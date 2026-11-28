@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server"
 import { Redis } from "@upstash/redis"
 
-import { TProductVariant } from "@/ts/product/TProductVariant"
 import { getAuthenticatedPaymentUserId } from "@/libs/payment/getAuthenticatedPaymentUserId"
 import { supabaseAdmin } from "@/libs/supabase/supabaseAdmin"
+import { CheckoutInputError, resolveCheckoutCart, TCheckoutCartItem, TCheckoutCatalogProduct } from "@/libs/payment/resolveCheckoutCart"
 
 export const runtime = "nodejs"
 
@@ -11,7 +11,6 @@ const redis = new Redis({ url: process.env.UPSTASH_REDIS_REST_URL, token: proces
 const INTENT_TTL_SECONDS = 30 * 60
 
 type TNetwork = "ETH" | "BNB" | "MATIC" | "SOL"
-type TCartItem = { productId: string; variantId?: string | null; quantity: number }
 
 const EVM_NETWORKS = {
   ETH: { chainId: "0x1", decimals: 18, recipient: () => process.env.NEXT_PUBLIC_METAMASK_ADRESS_ETH },
@@ -90,22 +89,13 @@ async function getNativeTokenQuote(totalUsd: number, symbol: TNetwork) {
   throw lastError instanceof Error ? lastError : new Error("CoinMarketCap quote failed")
 }
 
-async function getAuthoritativeCartTotal(items: TCartItem[]) {
+async function getAuthoritativeCartTotal(items: TCheckoutCartItem[]) {
   const ids = [...new Set(items.map(item => item.productId))]
-  // eslint-disable-next-line local-rules/use-rls-supabase-client -- Guest checkout reads authoritative public product prices and variants; client prices are never accepted.
-  const { data, error } = await supabaseAdmin.from("23_products").select("id,price,variants").in("id", ids)
+  // eslint-disable-next-line local-rules/use-rls-supabase-client -- Guest checkout reads current stock and authoritative prices instead of trusting client values.
+  const { data, error } = await supabaseAdmin.from("23_products").select("id,price,on_stock,variants").in("id", ids)
   if (error) throw error
 
-  const products = new Map((data ?? []).map(product => [product.id, product]))
-  if (products.size !== ids.length) throw new Error("A cart product is no longer available")
-
-  return items.reduce((total, item) => {
-    const product = products.get(item.productId)
-    if (!product) throw new Error("A cart product is no longer available")
-    const variants = Array.isArray(product.variants) ? product.variants as TProductVariant[] : []
-    const variant = item.variantId ? variants.find(candidate => candidate.id === item.variantId) : undefined
-    if (item.variantId && !variant) throw new Error("A selected product option is no longer available")
-    if (variants.length > 0 && !variant) throw new Error("Choose a product option before paying")
+  return resolveCheckoutCart(items, (data ?? []) as TCheckoutCatalogProduct[]).reduce((total, { item, product, variant }) => {
     const price = Number(variant?.price ?? product.price)
     if (!Number.isFinite(price) || price <= 0) throw new Error("A cart product has an invalid saved price")
     return total + price * item.quantity
@@ -116,6 +106,7 @@ export async function POST(request: Request) {
   let body: { network?: unknown; senderAddress?: unknown; products?: unknown }
   try {
     body = await request.json()
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Expected an object")
   } catch {
     return NextResponse.json({ error: "Wallet payment details could not be read." }, { status: 400 })
   }
@@ -132,9 +123,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "The connected wallet address is invalid." }, { status: 400 })
   }
 
-  const products = body.products as TCartItem[]
-  if (products.some(item => !item || typeof item.productId !== "string" || !item.productId.trim() ||
-    (item.variantId !== undefined && item.variantId !== null && typeof item.variantId !== "string") ||
+  const products = body.products as TCheckoutCartItem[]
+  if (products.some(item => !item || typeof item.productId !== "string" || !item.productId.trim() || item.productId.length > 200 ||
+    (item.variantId !== undefined && item.variantId !== null && (typeof item.variantId !== "string" || item.variantId.length > 200)) ||
     !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 999)) {
     return NextResponse.json({ error: "The cart contains invalid product details." }, { status: 400 })
   }
@@ -185,6 +176,8 @@ export async function POST(request: Request) {
       solanaCluster: intent.solanaCluster,
     })
   } catch (error) {
+    if (error instanceof CheckoutInputError) return NextResponse.json({ error: error.message }, { status: error.status })
+
     console.error("[wallet-payment/intent] failed", { errorType: error instanceof Error ? error.name : "UnknownError" })
     return NextResponse.json({
       error: "The wallet payment amount could not be verified. No transfer was started. Contact store support if this continues.",

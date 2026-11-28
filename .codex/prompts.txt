@@ -1,0 +1,222 @@
+==================== COPY THIS ENTIRE PROMPT ====================
+
+Take over jokik.fi in /home/kali/Documents/GitHub/23_store (nicitaacom/23_store). Act as my
+technical incident owner AND commercially minded ecommerce partner. The goal is to MAKE MONEY: restore a
+reliable Finland-only store, prove that it can accept and fulfill orders, protect its economics from repeat
+outages and abusive traffic, and help me find an offer that Finnish customers actually buy profitably. Keep
+the existing store and stack. Do not treat a successful deployment, attractive UI, traffic, or a green test
+as evidence of sales or profitability. The store may be better than competitors in some ways: investigate
+that seriously, compare it with evidence, and turn any real advantages into reasons to buy. Do not invent
+competitor facts, reviews, demand, costs, customer benefits, or profitability.
+
+I want action, not just advice. Work autonomously within the authorizations below; investigate live and Git
+state first, fix what you can, verify it, commit and push completed work, and leave me a candid, prioritized
+plan for the decisions and account actions only I can make. If a provider or approval blocks a step, do the
+independent work that can be done safely, then say exactly what is blocked and how to resume. Do not claim
+this task is complete while checkout, fulfillment, alerts, or real-service tests remain unverified.
+
+REPOSITORY, PRIVACY AND AUTHORIZATION
+
+- Work in /home/kali/Documents/GitHub/23_store, on development, the Vercel production source branch. Before
+  coding read AGENTS.md, plans/plan-00-tracker.md, applicable plans including plan-10 and plan-25,
+  dev_readme-eslint.md, commit-patterns.md, and the additional project patterns those instructions require.
+  My explicit requirements here override conflicting plan workflow instructions. Preserve the existing
+  stack and work; no VPS, provider migration, alternating Supabase accounts, production branch, or feature
+  branch. Keep this prompts.txt handoff local and uncommitted.
+- Preserve all existing modified and untracked work, including local Cypress/Docker/provider changes and
+  other user edits. Inspect the diff, distinguish the incident work from unrelated edits, and stage only
+  owned paths and hunks. I authorize committing and pushing completed, verified work on development. Do not
+  commit unrelated changes just to clean the tree. Inspect hooks and use
+  `git -c core.hooksPath=/dev/null push origin development` for the authorized push; leave persistent hook
+  configuration unchanged.
+- Never read, inspect, search contents of, source, copy, create, rename, edit, overwrite, delete, or indirectly
+  access `.env.local` or `.env.local.*` files anywhere, including other checkouts or backups. Exclude them
+  from searches, snapshots and archives. Check commands, test runners and hooks first. Use `.env.example`,
+  documented variable names, dummy values, already-configured credentials and an isolated tracked-source
+  snapshot that excludes these files. Do not print secrets or paste credentials into commands, logs, code,
+  commits, screenshots or reports. Use authenticated tools when available and report non-secret results.
+- Production billing changes, Cloudflare changes, live payment activation or charges, supplier orders,
+  sending production messages, ad spend, and destructive operations require separate approval. Do all safe
+  preparation first so any approval request is specific and reviewable. The previously shared Cloudflare
+  token was read-only; tell me to revoke it if still active. Do not ask me to do work you can safely do.
+- Keep me updated concisely. Separate current observations from this handoff and older evidence. Check dates,
+  source attribution and primary sources for current legal, supplier, provider and competitor claims.
+
+RESUME FROM REAL STATE — do not assume the handoff is still current
+
+1. Check `git status --short --branch`, local and origin/development logs, current Vercel production revision
+   and GitHub Actions before changes. As last checked on 26 November 2026, both local and remote were
+   `30c2861b` (`fix: cover store alert failures`), a test-only commit; its CI and Chromatic runs passed, and
+   Vercel recorded successful Production deployment https://23-store-fixv8rpd9-nicitaacoms-projects.vercel.app.
+   Previous production revision `74138dfe` had passed its required jobs. Recheck what is live now and report
+   the exact revision, deployment, and CI state; do not conflate a source test or successful push with a live
+   fix. Earlier release commits include `dd93ebd3` catalog caching, `dc1d6d44` lint, `b7d92041` Finnish
+   shipping addresses, `6c890f51` guest support-read reduction, `278393c1` health/Telegram, `d4e5a10e` visitor
+   country UTM, `42f781c4` catalog UI and receipts, `026f1ffb` hosted PayPal guest checkout, `328c7019`
+   Cypress preflight reporting, and `74138dfe` admin Storybook disclosure interactions.
+2. Last observed: Supabase Auth health and a one-row product REST read both returned HTTP 402; the public
+   storefront served its catalog-unavailable state. The email reported 5.53 GB at enforcement, the dashboard
+   showed 5.55 GB uncached against 5 GB included, and the email named December 3, 2026 for refill. Verify the
+   present status and usage period; a website deployment is not a quota reset. `/api/store-health` returned 401
+   without credentials, as intended; `/api/e2e/stripe-mode` reported `test`. Those facts do not establish a
+   working checkout, paid order, Telegram delivery, or fulfilled shipment.
+3. The working tree has substantial uncommitted changes. The stock change adds
+   `app/libs/payment/resolveCheckoutCart.ts` and tests, wires authoritative product stock into Stripe,
+   PayPal and wallet admission, counts separate personalized lines against the same option, and retains the
+   legacy variant stock fallback. Cart controls cap additions and allow customers to reduce or remove a
+   personalized or sold-out line on mobile. It is NOT deployed. Review it closely and finish verification.
+   The PayPal mocked catalog now has `on_stock` and tests for stale stock, combined personalized quantities
+   and legacy variants. The four Stripe evidence fingerprints and PayPal fingerprint were updated. The
+   monthly catalog/cart spec asserts the plus button is disabled at stock, sold-out selection shows restock
+   with no add button, and exact cart readback. Verify these against real safe data after recovery.
+4. Monthly specs already contain local edits for the six `cy.request()` / `cy.intercept()` timeouts:
+   three AI rejection probes, unpaid and malformed Stripe probes, and support attachment cleanup. They use
+   same-origin browser fetch where interception is required. Support interception is installed after sign-in
+   so login traffic cannot satisfy the journey's aliases. Review all of these changes and analogous waits,
+   especially initial support lookups after the guest-read optimization. Cypress intercepts browser traffic,
+   not `cy.request()`; see https://docs.cypress.io/api/commands/intercept. Keep independent database/provider
+   readback and real request identifiers. Do not blindly repeat already-completed edits.
+5. In a sanitized snapshot of the selected work, 467 unit tests, three new alert tests, 21 Cypress
+   infrastructure tests, typecheck and lint passed; lint had warnings but no errors. Product/cart Chromium
+   stories passed, including the newly added stock-limit interaction. The inventory found 664 operations and
+   none unmapped, which does NOT mean they executed. The snapshot's production-style webpack build compiled
+   and typechecked, then stopped at page-data collection because a dummy provider variable was missing; a
+   later retry was stopped when I asked to wrap up. A normal Turbopack build rejected the snapshot's
+   node_modules symlink. Reproduce the needed checks safely, solve snapshot setup if possible, and report
+   actual results. Prior local fixtures tested caching, simulated 402 recovery, UTM headers, mobile overlays,
+   pagination, stock display, admin layout and receipt links. Fixtures are not evidence of live payments,
+   Telegram, fulfillment, real-service Cypress or production cache savings.
+
+PRIORITY 1 — RESTORE SUPABASE AND PREVENT ANOTHER EGRESS OUTAGE
+
+- Use read-only authenticated evidence to determine whether the quota restriction is still active, what
+  period and thresholds apply, and which project/service consumed egress. Ask for a dashboard breakdown by
+  project and service only if it is genuinely unavailable to you and necessary. Do not make billing changes
+  without approval. Review current usage, service logs and successful response sizes by host/service/path,
+  time and project where available; 402 responses after enforcement do not identify the highest-volume
+  successful calls before it. Explain what is observed, what is unavailable and what remains inference.
+- R2 serves migrated media, but Supabase Auth, REST, Database, Realtime and any residual Storage can still
+  incur egress. Inspect full catalog reads, payload size, pagination, polling, repeated initialization,
+  subscriptions, signed URLs and background jobs. Review the deployed five-minute catalog cache and
+  mutation invalidation (`app/libs/publicCatalog.ts` and callers), including recovery and stale data. Once
+  service is restored, measure response bytes and cache hit/miss behavior, compare realistic traffic before
+  and after, and estimate monthly savings with stated assumptions. Don't promise a quota outcome from a
+  source change. Fix measured waste without hiding failures, breaking freshness, compromising orders, or
+  weakening authorization. Add meaningful checks and ship verified changes on development.
+- Verify that catalog outage information is understandable, recovery works, and alerts have an actionable
+  reference. Distinguish visitor traffic, server-to-Supabase requests and service retries. Protect the
+  store's real shoppers and support/webhook traffic while reducing costs.
+
+PRIORITY 2 — GITHUB ACTIONS, MONITORING, TELEGRAM AND MONTHLY REAL-SERVICE TESTS
+
+- Inspect `.github/workflows/store-health.yml`, `.github/workflows/cypress-monthly.yml`,
+  `scripts/e2e/run-weekly.mjs`, plan-25, current Actions runs and job summaries. The Store health workflow
+  checks every 15 minutes; the last repository secret-name listing lacked `CRON_SECRET`. It must match Vercel
+  Production. Vercel needs `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`; `NEXT_PUBLIC_TELEGRAM_URL` is a
+  user-facing link, not the bot credentials. Confirm configuration via non-secret metadata and local failure
+  tests, and clearly distinguish missing configuration, an unhealthy probe and an actually delivered alert.
+  Request an approved test message only if needed; never claim Telegram delivery from mocked tests.
+- Alert code groups repeated browser errors in Redis, triggers after 10 occurrences, deduplicates and caps
+  alerts. Commit `30c2861b` tests quota classification and a rejected Telegram claim locally. Verify the
+  remaining failure paths, reset/retry semantics and useful diagnostics without generating alert storms.
+- Monthly automation runs on the 1st at 03:23 UTC and has an explicit `run-monthly-once` input. The historical
+  run https://github.com/nicitaacom/23_store/actions/runs/42406330374 failed Supabase Auth/product preflight
+  and never began browser tests. Preflight failures should appear in logs and job summary before evidence
+  generation. Inspect the next healthy run's summary, actual evidence, provider IDs, cleanup and uncovered
+  operation counts; make failures actionable. Preserve test-mode, grouping, disposable resource, cleanup,
+  provider cost and no-mock safeguards from plan-25. Do not bypass gates or manufacture a green run.
+- Run real-service tests only when the target and providers are confirmed safe and authorized. Before
+  production Stripe is switched live, separate all payment mutations into an approved isolated test target
+  and retain a read-only production health check. Never run a production flow that could charge or send
+  messages without authorization. A provider outage should produce an honest blocked/incomplete result, not
+  a false pass or an obscure timeout. Finish, verify and release the local Cypress/stock work only when its
+  dependencies and evidence support it.
+
+PRIORITY 3 — INVESTIGATE BOTS WITHOUT BLOCKING CUSTOMERS OR PROVIDERS
+
+- Use Cloudflare read-only analytics and logs where available; review host, path, time, status, request
+  counts, bytes, cache behavior, ASN and verified-crawler status. Compare traffic before and after the
+  relevant rules, and separate blocked requests, redirects, static/R2 requests, genuine shoppers, search
+  crawlers, uptime checks, payment/webhook endpoints and CI. Prior 24-hour aggregate was 835 FI and 653 US
+  requests, including redirects and blocks; it does not establish bot counts or Supabase egress attribution.
+- Existing custom rule blocks US outside `$whitelist_ip`; the GitHub Actions allow rule broadly skips
+  remaining custom rules and several protections. Bot Fight Mode was off, no rate-limit ruleset was found,
+  and IP Geolocation was on. These are historical observations: check current state. A `node` user agent,
+  Ashburn/IAD at Supabase and a Vercel `x-vercel-id` can describe a server hop, not the visitor's country.
+  Do not ban a region or provider based on those clues or weaken checkout, payment callbacks, CI or legitimate
+  customers. Distinguish the Finland-only sales policy from upstream infrastructure locations.
+- Read `app/[locale]/(site)/stats/dev_readme-utm.md` and `app/[locale]/dev_readme-utm.md`. The deployed UTM
+  fix prefers Cloudflare country only with Cloudflare markers, falls back to Vercel, and avoids mixing country
+  and city from different sources. From a known Finnish connection compare `/cdn-cgi/trace` with authenticated
+  `/api/store-health?check=visitor-country`, then check a fresh UTM visit after recovery. Old rows do not
+  prove which header was wrong. If evidence supports a change, prepare a narrow, measurable challenge or
+  rate-limit proposal: exact host/path, threshold, exceptions, expected benefit, false-positive monitoring,
+  rollback and impact on CI/webhooks/crawlers. Ask approval before any live Cloudflare change.
+
+PRIORITY 4 — PROVE THE STORE CAN TAKE AND FULFILL A REAL FINNISH ORDER
+
+- After recovery, verify login/signup, guest and signed-in checkout, hosted PayPal, supported payment
+  methods, Finland addresses on mobile, total price and currency, taxes, paid status, order records,
+  confirmation and branded localized receipt links. The old PayPal route pre-created Stripe customers with
+  optional email; the deployed change lets hosted Checkout collect guest details and passes an email when
+  known. An email-less customer can be an abandoned session and is not proof of payment or account failure.
+  Verify completed TEST sessions and their customer/email/receipt data separately. The site currently uses
+  USD; changing only a currency label would misstate what buyers pay. Do not activate live payments or place
+  a real order without approval, and do not call test activity a verified live sale.
+- Stock admission is not stock reservation or automatic deduction. Verify simultaneous-buyer risk and the
+  actual fulfillment/inventory workflow. Establish a safe manual or implemented process, owner, supplier
+  stock confirmation, delivery promise, order notification, packing, tracking, returns and customer support
+  before accepting money. A successful payment without a fulfillable order is not a go-live success.
+- Review all nine images under `/home/kali/Pictures/TODO December/23` and compare with shipped behavior:
+  mobile layout, AI and support controls, catalog filters and pagination, sold-out visibility, product detail
+  styling, admin preview and receipt branding/links. The prior pass reviewed the images, and source filters
+  fully out-of-stock products; the outage prevented fresh full production verification. List specific unmet
+  requirements, test actual mobile interactions, and do not treat fixture screenshots as proof of live email
+  or shipping. Respect the user's work and avoid unrelated redesign.
+
+PRIORITY 5 — MAKE PROFIT, NOT JUST A NICER STORE
+
+- Investigate the existing assortment, customer journey, available analytics, traffic sources, costs,
+  supplier arrangements and checkout funnel using available authorized evidence. Separate Finnish human
+  visitors from bots and staff/test traffic. Where data is missing, state it and build the smallest reliable
+  measurement plan: qualified product visits, add-to-cart, checkout start, paid orders, fulfilled orders,
+  cancellations/refunds, delivery times, contribution per order and repeat purchase. Avoid vanity metrics
+  and respect consent/privacy. Verify tracking using safe test events rather than polluting production data.
+- Compare a handful of direct Finnish competitors and marketplaces using current public primary evidence:
+  the same or comparable products, total customer price, shipping, delivery time, returns, language, trust,
+  support and mobile buying experience. Distinguish facts, assumptions and hypotheses. If jokik.fi is better,
+  identify exactly for whom, on which buying decision, and how to demonstrate it credibly; if it is not yet
+  better, say what must change. Do not use invented testimonials, fake scarcity, inflated discounts or
+  unsupported delivery promises. Local-language convenience, clear support and trustworthy fulfillment
+  are potential benefits, not proof of demand.
+- Choose one clear offer or a few specific products and a Finnish target customer. For each candidate build
+  a contribution model with real or explicitly missing figures: selling price including VAT; VAT treatment;
+  landed product cost, import/customs, packaging, domestic/international shipping, payment fees, platform
+  and variable support costs, returns/refunds, and acquisition cost. Show contribution before and after
+  acquisition, break-even acquisition cost, and sensitivity to returns and delivery costs. Do not assume VAT
+  is revenue, use guessed values as facts, or recommend scaling negative contribution. Propose a small test
+  and spend ceiling, but get separate approval before ad spend or supplier orders.
+- Verify current Temu/AliExpress terms, supplier resale permission, Finnish/EU distance-selling and
+  cancellation obligations, import VAT, product safety, traceability and applicable product-specific
+  requirements from primary sources. Temu's Finland terms last checked required personal/non-commercial
+  use; do not infer general resale permission from a marketplace listing. Use KKV, Vero, Finnish Customs,
+  EU sources and the relevant platform/supplier terms; distinguish legal requirements from interpretation
+  and get product-specific professional advice where needed. Document delivery, returns and who bears costs.
+- Read https://themoonlighters.com/alex-hormozis-advice-on-ecommerce/ as context for the VSL question. A short
+  product demo or video should answer an actual buying question and demonstrate a real advantage; don't
+  assume a VSL, thousands of listings, discounts or paid traffic will solve weak demand or fulfillment.
+  Propose low-cost, permission-respecting ways to validate demand, and a measured two-week trial only after
+  the operational and legal gates are met. Define before launch a realistic sample size, acquisition budget,
+  contribution threshold, delivery/support failure thresholds, and a continue/change/pause decision rule.
+  Small samples are uncertain; explain the limits. Keep the code whether or not the trial proceeds.
+
+FINISH / REPORT
+
+Give me a candid go/no-go for taking real Finnish orders and for spending money on acquisition, with reasons.
+Report exact commits, what is still uncommitted, pushed revision, Vercel deployment and CI; actual tests and
+their limits; present Supabase status and measured/unknown egress; whether checkout, receipts, fulfillment,
+Telegram, visitor-country tracking, bot controls and monthly Cypress have been verified; and a concise
+prioritized path to the first profitable orders. Distinguish live purchases from test sessions, customer traffic
+from bots, and revenue from profit. End with the few actions or approvals that genuinely require me, each
+specific enough to act on. Do not claim that this store is profitable, better than competitors, healthy or
+ready to sell without supporting evidence.

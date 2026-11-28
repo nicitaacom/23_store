@@ -3,10 +3,10 @@
 import { useMemo } from "react"
 
 import { TProductDB } from "@/ts/product/TProductDB"
+import { sortCatalogProducts } from "../functions/sortCatalogProducts"
 import Products from "./Products"
 import { useAnonCategoryViewsStore } from "@/store/categories/useAnonCategoryViewsStore"
 import { useHasMounted } from "@/hooks/useHasMounted"
-import { sortCatalogProducts } from "../functions/sortCatalogProducts"
 
 interface SortedProductsProps {
   products: TProductDB[]

@@ -4,8 +4,8 @@ import { MutableRefObject, useEffect, useRef } from "react"
 
 import { TProductDB } from "@/ts/product/TProductDB"
 import { createRawProductTranslations } from "@/utils/product"
-import { releasePusherChannel, retainPusherChannel } from "@/libs/pusher"
 import { getUserId } from "@/utils/getUserId"
+import { releasePusherChannel, retainPusherChannel } from "@/libs/pusher"
 import { useOwnerProductsStore } from "@/store/user/ownerProductsStore"
 
 export type TPendingCreatedProduct = {

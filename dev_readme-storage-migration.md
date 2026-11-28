@@ -14,7 +14,7 @@ URLs unchanged. On the latest build, re-import the Files archive with **Skip fil
 checked. Existing objects are skipped while database and Auth image URLs are relinked to R2.
 
 1. Application environment variables belong in the **Vercel dashboard → your 23_store project →
-   Settings → Environment Variables**, with **Production** selected as the deployment environment.
+   Settings → Environment Variables**, with \*_Production_/\* selected as the deployment environment.
    They are not configured on Cloudflare's R2 bucket Settings page. Use the existing six entries:
    `R2_BUCKET`, `NEXT_PUBLIC_R2_PUBLIC_URL`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
    `R2_SECRET_ACCESS_KEY` and `CLOUDFLARE_R2_ANALYTICS_TOKEN`. If they are already set there,
@@ -36,11 +36,11 @@ checked. Existing objects are skipped while database and Auth image URLs are rel
    **Do not add four extra environment entries.** The code uses these defaults
    when the entries are absent:
 
-   | Optional setting | Default | Behavior |
-   | --- | --- | --- |
-   | `STORAGE_PROVIDER` | `r2` | Live uploads use R2; Files import relinks existing URLs to R2 |
-   | `STORAGE_MIGRATION_PAUSED` | `false` | File changes remain available |
-   | `STORAGE_CLEANUP_ENABLED` | `false` | Destructive cleanup stays disabled |
+   | Optional setting           | Default | Behavior                                                                                              |
+   | -------------------------- | ------- | ----------------------------------------------------------------------------------------------------- |
+   | `STORAGE_PROVIDER`         | `r2`    | Live uploads use R2; Files import relinks existing URLs to R2                                         |
+   | `STORAGE_MIGRATION_PAUSED` | `false` | File changes remain available                                                                         |
+   | `STORAGE_CLEANUP_ENABLED`  | `false` | Destructive cleanup stays disabled                                                                    |
    | `R2_ACCOUNT_STANDARD_ONLY` | `false` | Account-wide included-allowance estimates remain unconfirmed; the application 10 GB cap still applies |
 
    `development` is the main branch and deployment source. In **Vercel → your project →
@@ -62,6 +62,7 @@ checked. Existing objects are skipped while database and Auth image URLs are rel
    for recovery. For the previously inspected Files export, expect **1,154 product images and
    3 avatars**, uploaded or skipped, with **zero failed uploads**. Import now relinks existing
    database and Auth image URLs to R2 even if all 1,157 files are already present.
+
 5. Check the imported category prefixes in **R2 → 23-store-public → Objects**, open an actual
    imported image at `https://files.jokik.fi/<category>/<path>`, and confirm the import result
    reports completed R2 relinking with zero unresolved references. Check `23_products.img_url`
@@ -153,7 +154,15 @@ to either Supabase or R2. Backups above 512 MiB use the local streaming export d
 Use one CORS policy for public downloads and signed browser uploads:
 
 ```json
-[{"AllowedOrigins":["https://www.jokik.fi","https://jokik.fi","http://localhost:3023","http://127.0.0.1:3023"],"AllowedMethods":["GET","HEAD","PUT"],"AllowedHeaders":["Range","Content-Type","If-None-Match"],"ExposeHeaders":["ETag","Content-Length"],"MaxAgeSeconds":300}]
+[
+  {
+    "AllowedOrigins": ["https://www.jokik.fi", "https://jokik.fi", "http://localhost:3023", "http://127.0.0.1:3023"],
+    "AllowedMethods": ["GET", "HEAD", "PUT"],
+    "AllowedHeaders": ["Range", "Content-Type", "If-None-Match"],
+    "ExposeHeaders": ["ETag", "Content-Length"],
+    "MaxAgeSeconds": 300
+  }
+]
 ```
 
 The bucket is public for reads, including incoming `temp-uploads/` objects. Writes still need a

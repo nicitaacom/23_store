@@ -80,7 +80,7 @@ Do not attach it to Studio or internal GoTrue. Do not use the retired
 subdomain depth.
 
 The app uses the single shared `supabaseClient` for both data and OAuth. Do not recreate a separate
-auth client: both use `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+auth client: both use `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 
 ## Google OAuth
 

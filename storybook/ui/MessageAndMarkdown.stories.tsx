@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { MarkdownEditor } from "@/components/ui/Inputs/MarkdownEditor";
 import { MarkdownText } from "@/components/ui/MarkdownText";
@@ -42,9 +42,12 @@ export const Message: Story = {
     const sendButton = canvas.getByRole("button");
 
     await expect(sendButton).toBeDisabled();
-    await userEvent.type(messageInput, "Please reserve the black variant");
-    await userEvent.keyboard("{Enter}");
-    await expect(args.onSend).toHaveBeenCalledWith("Please reserve the black variant", null);
+    await userEvent.type(messageInput, "Please reserve the black variant{Enter}Thanks!");
+    await expect(messageInput).toHaveValue("Please reserve the black variant\nThanks!");
+    await fireEvent.keyDown(messageInput, { key: "Enter", ctrlKey: true, isComposing: true });
+    await expect(args.onSend).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Control>}{Enter}{/Control}");
+    await expect(args.onSend).toHaveBeenCalledWith("Please reserve the black variant\nThanks!", null);
     await expect(messageInput).toHaveValue("");
   },
 };

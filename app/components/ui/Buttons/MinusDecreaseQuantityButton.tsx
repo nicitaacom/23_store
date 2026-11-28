@@ -10,16 +10,17 @@ interface MinusDecreaseQuantityButtonProps {
   className?: string
   productId: string
   variantId?: string | null
+  designId?: string | null
 }
 
 // http://localhost:6006/?path=/story/ui-controls-selectioncontrols--quantity-and-cart
-export function MinusDecreaseQuantityButton({ className, productId, variantId }: MinusDecreaseQuantityButtonProps) {
+export function MinusDecreaseQuantityButton({ className, productId, variantId, designId }: MinusDecreaseQuantityButtonProps) {
   const t = useScopedI18n("common")
   const { decreaseProductQuantity } = useCartStore()
 
   const handleClick = useCallback(() => {
-    decreaseProductQuantity(productId, variantId)
-  }, [decreaseProductQuantity, productId, variantId])
+    decreaseProductQuantity(productId, variantId, designId)
+  }, [decreaseProductQuantity, productId, variantId, designId])
 
   return (
     <button
@@ -28,7 +29,7 @@ export function MinusDecreaseQuantityButton({ className, productId, variantId }:
         className,
       )}
       type="button"
-      data-cy={`product-quantity-decrease-${productId}${variantId ? `-${variantId}` : ""}`}
+      data-cy={["product-quantity-decrease", productId, variantId, designId].filter(Boolean).join("-")}
       aria-label={t("decrease_quantity")}
       onClick={handleClick}>
       −

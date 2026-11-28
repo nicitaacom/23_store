@@ -7,20 +7,11 @@ import { getProductVariantSelectionLabel } from "@/utils/variantOptions"
 import { getURL } from "@/utils/helpers"
 import { stripe } from "@/libs/stripe"
 import { supabaseAdmin } from "@/libs/supabase/supabaseAdmin"
+import { CheckoutInputError, resolveCheckoutCart, TCheckoutCartItem, TCheckoutCatalogProduct } from "@/libs/payment/resolveCheckoutCart"
 
-type TPayPalCartItem = {
-  productId: string
-  variantId?: string | null
-  designId?: string | null
-  quantity: number
-}
-
-type TPayPalProductRow = {
-  id: string
+type TPayPalProductRow = TCheckoutCatalogProduct & {
   translations: unknown
-  price: number
   img_url: string[]
-  variants: unknown
 }
 
 function getProductTitle(row: TPayPalProductRow) {
@@ -30,7 +21,7 @@ function getProductTitle(row: TPayPalProductRow) {
   return title.trim()
 }
 
-function getProductImage(row: TPayPalProductRow, variant: TProductVariant | undefined) {
+function getProductImage(row: TPayPalProductRow, variant: TProductVariant | null) {
   const imageValue = variant?.image_url || row.img_url?.[0]
   if (!imageValue) return undefined
   const imageUrl = new URL(imageValue, getURL())
@@ -39,19 +30,12 @@ function getProductImage(row: TPayPalProductRow, variant: TProductVariant | unde
 }
 
 function buildPayPalLineItems(
-  cart: TPayPalCartItem[],
+  cart: TCheckoutCartItem[],
   productRows: TPayPalProductRow[],
   designs: Array<{ id: string; product_id: string; variant_id: string | null }>,
 ) {
-  const products = new Map(productRows.map(product => [product.id, product]))
   const designsById = new Map(designs.map(design => [design.id, design]))
-  return cart.map(item => {
-    const product = products.get(item.productId)
-    if (!product) throw new Error("A cart product is no longer available")
-    const variants = Array.isArray(product.variants) ? product.variants as TProductVariant[] : []
-    const variant = item.variantId ? variants.find(candidate => candidate.id === item.variantId) : undefined
-    if (item.variantId && !variant) throw new Error("A selected product option is no longer available")
-    if (variants.length > 0 && !variant) throw new Error("Choose a product option before starting payment")
+  return resolveCheckoutCart(cart, productRows).map(({ item, product, variant }) => {
     if (item.designId) {
       const design = designsById.get(item.designId)
       if (!design || design.product_id !== product.id || design.variant_id !== (variant?.id ?? null)) {
@@ -85,6 +69,7 @@ export async function POST(request: Request) {
   let body: { products?: unknown; email?: unknown }
   try {
     body = await request.json()
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Expected an object")
   } catch {
     return NextResponse.json({ error: "Checkout request could not be read. Refresh your cart before starting payment." }, { status: 400 })
   }
@@ -102,12 +87,12 @@ export async function POST(request: Request) {
 
   try {
     const getAuthenticatedPaymentUserIdResp = await getAuthenticatedPaymentUserId()
-    const cart = body.products as TPayPalCartItem[]
+    const cart = body.products as TCheckoutCartItem[]
     const productIds = [...new Set(cart.map(item => item.productId))]
-    // eslint-disable-next-line local-rules/use-rls-supabase-client -- Guest checkout reads authoritative public product prices, titles, variants, and images.
+    // eslint-disable-next-line local-rules/use-rls-supabase-client -- Guest checkout reads current stock and authoritative product data instead of trusting client values.
     const { data: productRows, error: productReadError } = await supabaseAdmin
       .from("23_products")
-      .select("id,translations,price,img_url,variants")
+      .select("id,translations,price,on_stock,img_url,variants")
       .in("id", productIds)
     if (productReadError) throw productReadError
     if ((productRows ?? []).length !== productIds.length) {
@@ -149,6 +134,8 @@ export async function POST(request: Request) {
     response.headers.set("x-application-request-id", crypto.randomUUID())
     return response
   } catch (error) {
+    if (error instanceof CheckoutInputError) return NextResponse.json({ error: error.message }, { status: error.status })
+
     const stripeErrorType = error instanceof Stripe.errors.StripeError ? error.type : null
     const status = stripeErrorType === "StripeAuthenticationError" || stripeErrorType === "StripePermissionError" ||
       stripeErrorType === "StripeRateLimitError" || stripeErrorType === "StripeConnectionError" || stripeErrorType === "StripeAPIError"

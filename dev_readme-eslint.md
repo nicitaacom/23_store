@@ -1,5 +1,29 @@
 # ESLint setup
 
+## Temporary render investigation
+
+`local-rules/temp-debug-memo-render-log` is currently enabled as a warning. Its autofix inserts
+console logs into block-bodied components passed directly to `memo`. Run `eslint --fix` only on
+deliberately selected files when investigating; ordinary autofix will insert these logs too. Remove
+only the inserted logs afterward, preserving other local edits. It does not cover implicit-return
+callbacks, `React.memo`, or components without `memo`, and a log alone does not prove a render is
+unnecessary. Compare the same interaction with React DevTools Profiler before and after a change.
+Disable the temporary rule after the investigation.
+
+`local-rules/no-pointless-memo` warns about `useMemo` or `React.useMemo` returning a constant
+primitive with an empty dependency array. It does not judge costly calculations, object identity,
+or component memoization; profile those cases before changing them. Removing a hook must preserve
+the Rules of Hooks, so this rule does not autofix.
+
+`local-rules/prefer-use-callback` warns about patterns that can give memoized rows unstable props
+or dependencies. `local-rules/require-5-states` looks for initial loading, empty, error, list, and
+per-row loading states in components that render data lists. Both are heuristic warnings: check
+whether the component owns the data and whether the suggested state or stable reference is actually
+needed. Use profiler evidence for performance changes and keep dependencies correct.
+
+`local-rules/require-fn-naming` warns when a function ending in `Key` lacks a recognized verb
+prefix, such as `getAttachmentKey`. Its scope is limited to that naming pattern.
+
 _Last updated: 2026-10-11 (`chore: eslint envs-order`)_
 
 This project uses ESLint 9 flat config (`eslint.config.mjs`). The old `.eslintrc.json` (ESLint 8

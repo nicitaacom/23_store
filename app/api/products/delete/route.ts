@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server"
 import Stripe from "stripe"
 
-import { revalidatePublicCatalog } from "@/libs/publicCatalog"
 import { activeStorageProvider, fileChangesPaused } from "@/libs/storage/config"
 import { deleteStorageObject } from "@/libs/storage/operations"
 import { listStorageObjects, storageProvider } from "@/libs/storage/providers"
 import { resolveStorageReference } from "@/libs/storage/references"
+import { revalidatePublicCatalog } from "@/libs/publicCatalog"
 import { slugifyEmail } from "@/utils/slugify"
 import { stripe } from "@/libs/stripe"
 import { supabaseRouteHandler } from "@/libs/supabase/supabaseRouteHandler"

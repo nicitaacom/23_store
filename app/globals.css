@@ -133,10 +133,11 @@ body {
     max-height: 100dvh !important;
     border: 0 !important;
     border-radius: 0 !important;
+    padding-bottom: env(safe-area-inset-bottom);
   }
 
-  .support-chat-body {
-    padding-bottom: 64px;
+  .support-chat-panel > header {
+    padding-top: max(0.5rem, env(safe-area-inset-top));
   }
 
   .support-chat-launcher[aria-expanded="true"] {

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from "react"
+import { useLayoutEffect } from "react"
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, fn, userEvent, waitFor, within } from "storybook/test"
 
@@ -45,36 +45,13 @@ interface ComposerExampleProps {
 }
 
 const sendMessage = fn(async () => undefined)
+let pendingSend = createDeferred<void>()
+const sendPendingMessage = fn(() => pendingSend.promise)
 
 function ComposerExample({ onSend }: ComposerExampleProps) {
-  const [errorMessage, setErrorMessage] = useState("")
-  const [isPending, setIsPending] = useState(false)
-
-  async function handleSend(messageBody: string, image: File | null) {
-    setErrorMessage("")
-    setIsPending(true)
-    try {
-      await onSend(messageBody, image)
-    } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Message failed")
-    } finally {
-      setIsPending(false)
-    }
-  }
-
   return (
     <div className="mx-auto max-w-md rounded-lg border border-border-color bg-modal-surface">
-      <MessageInput onSend={handleSend} placeholder="Write to support" />
-      {isPending && (
-        <p className="px-4 pb-3 text-sm text-info" role="status">
-          Sending message…
-        </p>
-      )}
-      {errorMessage && (
-        <p className="px-4 pb-3 text-sm text-danger" role="alert">
-          {errorMessage}
-        </p>
-      )}
+      <MessageInput onSend={onSend} placeholder="Write to support" />
     </div>
   )
 }
@@ -105,6 +82,9 @@ function CompletedTicketExample({ closedBySupport = false }: { closedBySupport?:
 const meta = {
   title: "Support/SupportExample",
   component: SupportExample,
+  beforeEach() {
+    useMessages.setState({ initialize: async () => {} })
+  },
   args: {
     messages: fixtureMessages,
     open: false,
@@ -120,7 +100,15 @@ type Story = StoryObj<typeof meta>
 export const ClosedButton: Story = {}
 export const UnreadCount: Story = { args: { unread: 12 } }
 export const OpenConversation: Story = { args: { open: true } }
-export const EmptyConversation: Story = { args: { messages: [], open: true } }
+export const EmptyConversation: Story = {
+  args: { open: true },
+  render: args => <SupportExample {...args} messages={[]} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(await canvas.findByText("No messages yet")).toBeVisible()
+    await expect(canvas.getByRole("button", { name: "Send message" })).toBeDisabled()
+  },
+}
 export const LoadingConversation: Story = { args: { isLoading: true, open: true } }
 
 export const MultiDayOwnAndForeignMessages: Story = {
@@ -153,10 +141,14 @@ export const OpenCloseAndCleanup: Story = {
     await waitFor(() => expect(canvas.getByText("Could you help me choose a variant?")).toBeVisible())
     await userEvent.keyboard("{Escape}")
     await waitFor(() => expect(findByRoleResp).toHaveAttribute("aria-expanded", "false"))
+    await expect(findByRoleResp).toHaveFocus()
   },
 }
 
-export const AnonymousAccess: Story = { args: { messages: [], open: true, user: null } }
+export const AnonymousAccess: Story = {
+  args: { open: true, user: null },
+  render: args => <SupportExample {...args} messages={[]} />,
+}
 export const MobileLayout: Story = {
   args: { open: true },
   parameters: { viewport: { defaultViewport: "mobileSmall" } },
@@ -181,14 +173,23 @@ export const MessageSubmission: Story = {
 
 export const PendingSend: Story = {
   render: () => {
-    const deferred = createDeferred<void>()
-    return <ComposerExample onSend={fn(() => deferred.promise)} />
+    pendingSend = createDeferred<void>()
+    sendPendingMessage.mockClear()
+    return <ComposerExample onSend={sendPendingMessage} />
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await userEvent.type(await canvas.findByPlaceholderText("Write to support"), "Pending reply")
-    await userEvent.keyboard("{Enter}")
-    await expect(await canvas.findByRole("status")).toHaveTextContent("Sending")
+    const composer = await canvas.findByPlaceholderText("Write to support")
+    await userEvent.type(composer, "Pending reply")
+    await userEvent.keyboard("{Control>}{Enter}{Enter}{/Control}")
+    await expect(canvas.getByRole("status")).toHaveTextContent("Sending")
+    await expect(canvas.getByRole("button", { name: "Send message" })).toBeDisabled()
+    await expect(sendPendingMessage).toHaveBeenCalledTimes(1)
+    await userEvent.clear(composer)
+    await userEvent.type(composer, "Next reply")
+    pendingSend.resolve()
+    await waitFor(() => expect(canvas.getByRole("button", { name: "Send message" })).toBeEnabled())
+    await expect(composer).toHaveValue("Next reply")
   },
 }
 
@@ -202,9 +203,12 @@ export const FailedSend: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await userEvent.type(await canvas.findByPlaceholderText("Write to support"), "Retry this message")
-    await userEvent.keyboard("{Enter}")
-    await expect(await canvas.findByRole("alert")).toHaveTextContent("temporarily unavailable")
+    const composer = await canvas.findByPlaceholderText("Write to support")
+    await userEvent.type(composer, "Retry this message")
+    await userEvent.keyboard("{Meta>}{Enter}{/Meta}")
+    await expect(await canvas.findByRole("alert")).toHaveTextContent("Support message was not saved")
+    await expect(composer).toHaveValue("Retry this message")
+    await expect(canvas.getByRole("button", { name: "Send message" })).toBeEnabled()
   },
 }
 

@@ -20,11 +20,11 @@ A run prints one line per name, with how long that name took:
 checking 38 names — every "live" one sends a real request
    1/38      1ms  ✔ UPSTASH_REDIS_REST_URL
    6/38    288ms  ✔ NEXT_PUBLIC_SUPABASE_URL
-   7/38    294ms  ✘ NEXT_PUBLIC_SUPABASE_ANON_KEY — 401 {"message":"Invalid API key"}
+   7/38    294ms  ✘ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY — 401 {"message":"Invalid API key"}
   38/38   2168ms  ✔ NEXT_PUBLIC_PRODUCTION_URL
 
 1 name needs you:
-  ✘ NEXT_PUBLIC_SUPABASE_ANON_KEY — 401 {"message":"Invalid API key"}
+  ✘ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY — 401 {"message":"Invalid API key"}
 ```
 
 The elapsed column is there because a slow network and a revoked key look identical without it. A

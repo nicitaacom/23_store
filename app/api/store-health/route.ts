@@ -1,8 +1,8 @@
-import { timingSafeEqual } from "node:crypto"
 import { NextResponse } from "next/server"
+import { timingSafeEqual } from "node:crypto"
 
-import { reportSupabaseOutage } from "@/libs/storeAlerts"
 import { readUTMVisitGeography } from "@/utils/utmVisitMetadata"
+import { reportSupabaseOutage } from "@/libs/storeAlerts"
 
 export const dynamic = "force-dynamic"
 
@@ -22,7 +22,7 @@ export async function GET(request: Request) {
   }
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
   if (!url || !key) {
     await reportSupabaseOutage(500)
     return NextResponse.json({ error: "Supabase is not configured" }, { status: 500 })

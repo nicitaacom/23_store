@@ -15,13 +15,15 @@ interface ProductButtonsProps {
   ownerId: string
   showViewButton?: boolean
   variantId?: string | null
+  designId?: string | null
   categoryId?: string | null
+  stock: number
 }
 
 // http://localhost:6006/?path=/story/commerce-product--normal
-export function ProductButtons({ productId, ownerId, showViewButton = true, variantId, categoryId }: ProductButtonsProps) {
+export function ProductButtons({ productId, ownerId, showViewButton = true, variantId, designId, categoryId, stock }: ProductButtonsProps) {
   const cartStore = useCartStore()
-  const quantity = cartStore.products?.[createCartProductKey(productId, variantId)]?.quantity ?? 0
+  const quantity = cartStore.products?.[createCartProductKey(productId, variantId, designId)]?.quantity ?? 0
   const locale = useCurrentLocale()
   const t = useScopedI18n("product")
 
@@ -31,18 +33,18 @@ export function ProductButtons({ productId, ownerId, showViewButton = true, vari
       <ManageProductButton className="h-8 min-h-0 rounded px-2 text-xs" size="sm" productId={productId} ownerId={ownerId} />
 
       {quantity === 0 ? (
-        <AddToCartButton className="h-8 min-h-0 px-2 text-xs" productId={productId} variantId={variantId} categoryId={categoryId} />
+        <AddToCartButton className="h-8 min-h-0 px-2 text-xs" productId={productId} variantId={variantId} categoryId={categoryId} stock={stock} />
       ) : (
         <>
           {/* 2. Quantity stepper — segmented pair */}
           <div className="flex items-center rounded border border-border-color/35 overflow-hidden">
-            <ProductQuantityButton className="h-8 w-8" action="decrease" productId={productId} variantId={variantId} />
+            <ProductQuantityButton className="h-8 w-8" action="decrease" productId={productId} variantId={variantId} designId={designId} />
             <div className="h-4 w-px bg-border-color/35" />
-            <ProductQuantityButton className="h-8 w-8" action="increase" productId={productId} variantId={variantId} />
+            <ProductQuantityButton className="h-8 w-8" action="increase" productId={productId} variantId={variantId} designId={designId} stock={stock} />
           </div>
 
           {/* 3. Destructive action — clear */}
-          <ProductQuantityButton className="h-8 min-h-0 px-2 text-xs" action="clear" productId={productId} variantId={variantId} />
+          <ProductQuantityButton className="h-8 min-h-0 px-2 text-xs" action="clear" productId={productId} variantId={variantId} designId={designId} />
         </>
       )}
 

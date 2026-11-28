@@ -32,7 +32,7 @@ export function PastedImagePreview({ containerRef }: { containerRef?: RefObject<
         }
       })
 
-      if (!isValid) setImage(null)
+      if (!isValid && useMessages.getState().image === image) setImage(null)
     }
 
     checkFile()
@@ -53,7 +53,8 @@ export function PastedImagePreview({ containerRef }: { containerRef?: RefObject<
         <button
           className="flex items-center gap-1.5 text-title hover:text-success transition-colors"
           onClick={() => setImageToPreview(image, "user", true)}
-          title={t("image_attached_click_to_preview")}>
+          title={t("image_attached_click_to_preview")}
+          type="button">
           <IoMdImage className="text-base text-success" />
           <span>{t("image_attached_click_to_preview")}</span>
         </button>
@@ -61,7 +62,7 @@ export function PastedImagePreview({ containerRef }: { containerRef?: RefObject<
           className="p-0.5 rounded hover:bg-danger/10 text-subTitle hover:text-danger transition-colors"
           onClick={() => setImage(null)}
           title={t("remove_image")}
-          tabIndex={-1}>
+          type="button">
           <IoMdClose className="text-sm" />
         </button>
       </div>

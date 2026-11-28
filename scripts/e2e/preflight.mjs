@@ -5,6 +5,7 @@ import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import Stripe from "stripe"
 
+import { supabaseApiKeyHeaders } from "./supabase-api-key-headers.mjs"
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const artifactDirectory = path.resolve(repositoryRoot, process.env.E2E_ARTIFACT_DIR ?? "artifacts/e2e")
@@ -13,8 +14,8 @@ const providerCapabilitiesPath = path.join(repositoryRoot, "cypress/coverage/pro
 const requiredSettings = [
   "NEXT_PUBLIC_PRODUCTION_URL",
   "NEXT_PUBLIC_SUPABASE_URL",
-  "NEXT_PUBLIC_SUPABASE_ANON_KEY",
-  "SUPABASE_SERVICE_ROLE_KEY",
+  "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+  "SUPABASE_SECRET_KEY",
   "NEXT_STRIPE_SECRET_KEY",
 ]
 
@@ -91,22 +92,21 @@ async function checkProductionSite(productionUrl) {
 
 async function checkSupabase(environment) {
   const supabaseUrl = environment.NEXT_PUBLIC_SUPABASE_URL
-  const anonKey = environment.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  const serviceRoleKey = environment.SUPABASE_SERVICE_ROLE_KEY
-  if (!supabaseUrl || !anonKey || !serviceRoleKey) {
-    return { name: "supabase", status: "blocked_by_configuration", detail: "URL, anon key, and service-role key are required" }
+  const publishableKey = environment.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  const secretKey = environment.SUPABASE_SECRET_KEY
+  if (!supabaseUrl || !publishableKey || !secretKey) {
+    return { name: "supabase", status: "blocked_by_configuration", detail: "URL, publishable key, and secret key are required" }
   }
 
   try {
     const healthResponse = await fetch(`${supabaseUrl.replace(/\/$/, "")}/auth/v1/health`, {
-      headers: { apikey: anonKey },
+      headers: { apikey: publishableKey },
       signal: AbortSignal.timeout(15000),
     })
     const productsResponse = await fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/23_products?select=id&limit=1`, {
       headers: {
         accept: "application/json",
-        apikey: anonKey,
-        authorization: `Bearer ${anonKey}`,
+        ...supabaseApiKeyHeaders(publishableKey),
       },
       signal: AbortSignal.timeout(15000),
     })
@@ -218,9 +218,9 @@ async function checkE2EJournal(environment, supabaseCheck) {
     return { name: "e2e-journal", status: "blocked_by_configuration", detail: "Skipped because Supabase is unavailable" }
   }
   const supabaseUrl = environment.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "")
-  const serviceRoleKey = environment.SUPABASE_SERVICE_ROLE_KEY
-  if (!supabaseUrl || !serviceRoleKey) {
-    return { name: "e2e-journal", status: "blocked_by_configuration", detail: "Supabase service-role access is required" }
+  const secretKey = environment.SUPABASE_SECRET_KEY
+  if (!supabaseUrl || !secretKey) {
+    return { name: "e2e-journal", status: "blocked_by_configuration", detail: "Supabase secret-key access is required" }
   }
 
   const journalTables = [
@@ -229,7 +229,7 @@ async function checkE2EJournal(environment, supabaseCheck) {
   const checks = await Promise.all(journalTables.map(async ([tableName, selectedColumn]) => {
     try {
       const response = await fetch(`${supabaseUrl}/rest/v1/${tableName}?select=${selectedColumn}&limit=0`, {
-        headers: { apikey: serviceRoleKey, authorization: `Bearer ${serviceRoleKey}` },
+        headers: supabaseApiKeyHeaders(secretKey),
         signal: AbortSignal.timeout(10000),
       })
       await response.body?.cancel()

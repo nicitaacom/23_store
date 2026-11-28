@@ -33,9 +33,9 @@ export async function verifyStorageActor(request: NextRequest, allowNewGuest = f
   const bearerToken = request.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1]
   if (!user && bearerToken) {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-    if (!supabaseUrl || !anonKey) throw new StorageRequestError("Storage authentication is unavailable", 503)
-    bearerSupabase = createClient(supabaseUrl, anonKey, { auth: { autoRefreshToken: false, persistSession: false } })
+    const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+    if (!supabaseUrl || !publishableKey) throw new StorageRequestError("Storage authentication is unavailable", 503)
+    bearerSupabase = createClient(supabaseUrl, publishableKey, { auth: { autoRefreshToken: false, persistSession: false } })
     const { data, error } = await bearerSupabase.auth.getUser(bearerToken)
     if (error || !data.user) throw new StorageRequestError("Unauthorized", 401)
     user = data.user
@@ -72,7 +72,7 @@ export async function authorizedStorageFolder(actor: TStorageActor, bucket: TBuc
   if (bucket !== "23_product-images" && bucket !== "23_product-personalization-images") return folder
   if (!entityId || !/^[a-zA-Z0-9_-]{1,160}$/.test(entityId)) throw new StorageRequestError("A valid product id is required")
   const supabase = actor.accessToken
-    ? createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+    ? createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
         auth: { autoRefreshToken: false, persistSession: false },
         global: { headers: { authorization: `Bearer ${actor.accessToken}` } },
       })

@@ -16,10 +16,10 @@ const registeredResourceTypes = new Set([
 ])
 
 function getSupabaseAdmin(environment) {
-  if (!environment.NEXT_PUBLIC_SUPABASE_URL || !environment.SUPABASE_SERVICE_ROLE_KEY) {
-    throw new Error("Run-owned account setup requires Supabase URL and service-role access")
+  if (!environment.NEXT_PUBLIC_SUPABASE_URL || !environment.SUPABASE_SECRET_KEY) {
+    throw new Error("Run-owned account setup requires Supabase URL and secret-key access")
   }
-  return createClient(environment.NEXT_PUBLIC_SUPABASE_URL, environment.SUPABASE_SERVICE_ROLE_KEY, {
+  return createClient(environment.NEXT_PUBLIC_SUPABASE_URL, environment.SUPABASE_SECRET_KEY, {
     auth: { autoRefreshToken: false, persistSession: false },
   })
 }
@@ -41,7 +41,7 @@ export function createMonthlyFixtureManager(environment = process.env, { account
   const runId = environment.E2E_RUN_ID
   const emailDomain = environment.E2E_TEST_EMAIL_DOMAIN?.toLowerCase()
   if (!runId || !emailDomain) throw new Error("Run id and a routable test email domain are required")
-  const testPassword = environment.E2E_TEST_PASSWORD ?? deriveRunTestPassword(environment.SUPABASE_SERVICE_ROLE_KEY, runId)
+  const testPassword = environment.E2E_TEST_PASSWORD ?? deriveRunTestPassword(environment.SUPABASE_SECRET_KEY, runId)
   if (testPassword.length < 16) throw new Error("Run-owned account password must contain at least 16 characters")
   const safeRunId = normalizeRunId(runId)
   const accountRunSuffix = accountNamespace ? normalizeRunId(`${safeRunId}-${accountNamespace}`) : safeRunId
@@ -513,11 +513,11 @@ export function createMonthlyFixtureManager(environment = process.env, { account
     const accounts = await createRunAccounts()
     const account = Object.values(accounts).find(candidate => candidate.id === ownerId)
     if (!account) throw new Error("Email readback could not locate this run-owned account")
-    const anonKey = environment.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    const publishableKey = environment.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
     const supabaseUrl = environment.NEXT_PUBLIC_SUPABASE_URL
     const baseUrl = environment.E2E_BASE_URL
-    if (!anonKey || !supabaseUrl || !baseUrl) throw new Error("Email readback requires the app URL and Supabase sign-in settings")
-    const authClient = createClient(supabaseUrl, anonKey, { auth: { autoRefreshToken: false, persistSession: false } })
+    if (!publishableKey || !supabaseUrl || !baseUrl) throw new Error("Email readback requires the app URL and Supabase sign-in settings")
+    const authClient = createClient(supabaseUrl, publishableKey, { auth: { autoRefreshToken: false, persistSession: false } })
     const { data, error } = await authClient.auth.signInWithPassword({ email: account.email, password: testPassword })
     if (error || !data.session?.access_token) throw new Error("Run-owned account could not sign in for provider email readback")
 
@@ -542,11 +542,11 @@ export function createMonthlyFixtureManager(environment = process.env, { account
   }
 
   async function callRunMemoryEndpoint(account, action) {
-    const anonKey = environment.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    const publishableKey = environment.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
     const baseUrl = environment.E2E_BASE_URL
     const supabaseUrl = environment.NEXT_PUBLIC_SUPABASE_URL
-    if (!anonKey || !baseUrl || !supabaseUrl) throw new Error("Run-owned AI memory verification requires the public app URL and Supabase settings")
-    const authClient = createClient(supabaseUrl, anonKey, {
+    if (!publishableKey || !baseUrl || !supabaseUrl) throw new Error("Run-owned AI memory verification requires the public app URL and Supabase settings")
+    const authClient = createClient(supabaseUrl, publishableKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     })
     const { data, error } = await authClient.auth.signInWithPassword({ email: account.email, password: testPassword })

@@ -234,6 +234,7 @@ export function ProductDetailView({ category, product, isAuthenticated }: Produc
                   className="h-11 w-full justify-center rounded-[2px] px-5 shadow-none tablet:w-auto"
                   productId={product.id}
                   variantId={selectedVariant?.id}
+                  stock={stock}
                   categoryId={product.category_id}
                 />
               ) : (
@@ -249,6 +250,7 @@ export function ProductDetailView({ category, product, isAuthenticated }: Produc
                     action="increase"
                     productId={product.id}
                     variantId={selectedVariant?.id}
+                    stock={stock}
                   />
                   <ProductQuantityButton
                     className="h-11 rounded-[2px] px-4 shadow-none"

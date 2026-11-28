@@ -8,14 +8,14 @@ import { twMerge } from "tailwind-merge"
 
 import { showToastWarningFn } from "../functions/showToastWarningFn"
 import { useAdminPanelChanged } from "../AdminPanelChangedContext"
+import { confirmImages, confirmVariants } from "@/utils/confirmStoredFields"
+import { presentStoredUpdateError } from "@/utils/presentStoredUpdateError"
 import { productsSDK } from "@/sdk/ProductsSDK/ProductsSDK"
 import { uploadProductImages } from "@/functions/createProductHelpers"
 import { useLoading } from "@/store/ui/useLoading"
 import { useOwnerProductsStore } from "@/store/user/ownerProductsStore"
 import { useScopedI18n, useI18n } from "@/locales/client"
 import useToast from "@/store/ui/useToast"
-import { confirmImages, confirmVariants } from "@/utils/confirmStoredFields"
-import { presentStoredUpdateError } from "@/utils/presentStoredUpdateError"
 import { MAX_IMAGE_FILE_SIZE_BYTES, MAX_PRODUCT_IMAGES, MIN_IMAGE_RESOLUTION } from "@/constants/uploadLimits"
 
 interface FormatImagesFormProps {

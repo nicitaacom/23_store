@@ -1,5 +1,15 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
+# env
+.env
+.env.local
+.env.development.local
+
+
+# the Storage export backup.ts migrates from - 86 MB of image files, never committed
+23-files
+
+
 # dependencies
 /node_modules
 /.pnp
@@ -58,10 +68,3 @@ dist-ssr
 
 # dependencies
 /.react-email
-
-# the Storage export backup.ts migrates from - 86 MB of image files, never committed
-23-files
-
-# env
-.env
-.env.local

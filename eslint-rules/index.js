@@ -1,6 +1,11 @@
 "use strict"
 
 module.exports = {
+  ...require("./temp-debug-memo-render-log"),
+  ...require("./no-pointless-memo"),
+  ...require("./prefer-use-callback"),
+  ...require("./require-5-states"),
+  ...require("./require-fn-naming"),
   ...require("./no-export-const-classname"),
   ...require("./no-localstorage-direct"),
   ...require("./no-generic-image-file-name"),

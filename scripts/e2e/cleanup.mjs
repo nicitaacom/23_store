@@ -15,9 +15,9 @@ const artifactDirectory = path.resolve(repositoryRoot, process.env.E2E_ARTIFACT_
 
 function getSupabaseClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!supabaseUrl || !serviceRoleKey) throw new Error("Supabase cleanup settings are missing")
-  return createClient(supabaseUrl, serviceRoleKey, { auth: { autoRefreshToken: false, persistSession: false } })
+  const secretKey = process.env.SUPABASE_SECRET_KEY
+  if (!supabaseUrl || !secretKey) throw new Error("Supabase cleanup settings are missing")
+  return createClient(supabaseUrl, secretKey, { auth: { autoRefreshToken: false, persistSession: false } })
 }
 
 function getStripeClient() {
@@ -37,17 +37,17 @@ async function assertRunOwnedAccount(supabase, userId, runId) {
 
 async function getRunAccountSession(supabase, ownerId, runId, environment) {
   const supabaseUrl = environment.NEXT_PUBLIC_SUPABASE_URL
-  const anonKey = environment.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  if (!supabaseUrl || !anonKey) throw new Error("Run-owned app cleanup requires Supabase sign-in settings")
+  const publishableKey = environment.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  if (!supabaseUrl || !publishableKey) throw new Error("Run-owned app cleanup requires Supabase sign-in settings")
   const { data: userData, error: userError } = await supabase.auth.admin.getUserById(ownerId)
   const user = userData?.user
   if (userError || !user?.email || user.app_metadata?.e2e_suite !== "23-store" || user.app_metadata?.e2e_run_id !== runId) {
     throw new Error("Run-owned app cleanup could not verify its account marker")
   }
-  const authClient = createClient(supabaseUrl, anonKey, { auth: { autoRefreshToken: false, persistSession: false } })
+  const authClient = createClient(supabaseUrl, publishableKey, { auth: { autoRefreshToken: false, persistSession: false } })
   const password = runId === environment.E2E_RUN_ID && environment.E2E_TEST_PASSWORD
     ? environment.E2E_TEST_PASSWORD
-    : deriveRunTestPassword(environment.SUPABASE_SERVICE_ROLE_KEY, runId)
+    : deriveRunTestPassword(environment.SUPABASE_SECRET_KEY, runId)
   let signInResult = await authClient.auth.signInWithPassword({ email: user.email, password })
   if (signInResult.error || !signInResult.data.session?.access_token) {
     // Recover accounts from older runs whose in-memory password was lost when a runner was stopped.

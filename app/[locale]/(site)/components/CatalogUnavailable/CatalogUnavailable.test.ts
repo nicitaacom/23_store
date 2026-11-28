@@ -60,7 +60,7 @@ describe("database failure in the selected language", () => {
     expect(markup).toContain(cause)
     expect(markup).toContain("503")
     expect(markup).toContain("NEXT_PUBLIC_SUPABASE_URL")
-    expect(markup).toContain("NEXT_PUBLIC_SUPABASE_ANON_KEY")
+    expect(markup).toContain("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY")
     expect(markup).not.toContain("no available server")
     expect(markup).not.toContain("{message: ...}")
     for (const [otherLocale, otherTitle, otherCause] of cases) {

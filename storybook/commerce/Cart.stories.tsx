@@ -1,11 +1,11 @@
 import { useLayoutEffect } from "react";
-import { delay, HttpResponse, http } from "../mocks/requestHandlers";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import type { TRecordCartProduct } from "@/ts/product/TRecordCartProduct";
 import type { TProductAfterDB } from "@/ts/product/TProductAfterDB";
 import { cartHeadphonesProduct, customerUser, FIXTURE_IDS, headphonesProduct } from "../fixtures";
+import { delay, HttpResponse, http } from "../mocks/requestHandlers";
 import { storybookServices } from "../mocks/services";
 import useCartStore from "@/store/user/cartStore";
 import useToast from "@/store/ui/useToast";
@@ -120,6 +120,25 @@ export const QuantityAndTotals: Story = {
     await userEvent.click(within(productArticle).getByRole("button", { name: "Increase quantity" }));
     await waitFor(() => expect(total).toHaveTextContent("$449.97"));
     await expect(useCartStore.getState().products[`${FIXTURE_IDS.product}::${FIXTURE_IDS.variant}`].quantity).toBe(3);
+  },
+};
+export const QuantityStopsAtStock: Story = {
+  args: {
+    products: [{
+      ...cartHeadphonesProduct,
+      quantity: 1,
+      variants: cartHeadphonesProduct.variants?.map(variant =>
+        variant.id === FIXTURE_IDS.variant ? { ...variant, quantity: 2 } : variant,
+      ) ?? null,
+      selectedVariant: cartHeadphonesProduct.selectedVariant ? { ...cartHeadphonesProduct.selectedVariant, quantity: 2 } : null,
+    }],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const increase = await canvas.findByRole("button", { name: "Increase quantity" });
+    await userEvent.click(increase);
+    await waitFor(() => expect(increase).toBeDisabled());
+    await expect(useCartStore.getState().products[`${FIXTURE_IDS.product}::${FIXTURE_IDS.variant}`].quantity).toBe(2);
   },
 };
 export const Removal: Story = {

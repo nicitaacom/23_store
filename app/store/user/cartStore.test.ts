@@ -53,4 +53,18 @@ describe("cartStore buying-flow event", () => {
 
     expect(trackingState.events).toHaveLength(0)
   })
+
+  it("caps all designs for the same option and removes just the selected line", () => {
+    const cart = useCartStore.getState()
+
+    expect(cart.increaseProductQuantity("product-1", "blue", "first", 2)).toBe(true)
+    expect(cart.increaseProductQuantity("product-1", "blue", "second", 2)).toBe(true)
+    expect(cart.increaseProductQuantity("product-1", "blue", "second", 2)).toBe(false)
+    cart.decreaseProductQuantity("product-1", "blue", "first")
+
+    expect(Object.keys(useCartStore.getState().products)).toEqual(["product-1::blue::second"])
+    expect(cart.increaseProductQuantity("product-1", "blue", "second", 2)).toBe(true)
+    cart.clearProductQuantity("product-1", "blue", "second")
+    expect(useCartStore.getState().products).toEqual({})
+  })
 })
