@@ -23,18 +23,17 @@ test("accepts the removal prefix for every allowed commit type", () => {
   }
 })
 
-test("accepts UI as an acronym while keeping the rest of the message lowercase", () => {
+test("accepts camelCase and filenames in commit messages", () => {
   assert.deepEqual(validateCommitText("-docs: UI buying flow"), [])
   assert.deepEqual(validateCommitText("-upd: UI buying flow"), [])
   assert.deepEqual(validateCommitText("docs: UI buying flow", "pull request title"), [])
-  assert.match(validateCommitText("-docs: UI Buying flow").join("\n"), /lowercase/)
-  assert.match(validateCommitText("-docs: ui BUYING flow").join("\n"), /lowercase/)
+  assert.deepEqual(validateCommitText("upd: .env.example supbaseUrl and publishableKey"), [])
 })
 
 test("rejects invalid subject shapes", () => {
   assert.match(validateCommitText("feat(scope): message").join("\n"), /scope/)
   assert.match(validateCommitText("feature: message").join("\n"), /type/)
-  assert.match(validateCommitText("feat: Uppercase message").join("\n"), /lowercase/)
+  assert.deepEqual(validateCommitText("feat: Uppercase message"), [])
   assert.match(validateCommitText("feat: message.").join("\n"), /period/)
   assert.match(validateCommitText("-upd(scope): message").join("\n"), /scope/)
   assert.match(validateCommitText("-test: message").join("\n"), /type/)

@@ -2,7 +2,7 @@
 
 Format: `type: message` or `-type: message` for removal.
 
-Subject: one line, lowercase message (the acronym `UI` is allowed), no period at the end, no scope.
+Subject: one line, lowercase words by default; camelCase is allowed. No period at the end and no scope.
 Description: **required** — see the 🚨 TODO block below.
 
 The optional leading `-` is shorthand for `rm` (remove). It applies to any of the six types;
@@ -39,6 +39,7 @@ Exception: automatic merge subjects beginning with `Merge branch ` are allowed, 
 - `chore: getCached -> getRedis`
 - `chore: err -> error`
 - `chore: eslint fix imports-order`
+- `upd: .env.example supbaseUrl and publishableKey`
 
 ## 🚨 TODO — only what the AI has no way to do
 
@@ -137,8 +138,9 @@ A `command`, a "label" and any path or url are dropped before that out-of-reach 
 **2. Husky before Git records the commit.** `.husky/commit-msg` checks every developer's message
 with the same subject/type validator as CI. Only `fix`, `upd`, `style`, `docs`, `feat` and `chore`
 are accepted, each with an optional leading `-` for removal; `test` and `-test` are rejected.
-The acronym `UI` is allowed in otherwise lowercase messages. Automatic `Merge branch *`
-subjects are the explicit exception.
+camelCase is allowed in a subject when it matches a technical name or key. A message may begin with
+a dot for a filename such as `.env.example`. Automatic `Merge branch *` subjects are the explicit
+exception.
 It then runs `.githooks/commit-msg` for the existing description
 and trailer checks. Both hook sources are tracked. Git supplies the new message at `commit-msg`,
 after `pre-commit`; type validation belongs there so it checks the current message.
