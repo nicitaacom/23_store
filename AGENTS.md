@@ -36,6 +36,19 @@ Follow DRY, SOLID, and KISS. Reuse existing helpers, keep each module focused, a
 simplest maintainable implementation that fits the project. Avoid duplicated logic and unnecessary
 abstractions.
 
+## Docker - stop it once the task is done
+
+Start a Docker container only for the task that needs it, and stop it once that task is done. The e2e
+stack in `docker/e2e-weekly` (`23-store-e2e`: postgres, gotrue, postgrest, nginx, 2 redis) left running
+took ~2 GB RAM on Nikita's laptop (redis-http alone 1.5 GB) while he dialed, and its containers use
+`restart: unless-stopped`, so a running stack comes back after every reboot. Stop it with:
+
+```bash
+cd docker/e2e-weekly && docker compose -p 23-store-e2e stop
+```
+
+Then check `docker ps` lists none of its containers.
+
 ## File access boundary
 
 Do not create, read, update, or delete files outside `~/Documents/GitHub/23_store` unless the prompt
