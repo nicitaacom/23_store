@@ -52,9 +52,34 @@ describe("order receipt sender", () => {
   })
 
   it("uses the support sender for ordinary messages", async () => {
-    expect((await sendEmail({ from: "arbitrary@example.test" })).status).toBe(200)
+    expect((await sendEmail({ to: "support@jokik.fi" })).status).toBe(200)
     expect(services.send).toHaveBeenCalledWith(expect.objectContaining({ from: "Joki <support@jokik.fi>" }))
     expect(services.retrieve).not.toHaveBeenCalled()
     expect(services.getWallet).not.toHaveBeenCalled()
+  })
+
+  it("rejects support emails sent to a recipient other than the store support address", async () => {
+    process.env.NEXT_PUBLIC_SUPPORT_EMAIL = "Joki <support@joki.example>"
+    const req = new Request("http://localhost/api/send-email", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ to: "victim@example.com", subject: "Hi", html: "<p>Hi</p>" }),
+    })
+    const response = await POST(req)
+    expect(response.status).toBe(400)
+    expect(services.send).not.toHaveBeenCalled()
+  })
+
+  it("allows support emails sent to the store support address", async () => {
+    process.env.NEXT_PUBLIC_SUPPORT_EMAIL = "Joki <support@joki.example>"
+    vi.mocked(services.send).mockResolvedValue({ data: { id: "msg_1" }, error: null } as never)
+    const req = new Request("http://localhost/api/send-email", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ to: "support@joki.example", subject: "Help", html: "<p>Help</p>" }),
+    })
+    const response = await POST(req)
+    expect(response.status).toBe(200)
+    expect(services.send).toHaveBeenCalledOnce()
   })
 })

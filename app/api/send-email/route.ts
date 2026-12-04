@@ -60,6 +60,20 @@ export async function POST(req: Request) {
       { status: 503, headers: { "x-application-request-id": requestId } },
     )
   }
+  if (fromEmailUsername !== "payment") {
+    const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim()
+    if (!supportEmail) {
+      return errorResponse("Support email is not configured.", 503, requestId)
+    }
+    const supportAddress = (supportEmail.match(/<([^<>]+)>$/)?.[1] ?? supportEmail).trim().toLowerCase()
+    if (to.trim().toLowerCase() !== supportAddress) {
+      return errorResponse(
+        "Support emails can only be sent to the store support address.",
+        400,
+        requestId,
+      )
+    }
+  }
   const from = `Joki <${sender.match(/<([^<>]+)>$/)?.[1] ?? sender}>`
 
   try {
