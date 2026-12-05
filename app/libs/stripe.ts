@@ -8,5 +8,5 @@ export const stripe = new Stripe(process.env.NEXT_STRIPE_SECRET_KEY ?? "", {
     name: "Joki",
     version: "0.1.0",
   },
-  ...(localStripe ? { host: "127.0.0.1", port: 54329, protocol: "http" as const } : {}),
+  ...(localStripe ? { host: "127.0.0.1", port: Number(process.env.E2E_STRIPE_PORT || 54329), protocol: "http" as const } : {}),
 })

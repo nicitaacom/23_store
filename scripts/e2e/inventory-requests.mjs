@@ -142,7 +142,7 @@ export function isNetworkCall(callNode, sourceText) {
   const rootName = getRootIdentifier(callNode.expression)
   if (callName === "fetch" || callName === "XMLHttpRequest" || callName === "sendBeacon") return true
   if (getSdkRequestDescriptor(callNode)) return true
-  if (getSupabaseQueryDescriptor(callNode)) return true
+  if (getSupabaseQueryDescriptor(callNode)) return !["then", "catch", "finally"].includes(callName)
   if (/sdk/i.test(rootName) && sdkOperationNamePattern.test(callName)) return true
   if (["query", "requireAdmin"].includes(callName)) return true
   if (callName === "send" && /(?:S3Client|LambdaClient|InvokeCommand|PutObjectCommand|GetObjectCommand|DeleteObjectCommand)/.test(sourceText)) return true
@@ -187,6 +187,8 @@ export function getExecutionForm(node) {
   let currentNode = node.parent
   while (currentNode && !ts.isStatement(currentNode)) {
     if (ts.isAwaitExpression(currentNode)) return "await"
+    if (ts.isArrowFunction(currentNode) && currentNode.body === node) return "return"
+    if (ts.isFunctionLike(currentNode)) break
     if (ts.isVoidExpression(currentNode)) return "void"
     if (ts.isCallExpression(currentNode) && ts.isPropertyAccessExpression(currentNode.expression)
       && ["then", "catch", "finally"].includes(currentNode.expression.name.text)) return currentNode.expression.name.text
@@ -201,8 +203,8 @@ export function getExecutionForm(node) {
 }
 
 function normalizeRoutePath(sourcePath) {
-  const apiPath = sourcePath.replace(/^app\/api\//, "").replace(/\/route\.[^/]+$/, "")
-  return `/api/${apiPath.split("/").map(segment => {
+  const routePath = sourcePath.replace(/^app\//, "").replace(/(?:^|\/)route\.[^/]+$/, "")
+  return `/${routePath.split("/").filter(segment => !/^\(.*\)$/.test(segment)).map(segment => {
     if (segment.startsWith("[[...") && segment.endsWith("]]")) return `:${segment.slice(5, -2)}*?`
     if (segment.startsWith("[...") && segment.endsWith("]")) return `:${segment.slice(4, -1)}*`
     if (segment.startsWith("[") && segment.endsWith("]")) return `:${segment.slice(1, -1)}`
@@ -216,7 +218,7 @@ function normalizeRequestRoute(route) {
 }
 
 function getRouteOperations(sourcePath, sourceFile, sourceText) {
-  if (!sourcePath.startsWith("app/api/") || !sourcePath.includes("/route.")) return []
+  if (!/^app\/(?:.*\/)?route\.[cm]?[jt]sx?$/.test(sourcePath)) return []
   const routePath = normalizeRoutePath(sourcePath)
   const routeOperations = []
   const routeMethods = new Set(["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"])
@@ -289,15 +291,24 @@ async function buildRequestInventory() {
   const asyncExpressions = []
   const asyncSummary = { awaitExpressions: 0, returnedCalls: 0, promiseChains: 0, promiseAllGroups: 0, voidCalls: 0, subscriptionCalls: 0 }
   const sourceFiles = await getSourceFiles()
+  const configPath = path.join(repositoryRoot, "tsconfig.json")
+  const config = ts.readConfigFile(configPath, ts.sys.readFile)
+  if (config.error) throw new Error(ts.flattenDiagnosticMessageText(config.error.messageText, "\n"))
+  const { options } = ts.parseJsonConfigFileContent(config.config, ts.sys, repositoryRoot)
+  const program = ts.createProgram(sourceFiles.map(name => path.join(repositoryRoot, name)), {
+    ...options, allowJs: true, noEmit: true,
+  })
+  const checker = program.getTypeChecker()
 
   for (const sourcePath of sourceFiles) {
     const absolutePath = path.join(repositoryRoot, sourcePath)
     const sourceText = await readFile(absolutePath, "utf8")
-    const sourceFile = ts.createSourceFile(sourcePath, sourceText, ts.ScriptTarget.Latest, true,
-      sourcePath.endsWith(".tsx") || sourcePath.endsWith(".jsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
+    const sourceFile = program.getSourceFile(absolutePath)
+    if (!sourceFile) throw new Error(`The TypeScript program omitted ${sourcePath}`)
     const routeOperations = getRouteOperations(sourcePath, sourceFile, sourceText)
     inventory.push(...routeOperations)
     const serviceRequestOperations = []
+    const callOccurrences = new Map()
 
     function addCallOperation(callNode, executionForm) {
       const supabaseQuery = getSupabaseQueryDescriptor(callNode)
@@ -313,11 +324,13 @@ async function buildRequestInventory() {
       const route = sdkRequest ? normalizeRequestRoute(sdkRequest.route) : null
       const method = sdkRequest?.method ?? null
       const matchingRouteOperations = routeOperations.filter(routeOperation => routeOperation.method
-        && sourcePath.startsWith("app/api/")
         && callNode.getStart() >= routeOperation.sourceStart
         && callNode.getEnd() <= routeOperation.sourceEnd)
       const directRouteDependency = route && `route-${getStableId(`${route}:${method}`)}`
-      const operationId = `call-${getStableId(`${sourcePath}:${functionName}:${operationKind}:${fingerprint}`)}`
+      const occurrenceKey = `${sourcePath}:${functionName}:${operationKind}:${fingerprint}`
+      const occurrence = callOccurrences.get(occurrenceKey) ?? 0
+      callOccurrences.set(occurrenceKey, occurrence + 1)
+      const operationId = `call-${getStableId(occurrence ? `${occurrenceKey}:${occurrence}` : occurrenceKey)}`
       const operation = {
         operationId,
         operationKind,
@@ -367,10 +380,28 @@ async function buildRequestInventory() {
     asyncSummary.voidCalls += serviceRequestOperations.filter(({ operation }) => operation.executionForm === "void").length
 
     const asyncExpressionOccurrences = new Map()
+    const typedAsyncCalls = new Set()
+
+    function getTypedCallKind(node) {
+      if (!ts.isCallExpression(node) && !ts.isNewExpression(node)) return null
+      const type = checker.getTypeAtLocation(node)
+      if (!checker.getPromisedTypeOfPromise(type)) return null
+      if (getSupabaseQueryDescriptor(node)) {
+        // A fluent operation constructs a query. Its outermost builder is consumed
+        // by an await, return, Promise combinator, chain, or later use of the value.
+        if (hasNetworkCallParent(node, sourceText)) return null
+        return "lazy-query-builder"
+      }
+      return "promise-returning-call"
+    }
     function recordAsyncExpressions(node) {
       let expressionNode = null
       let executionForm = null
-      if (ts.isAwaitExpression(node)) {
+      const typedKind = getTypedCallKind(node)
+      if (ts.isForOfStatement(node) && node.awaitModifier) {
+        expressionNode = node.expression
+        executionForm = "async-iteration"
+      } else if (ts.isAwaitExpression(node)) {
         expressionNode = node.expression
         executionForm = "await"
       } else if (ts.isReturnStatement(node) && node.expression && ts.isCallExpression(node.expression)) {
@@ -388,9 +419,14 @@ async function buildRequestInventory() {
         && ["all", "allSettled"].includes(node.expression.name.text)) {
         expressionNode = node
         executionForm = "promise-all"
+      } else if (typedKind && !typedAsyncCalls.has(node)) {
+        expressionNode = node
+        executionForm = getExecutionForm(node)
       }
 
       if (expressionNode && executionForm) {
+        const expressionKind = typedKind ?? getTypedCallKind(expressionNode)
+        if (expressionKind) typedAsyncCalls.add(expressionNode)
         const enclosedRequests = serviceRequestOperations
           .filter(({ start, end }) => start >= expressionNode.getStart() && end <= expressionNode.getEnd())
           .map(({ operation }) => operation)
@@ -400,6 +436,7 @@ async function buildRequestInventory() {
         const isBackgroundPromise = executionForm === "void" && /\.(?:then|catch|finally)\s*\(/.test(expressionText)
         const shouldRecord = executionForm === "await" || executionForm === "promise-all"
           || enclosedRequests.length > 0 || isPromiseGroup || isPromiseChain || isBackgroundPromise
+          || expressionKind !== null || executionForm === "async-iteration"
         if (!shouldRecord) {
           node.forEachChild(recordAsyncExpressions)
           return
@@ -421,6 +458,7 @@ async function buildRequestInventory() {
           line: sourceFile.getLineAndCharacterOfPosition(expressionNode.getStart()).line + 1,
           functionName,
           executionForm,
+          typeEvidence: expressionKind,
           classification: inferredClassification,
           requestOperationIds: enclosedRequests.map(operation => operation.operationId),
           dependencyOperationIds: [...new Set(enclosedRequests.flatMap(operation => operation.dependencyOperationIds))],
@@ -480,9 +518,10 @@ async function buildRequestInventory() {
     }))
 
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
+    detection: "typescript-and-syntax-candidates",
     generatedAt: new Date().toISOString(),
-    sourceCommit: execFileSync("git", ["rev-parse", "HEAD"], { cwd: repositoryRoot, encoding: "utf8" }).trim(),
+    sourceCommit: process.env.E2E_SOURCE_REVISION ?? execFileSync("git", ["rev-parse", "HEAD"], { cwd: repositoryRoot, encoding: "utf8" }).trim(),
     sourceFiles: sourceFiles.length,
     operationCount: uniqueOperations.length,
     routeCount: uniqueOperations.filter(operation => operation.operationKind === "http-route").length,

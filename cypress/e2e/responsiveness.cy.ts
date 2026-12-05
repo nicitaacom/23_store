@@ -167,6 +167,8 @@ type TAuthenticatedResponsiveFixtures = {
   ownerProduct: { id: string }
 }
 
+const usesLocalAcceptanceSupport = () => String(Cypress.config("supportFile")).includes("cypress/real-support/")
+
 const authenticatedMobileViewports = [
   { width: 320, height: 480 },
   { width: 332, height: 568 },
@@ -198,6 +200,7 @@ describe("authenticated responsive layout", () => {
         )
       })
 
+      if (usesLocalAcceptanceSupport()) cy.waitForBrowserRequests()
       cy.visit(`/en/products/${fixtures.ownerProduct.id}/manage`)
       cy.get("#title").should("be.visible")
       cy.get('[data-cy="manage-save"]').should("be.disabled")
@@ -207,6 +210,7 @@ describe("authenticated responsive layout", () => {
         )
       })
 
+      if (usesLocalAcceptanceSupport()) cy.waitForBrowserRequests()
       cy.visit("/?modal=AdminPanel")
       cy.get('[data-cy="admin-panel-close"]').should("be.visible")
       cy.document().should(document => {

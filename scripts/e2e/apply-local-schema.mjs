@@ -1,12 +1,8 @@
-import { spawn } from "node:child_process"
 import { readFile } from "node:fs/promises"
 import path from "node:path"
-import { fileURLToPath, pathToFileURL } from "node:url"
+import { pathToFileURL } from "node:url"
 
-const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
-const composeFile = path.join(repositoryRoot, "docker/e2e-weekly/docker-compose.yml")
-const stackFile = path.join(repositoryRoot, "docker/e2e-weekly/runtime/stack.env")
-const schemaDirectory = path.join(repositoryRoot, "scripts/versions/sql")
+import { defaultStack, psql } from "./ensure-data-services.mjs"
 
 const localSchemaFiles = ["shared-utm.sql", "0.1.1/tables.sql", "0.1.1/functions.sql"]
 
@@ -63,41 +59,22 @@ EXECUTE FUNCTION auth.assign_authenticated_role();
 UPDATE auth.users SET role = 'authenticated' WHERE role IS NULL OR role = '';
 `
 
-function psql(sql) {
-  return new Promise((resolve, reject) => {
-    const child = spawn("docker", [
-      "compose",
-      "--project-name", "23-store-e2e",
-      "--env-file", stackFile,
-      "-f", composeFile,
-      "exec", "-T", "db",
-      "psql", "-U", "postgres", "-d", "postgres", "-v", "ON_ERROR_STOP=1",
-    ], { cwd: repositoryRoot })
-    let stderr = ""
-    child.stderr.on("data", chunk => {
-      stderr += chunk.toString()
-    })
-    child.on("error", reject)
-    child.on("close", code => {
-      if (code === 0) resolve()
-      else reject(new Error(stderr.slice(-4000) || `psql exited ${code}`))
-    })
-    child.stdin.end(sql)
-  })
-}
-
-export async function applyLocalSchema() {
-  const registry = await readFile(path.join(repositoryRoot, "scripts/e2e/create-test-users.sql"), "utf8")
-  await psql(dropPublicTables)
-  await psql(authHelper)
-  for (const file of localSchemaFiles) {
+export async function applyLocalSchema(stack = defaultStack) {
+  const registry = await readFile(path.join(stack.root, "scripts/e2e/create-test-users.sql"), "utf8")
+  await psql(stack, dropPublicTables)
+  await psql(stack, authHelper)
+  if (stack.storage) await psql(stack, `
+    GRANT USAGE ON SCHEMA storage TO anon, authenticated, service_role;
+    GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA storage TO anon, authenticated, service_role;
+  `)
+  for (const file of [...localSchemaFiles, ...(stack.storage ? ["0.1.1/storage.sql"] : [])]) {
     try {
-      await psql(await readFile(path.join(schemaDirectory, file), "utf8"))
+      await psql(stack, await readFile(path.join(stack.root, "scripts/versions/sql", file), "utf8"))
     } catch (error) {
       throw new Error(`Local schema ${file} failed: ${error.message}`)
     }
   }
-  await psql(`${registry}\nNOTIFY pgrst, 'reload schema';`)
+  await psql(stack, `${registry}\nNOTIFY pgrst, 'reload schema';`)
 }
 
 const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href

@@ -8,7 +8,10 @@ describe("support-chat", () => {
         ownerUsername: "e2eowner",
         ownerAvatarUrl: null,
         messageBody: "Local support check",
-      }).its("status").should("eq", 200)
+      }).then(response => {
+        expect(response.status).to.equal(200)
+        expect(response.body).to.deep.equal({ status: 200, realtimeDelivered: false })
+      })
     })
     cy.task("readTicket", ticketId).should("include", { is_open: true })
     cy.visit("/en")

@@ -119,7 +119,7 @@ export function buildCoverage(inventory, evidenceRecords) {
       mappingStatus: operation.mappingStatus,
       required: operation.required,
       status: runtimeStatus,
-      evidence: passingEvidence ?? failingEvidence ?? matchingEvidence[0] ?? null,
+      evidence: failingEvidence ?? passingEvidence ?? matchingEvidence[0] ?? null,
     }
   })
 }
@@ -154,7 +154,7 @@ export function buildAsyncCoverage(inventory, evidenceRecords) {
       mappingStatus: operation.mappingStatus,
       required: operation.required,
       status: runtimeStatus,
-      evidence: passingEvidence ?? failingEvidence ?? matchingEvidence[0] ?? null,
+      evidence: failingEvidence ?? passingEvidence ?? matchingEvidence[0] ?? null,
     }
   })
 }
@@ -171,7 +171,7 @@ function countCoverage(coverage) {
 export function getFinalStatus(summary, coverage, counts, evidenceRecords, asyncCoverage = []) {
   if (counts.failed || evidenceRecords.some(evidence => evidence.status === "failed")
     || summary?.cleanupStatus === "failed" || summary?.reportDeliveryStatus === "failed") return "FAIL"
-  if (!coverage.length) return "INCOMPLETE"
+  if (!summary?.runId || !coverage.length || !asyncCoverage.length) return "INCOMPLETE"
   const untestedRequired = coverage.some(operation => operation.required && operation.status !== "passed")
   const unaccountedAsync = asyncCoverage.some(operation => operation.mappingStatus !== "mapped"
     || operation.classification === "needs-review"
@@ -217,6 +217,7 @@ function buildMarkdown(summary, coverage, counts, asyncCoverage, evidenceRecords
   return [
     `# [23_store E2E] ${summary.status}`,
     "",
+    `Scope: ${summary.scope}`,
     `Target: ${summary.targetUrl ?? "unknown"}`,
     `Production commit: ${summary.productionSha ?? "unknown"}`,
     `Runner commit: ${summary.runnerSha ?? "unknown"}`,
@@ -384,6 +385,10 @@ export async function createE2EReport() {
     requiredWithoutEvidence: asyncCoverage.filter(operation => operation.required && operation.status !== "passed").length,
     dependencyReview: inventory.dependencyReviewCount ?? 0,
   }
+  summary.scope = summary.suite === "replay" ? "feature-replay" : "scheduled-provider-checks"
+  if (!inventory.sourceCommit || inventory.sourceCommit !== summary.runnerSha) {
+    summary.blockers.push("Inventory revision does not match the runner")
+  }
   summary.status = getFinalStatus(summary, coverage, counts, evidenceRecords, asyncCoverage)
   summary.operationCounts = {
     ...counts,
@@ -407,5 +412,6 @@ export async function createE2EReport() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const summary = await createE2EReport()
-  console.log(JSON.stringify({ status: summary.status, operationCounts: summary.operationCounts, output: artifactDirectory }, null, 2))
+  console.log(JSON.stringify({ scope: summary.scope, status: summary.status, operationCounts: summary.operationCounts, output: artifactDirectory }, null, 2))
+  process.exitCode = Number(summary.status !== "PASS")
 }
