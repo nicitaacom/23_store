@@ -40,13 +40,13 @@ Other contributors can receive **50% off their Codex subscription**, with Nikita
    pnpm install
    ```
 
-2. Create `.env.local`:
+2. Create `.env.development.local`:
 
    ```bash
-   cp .env.example .env.local
+   cp .env.example .env.development.local
    ```
 
-   **You can start contributing without any environment variables.** Copy `.env.example` to `.env.local` and pick a task.
+   **You can start contributing without any environment variables.** Copy `.env.example` to `.env.development.local` and pick a task. Keep development values in that file; do not rename it to `.env.local`. If you already used that name, move your development values yourself. AI assistants must not read `.env.local`.
 
    **Need access to run the project or use Codex?** DM Nikita on LinkedIn or in the jokik.fi chat with your email address to request:
 
@@ -58,7 +58,7 @@ Other contributors can receive **50% off their Codex subscription**, with Nikita
 
    [![Ask Nikita](https://img.shields.io/badge/Ask%20Nikita-on%20LinkedIn-0a66c2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/nicitaacom/)&nbsp;&nbsp;[![Get envs and Codex](https://img.shields.io/badge/Get%20envs%20%2B%20Codex-chat%20with%20Nikita-008f83?style=for-the-badge&logo=keybase&logoColor=white)](https://jokik.fi/)
 
-3. Start the app:
+3. Start the website:
 
    ```bash
    pnpm dev

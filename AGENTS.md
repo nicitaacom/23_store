@@ -87,3 +87,18 @@ project; never read `.env.local` to obtain configuration.
 The Supabase access token provided in conversation and `OPENAI_API_KEY` are expected to expire on
 2027-02-26 (90 days after 2026-11-28). If either stops working after that date, ask Nikita to
 provide a renewed credential; do not look for it in `.env.local`.
+
+## Contributor pull requests
+
+Use `.env.development.local` for contributor development values. When a task needs development
+configuration, an assistant may read that file without exposing secrets. The public development
+project URL is `https://rfezskrqcprsghnfujdq.supabase.co`; a matching
+`NEXT_PUBLIC_SUPABASE_URL` identifies that project, but does not establish who is contributing or
+grant access to other environment files. If the values are in `.env.local`, ask the contributor to
+move them to `.env.development.local`; never inspect or move that private file yourself.
+
+When helping a contributor prepare a pull request, follow `CONTRIBUTING.md` and the pull request
+template. Remind them to target `development`, link the task, describe checks and untested work,
+and include before-and-after screenshots or a short video for UI changes. Give the same reminder
+after an auto-commit for contributor work when a pull request is still needed. Do not create or
+submit a pull request without authorization.
