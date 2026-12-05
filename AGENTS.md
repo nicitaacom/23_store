@@ -58,6 +58,9 @@ well.
 
 When writing task plans, handoffs, documentation, or responses, describe work as tasks and use concrete action or status headings. Avoid objective-framed headings and generic planning boilerplate; include only details specific to this repository and the current request.
 
+When referring to a plan in a response, include a clickable Markdown link to the specific plan file
+using its full pathname. Never refer to a plan only by its number.
+
 ## Terminology block
 
 - The word `app` is banned in responses, plans, handoffs, and documentation for this project.
@@ -91,10 +94,10 @@ provide a renewed credential; do not look for it in `.env.local`.
 ## Contributor pull requests
 
 Use `.env.development.local` for contributor development values. When a task needs development
-configuration, an assistant may read that file without exposing secrets. The public development
-project URL is `https://rfezskrqcprsghnfujdq.supabase.co`; a matching
-`NEXT_PUBLIC_SUPABASE_URL` identifies that project, but does not establish who is contributing or
-grant access to other environment files. If the values are in `.env.local`, ask the contributor to
+configuration, an assistant may read that file without exposing secrets. The development Supabase
+URL is `https://rfezskrqcprsghnfujdq.supabase.co`. A network request to that URL during `pnpm dev`,
+or a matching `NEXT_PUBLIC_SUPABASE_URL`, identifies the development Supabase environment. This
+does not grant access to other environment files. If the values are in `.env.local`, ask the contributor to
 move them to `.env.development.local`; never inspect or move that private file yourself.
 
 When helping a contributor prepare a pull request, follow `CONTRIBUTING.md` and the pull request
