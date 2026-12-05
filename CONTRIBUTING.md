@@ -100,7 +100,7 @@ Drag screenshots or video into the PR, or share a video link from `Streamable` `
 
 ## ✅ Titles and checks
 
-PR titles and commit subjects use `type: lowercase message`, with no scope or final period. The acronym `UI` may be uppercase. Types: `fix`, `upd`, `style`, `docs`, `feat`, and `chore`; add `-` before the type for removals.
+PR titles and commit subjects use `type: lowercase message`, with no final period. The only allowed scope is `chore(fix)` for maintenance fixes. The acronym `UI` may be uppercase. Types: `fix`, `upd`, `style`, `docs`, `feat`, and `chore`; add `-` before the type for removals.
 
 ```text
 fix: move focus to title after image upload

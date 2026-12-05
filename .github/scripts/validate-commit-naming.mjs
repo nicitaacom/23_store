@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import process from "node:process"
 
 const ALLOWED_TYPES = ["fix", "upd", "style", "docs", "feat", "chore"]
-const SUBJECT_PATTERN = /^-?(fix|upd|style|docs|feat|chore): (?:[a-zA-Z0-9]|\.[a-zA-Z0-9]).*$/
+const SUBJECT_PATTERN = /^-?(fix|upd|style|docs|feat|chore(?:\(fix\))?): (?:[a-zA-Z0-9]|\.[a-zA-Z0-9]).*$/
 
 export function validateCommitText(commitText, label = "commit") {
   const lines = commitText.trimEnd().split(/\r?\n/)
@@ -13,11 +13,11 @@ export function validateCommitText(commitText, label = "commit") {
   if (label === "pull request title" && lines.length !== 1) errors.push(`${label} must be one line`)
   if (label !== "pull request title" && /^Merge branch .+$/.test(subject)) return errors
   if (!SUBJECT_PATTERN.test(subject)) errors.push(`${label} must use "type: message" or "-type: message"`)
-  if (/^-?[a-z]+\(/.test(subject)) errors.push(`${label} must not use a scope`)
+  if (/^-?[a-z]+\(/.test(subject) && !/^-?chore\(fix\): /.test(subject)) errors.push(`${label} must not use a scope other than chore(fix)`)
   if (subject.endsWith(".")) errors.push(`${label} must not end with a period`)
 
   const separatorIndex = subject.indexOf(": ")
-  const type = (separatorIndex === -1 ? subject : subject.slice(0, separatorIndex)).replace(/^-/, "")
+  const type = (separatorIndex === -1 ? subject : subject.slice(0, separatorIndex)).replace(/^-/, "").replace(/^chore\(fix\)$/, "chore")
   const message = separatorIndex === -1 ? "" : subject.slice(separatorIndex + 2)
 
   if (!ALLOWED_TYPES.includes(type)) errors.push(`${label} type must be ${ALLOWED_TYPES.join(", ")}`)

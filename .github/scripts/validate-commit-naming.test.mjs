@@ -24,6 +24,10 @@ test("accepts the removal prefix for every allowed commit type", () => {
 })
 
 test("accepts camelCase and filenames in commit messages", () => {
+  for (const prefix of ["", "-"]) {
+    assert.deepEqual(validateCommitText(`${prefix}chore(fix): correct a test`), [])
+    assert.deepEqual(validateCommitText(`${prefix}chore(fix): correct a test`, "pull request title"), [])
+  }
   assert.deepEqual(validateCommitText("-docs: UI buying flow"), [])
   assert.deepEqual(validateCommitText("-upd: UI buying flow"), [])
   assert.deepEqual(validateCommitText("docs: UI buying flow", "pull request title"), [])
@@ -31,6 +35,7 @@ test("accepts camelCase and filenames in commit messages", () => {
 })
 
 test("rejects invalid subject shapes", () => {
+  assert.match(validateCommitText("chore(other): message").join("\n"), /scope/)
   assert.match(validateCommitText("feat(scope): message").join("\n"), /scope/)
   assert.match(validateCommitText("feature: message").join("\n"), /type/)
   assert.deepEqual(validateCommitText("feat: Uppercase message"), [])
