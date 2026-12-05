@@ -60,6 +60,13 @@ The background translation toast lists each pending product by its submitted tit
 `product:created` Pusher event removes that title from the pending list and adds a link to the created
 product; the final toast retains the completed names.
 
+On laptop and desktop, the workspace header places tabs beside the title and caps the modal at
+1080 by 760 pixels. The mobile layout keeps a full-height panel, horizontally scrollable tabs, and
+touch-sized controls. In Add product, category, default price and total stock appear before the
+title and description. The gallery preview repeats the selected category and variant totals as
+display values. Expand **Options for this new variant** to edit option values or image attachment
+and read their help text. The variant label, price and stock inputs stay visible.
+
 ### 1.2 Types
 
 - `TProductDB` — [app/ts/product/TProductDB.ts](../../../../ts/product/TProductDB.ts)

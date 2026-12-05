@@ -429,6 +429,7 @@ export default {
   "product.variant_color": "Väri",
   "product.variant_size": "Koko",
   "product.variant_weight": "Paino",
+  "product.add_variant_required": "Lisää vähintään yksi vaihtoehto.",
   "product.add_variant_action": "Lisää variantti",
   "product.assign_current_image": "Käytä nykyistä kuvaa",
   "product.save_changes": "Tallenna muutokset",
