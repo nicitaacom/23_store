@@ -1,13 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises"
 import { parseArgs } from "node:util"
 
-import { copyArchive, verifyDestination, writeManifest } from "./storage/archive.mjs"
-import { inspectSourceAccess, migrationBackend } from "./storage/backend.mjs"
-import { synchronize } from "./storage/synchronize.mjs"
-import { exportFiles } from "./storage/export.mjs"
-import { relinkReferences, revertReferenceJournal } from "./storage/references.mjs"
-import { storageRedis } from "@/libs/storage/state"
-
 const { values } = parseArgs({ options: {
   operation: { type: "string", default: "archive" }, archive: { type: "string" }, manifest: { type: "string" },
   source: { type: "string", default: "supabase" }, target: { type: "string", default: "r2" },
@@ -26,8 +19,15 @@ if (!["supabase", "r2"].includes(values.source) || !["supabase", "r2"].includes(
 if (!values.manifest) throw new Error("Specify --manifest; originals are preserved and every run has an explicit report")
 if (!["archive", "export", "sync", "rollback", "relink", "revert-references", "delete-report", "purge-source", "export-journal"].includes(values.operation)) throw new Error("Unsupported operation")
 
+const { copyArchive, verifyDestination, writeManifest } = await import("./storage/archive.mjs")
+
+async function importMigrationBackend() {
+  return import("./storage/backend.mjs")
+}
+
 async function requirePausedUploads() {
   if (process.env.STORAGE_MIGRATION_PAUSED !== "true") throw new Error("Pause file changes in the deployment and set STORAGE_MIGRATION_PAUSED=true locally before this operation")
+  const { storageRedis } = await import("@/libs/storage/state")
   const redis = storageRedis()
   let cursor = 0
   do {
@@ -44,25 +44,38 @@ async function requirePausedUploads() {
 let report
 if (values.operation === "export") {
   if (!values.archive) throw new Error("Specify a new exported filename with --archive")
+  const { exportFiles } = await import("./storage/export.mjs")
+  const { migrationBackend } = await importMigrationBackend()
   report = await exportFiles(migrationBackend(values.source), values.archive, values.manifest, values.apply)
 } else if (values.operation === "archive") {
   if (!values.archive) throw new Error("Supply the files archive with --archive")
-  if (values.apply && values.source === "supabase") await inspectSourceAccess()
-  report = await copyArchive(values.archive, values.manifest, values.apply ? migrationBackend(values.target) : null,
+  let destination = null
+  if (values.apply) {
+    const { migrationBackend, inspectSourceAccess } = await importMigrationBackend()
+    if (values.source === "supabase") await inspectSourceAccess()
+    destination = migrationBackend(values.target)
+  }
+  report = await copyArchive(values.archive, values.manifest, destination,
     { apply: values.apply, source: values.source, target: values.target, concurrency: Number(values.concurrency) })
 } else if (values.operation === "sync" || values.operation === "rollback") {
   if (values.operation === "rollback" && !values.baseline) throw new Error("Rollback requires the preserved cutover --baseline manifest")
   if (values.apply) await requirePausedUploads()
+  const { migrationBackend, inspectSourceAccess } = await importMigrationBackend()
+  const { synchronize } = await import("./storage/synchronize.mjs")
   if (values.source === "supabase") await inspectSourceAccess()
   report = await synchronize(migrationBackend(values.source), migrationBackend(values.target), values.manifest,
     { apply: values.apply, concurrency: Number(values.concurrency), baselinePath: values.baseline ?? null, mirrorDeletions: values["mirror-deletions"] })
 } else if (values.operation === "relink") {
   if (values.apply) await requirePausedUploads()
+  const { migrationBackend } = await importMigrationBackend()
+  const { relinkReferences } = await import("./storage/references.mjs")
   report = await relinkReferences(values.manifest, migrationBackend(values.target), values.journal ?? `${values.manifest}.references.jsonl`, values.apply)
 } else if (values.operation === "revert-references") {
   if (values.apply) await requirePausedUploads()
+  const { revertReferenceJournal } = await import("./storage/references.mjs")
   report = await revertReferenceJournal(values.journal ?? `${values.manifest}.references.jsonl`, values.apply)
 } else if (values.operation === "export-journal") {
+  const { storageRedis } = await import("@/libs/storage/state")
   const redis = storageRedis()
   const records = []
   for (const key of ["storage:23:journal", "storage:23:references"]) {
@@ -83,6 +96,7 @@ if (values.operation === "export") {
   if (values.operation === "purge-source" && (!values.apply || elapsed < 14 * 24 * 60 * 60 * 1000))
     throw new Error("Explicit source purge needs --apply and the full 14-day rollback window")
   if (values.operation === "purge-source") await requirePausedUploads()
+  const { migrationBackend } = await importMigrationBackend()
   const destination = migrationBackend(values.target)
   const source = migrationBackend(values.source)
   if ((manifest.sourceIdentity && manifest.sourceIdentity !== source.identity) ||

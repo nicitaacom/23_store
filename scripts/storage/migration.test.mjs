@@ -1,9 +1,11 @@
 import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
 import { test } from "node:test"
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { gzipSync } from "node:zlib"
+import { fileURLToPath } from "node:url"
 import tar from "tar-stream"
 
 import { copyArchive, inspectArchive, streamDigest } from "./archive.mjs"
@@ -59,6 +61,37 @@ test("dry run inspects original exported files without credentials or writes", a
   assert.equal(manifest.files[0].byteCount, 11)
   assert.equal(manifest.files[0].contentType, "image/png")
   assert.equal(manifest.files[0].checksum, (await streamDigest([Buffer.from("exact bytes")])).checksum)
+})
+
+test("the maintenance CLI runs help, validation and an offline archive inspection without provider settings", async context => {
+  const folder = await directory(context)
+  const archive = path.join(folder, "files.tar.gz")
+  const manifest = path.join(folder, "manifest.json")
+  const objectPath = `storage/${bucket}/owner/product/photo.png`
+  await fixture(archive, [{ name: objectPath, bytes: Buffer.from("exact bytes") }])
+  const cwd = fileURLToPath(new URL("../../", import.meta.url))
+
+  function run(args) {
+    return spawnSync(process.execPath, [
+      "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "--import", "./tests/alias-hook.mjs",
+      "scripts/storage-migrate.mjs", ...args,
+    ], {
+      cwd, env: { PATH: process.env.PATH, HOME: folder, TMPDIR: folder },
+      encoding: "utf8", timeout: 10000,
+    })
+  }
+  const help = run(["--help"])
+  assert.equal(help.status, 0, help.stderr)
+  assert.match(help.stdout, /--operation archive/)
+  const invalid = run(["--operation", "sync"])
+  assert.equal(invalid.status, 1)
+  assert.match(invalid.stderr, /Specify --manifest/)
+  const dryRun = run(["--archive", archive, "--manifest", manifest])
+  assert.equal(dryRun.status, 0, dryRun.stderr)
+  const report = JSON.parse(await readFile(manifest, "utf8"))
+  assert.equal(report.files.length, 1)
+  assert.equal(report.files[0].status, "planned")
+  assert.equal(report.files[0].byteCount, 11)
 })
 
 test("mapped names preserve long Unicode paths and MIME on streamed read-back", async t => {
