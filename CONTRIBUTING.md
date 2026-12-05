@@ -80,13 +80,18 @@ xrandr --output eDP-1 --brightness 0.6
 
 ## 🛠️ Make a contribution
 
-![No environment variables are required to start contributing. Four steps: choose an issue, check setup, make the change, and share a pull request.](./docs/contributing/beginner-task-map.svg)
+1. **Pick a task:** Choose one from the [project board](https://github.com/users/nicitaacom/projects/5).
+2. **Make your changes:** Create a branch and update it from `development` before opening your PR.
+   In GitHub Desktop, sync your fork's default `development` branch first, then press
+   **Ctrl+Shift+U** on your branch (or **⌘+shift+u**). Alternatively, commit your
+   changes and run these commands on your branch:
 
-1. Pick a task from the [project board](https://github.com/users/nicitaacom/projects/5) and comment or contact Nikita to coordinate.
-2. Create a branch in your fork from `development`, named after the task (for example, `imp-close_avatarDropdown_onClickOutside`).
-3. Read the relevant feature docs and [plans](./plans/), plus the [ESLint](./dev_readme-eslint.md) and [commit](./commit-patterns.md) conventions.
-4. Make your changes and run relevant checks, such as `pnpm lint`, `pnpm type-check`, and related tests. Mention anything you couldn't test.
-5. Open a pull request against **`development`** and link the task. Work-in-progress PRs are welcome!
+   ```bash
+   git fetch https://github.com/nicitaacom/23_store.git development
+   git merge FETCH_HEAD -m "Merge branch 'development' into contribution branch"
+   ```
+
+3. **Open a pull request:** **TAKE A SCREENSHOT FIRST** for UI changes, then push your branch and open a PR against **`development`**. Link the task and add the screenshot to the PR.
 
 ## 📸 Show your changes
 
