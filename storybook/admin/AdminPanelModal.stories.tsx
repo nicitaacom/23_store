@@ -36,6 +36,47 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const AddProduct: Story = {};
+export const CompactProductLayout: Story = {
+  globals: { viewport: { value: "desktop" } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const preview = canvasElement.querySelector('[data-cy="add-product-preview"]');
+    const summary = canvasElement.querySelector('[data-cy="add-product-summary"]');
+    const options = canvasElement.querySelector<HTMLDetailsElement>('[data-cy="add-product-variant-options"]');
+    const disclosure = options?.querySelector("summary");
+    const panel = preview?.closest(".halloween-panel");
+    if (!preview || !summary || !options || !disclosure || !panel) throw new Error("Add product controls are missing");
+
+    await waitFor(() => expect(within(preview as HTMLElement).getByText("Uncategorized")).toBeVisible());
+    expect(panel.getBoundingClientRect().width).toBeLessThanOrEqual(1080);
+    expect(panel.getBoundingClientRect().height).toBeLessThanOrEqual(760);
+    const category = canvasElement.querySelector<HTMLButtonElement>('[data-cy="category-dropdown-trigger"]');
+    if (!category) throw new Error("Category control is missing");
+    const description = await canvas.findByRole("textbox", { name: "Description" });
+    expect(category.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(summary.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await userEvent.click(category);
+    await userEvent.click(await canvas.findByRole("button", { name: "AUDIO", exact: true }));
+    await expect(within(preview as HTMLElement).getByText("AUDIO")).toBeVisible();
+
+    await expect(options).not.toHaveAttribute("open");
+    await expect(within(options).getByText("Attach an image (optional)")).not.toBeVisible();
+    await expect(within(options).getByText(/Add at least one variant/i)).not.toBeVisible();
+    await userEvent.click(disclosure);
+    await expect(within(options).getByText("Attach an image (optional)")).toBeVisible();
+    await userEvent.click(disclosure);
+    await expect(options).not.toHaveAttribute("open");
+
+    await userEvent.type(canvas.getByPlaceholderText("Variant label"), "Black");
+    await userEvent.type(canvas.getByPlaceholderText("Product price"), "20");
+    await userEvent.type(canvas.getByRole("textbox", { name: /variant stock/i }), "5");
+    await userEvent.click(canvas.getByRole("button", { name: "Add variant", exact: true }));
+    await expect(summary).toHaveTextContent("5");
+    await expect(preview).toHaveTextContent("5");
+    await expect(summary).toHaveTextContent("20");
+    await expect(preview).toHaveTextContent("20");
+  },
+};
 export const TabFromDescriptionToVariant: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -156,6 +197,7 @@ export const EditGroupedSizes: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Edit product" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Variant (2)", exact: true }));
     await expect(await canvas.findByText("Options for Grey")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Size: 38.5 ×" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Size: 39.5 ×" })).toBeVisible();
@@ -240,9 +282,7 @@ export const DiscardDraftDuringPendingRequest: Story = {
         return input;
       });
       await userEvent.type(titleInput, "Unsaved draft");
-      const heading = await canvas.findByRole("heading", { level: 1 });
-      const closeButton = heading.parentElement?.parentElement?.querySelector("button");
-      if (!closeButton) throw new Error("Close control is not ready");
+      const closeButton = await canvas.findByRole("button", { name: "Close admin panel" });
       await expect(closeButton).toBeEnabled();
       await userEvent.click(closeButton);
       await waitFor(() => expect(canvas.getByText("Discard unsaved changes?")).toBeVisible());
