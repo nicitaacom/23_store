@@ -339,7 +339,7 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
     setError(errorMessage)
   }
 
-  // Fetch categories for AI assignment and display
+  // Fetch categories once for the compact form's category display and AI assignment.
   useEffect(() => {
     if (allCategories.length > 0) return
     categoriesSDK.selectDBCategories().then(result => {
@@ -347,6 +347,9 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
     })
   }, [allCategories.length, hydrateCategories])
 
+  // Wait 800ms after the title stops changing before asking for a category suggestion.
+  // Cleanup clears the timer and ignores a response for an older title.
+  // This effect lists every value it reads, so it needs no exhaustive-deps suppression.
   useEffect(() => {
     const title = suggestionTitle
     if (title.length < 10 || !allCategories.length) return
@@ -939,10 +942,12 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
         <div className="grid gap-1.5">
           <div className="flex min-w-0 items-center gap-2 px-0.5 text-[11px] font-semibold uppercase tracking-widest">
             <label className="text-white/70" htmlFor="title">{t("title")}</label>
+            {/* Category */}
             <span className="truncate border-l border-white/20 pl-2 text-subTitle" role="status" data-cy="add-product-category">
               {isSuggestingCategory ? tGlobal("category.ai_suggesting") : previewCategory}
             </span>
           </div>
+          {/* Title */}
           <ProductInput
             className={twMerge(inputCn, "h-10")}
             id="title"

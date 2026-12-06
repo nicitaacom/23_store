@@ -62,7 +62,7 @@ export const CompactProductLayout: Story = {
     await userEvent.type(title, "Studio Headphones");
     await waitFor(() => expect(category).toHaveTextContent("AUDIO"));
     await expect(canvas.queryByRole("button", { name: "Edit category" })).not.toBeInTheDocument();
-    expect(canvasElement.querySelector('[data-cy="add-product-summary"]')).toBeNull();
+    await expect(within(preview as HTMLElement).getByText("Studio Headphones")).toBeVisible();
     await expect(within(preview as HTMLElement).getByText("AUDIO")).toBeVisible();
 
     await expect(options).not.toHaveAttribute("open");
