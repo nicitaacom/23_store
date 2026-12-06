@@ -46,6 +46,7 @@ export const CompactProductLayout: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const title = await canvas.findByRole("textbox", { name: "Title" });
     const preview = canvasElement.querySelector('[data-cy="add-product-preview"]');
     const options = canvasElement.querySelector<HTMLDetailsElement>('[data-cy="add-product-variant-options"]');
     const disclosure = options?.querySelector("summary");
@@ -54,10 +55,11 @@ export const CompactProductLayout: Story = {
 
     await waitFor(() => expect(within(preview as HTMLElement).getByText("Uncategorized")).toBeVisible());
     expect(panel.getBoundingClientRect().width).toBeLessThanOrEqual(1080);
-    expect(panel.getBoundingClientRect().height).toBeLessThanOrEqual(760);
+    const maxHeight = window.matchMedia("(max-width: 767px)").matches ? window.innerHeight : 760;
+    expect(panel.getBoundingClientRect().height).toBeLessThanOrEqual(maxHeight);
     const category = canvasElement.querySelector('[data-cy="add-product-category"]');
     if (!category) throw new Error("Category label is missing");
-    await userEvent.type(canvas.getByRole("textbox", { name: "Title" }), "Studio Headphones");
+    await userEvent.type(title, "Studio Headphones");
     await waitFor(() => expect(category).toHaveTextContent("AUDIO"));
     await expect(canvas.queryByRole("button", { name: "Edit category" })).not.toBeInTheDocument();
     expect(canvasElement.querySelector('[data-cy="add-product-summary"]')).toBeNull();

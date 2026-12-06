@@ -665,7 +665,7 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
 
   return (
     <div
-      className="panel-scroll mx-auto flex h-full min-h-0 w-full flex-col gap-3 overflow-y-auto tablet:grid tablet:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] tablet:overflow-hidden"
+      className="panel-scroll mx-auto flex h-full min-h-0 w-full flex-col gap-4 overflow-y-auto pt-2 tablet:grid tablet:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] tablet:overflow-hidden"
       data-cy="add-product-layout">
       {/* ── LEFT: Image Gallery and print area ── */}
       <ImageUploading
@@ -699,7 +699,7 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
           const imageDirection = safeActiveImageIndex >= previousImageIndexRef.current ? "next" : "prev"
 
           return (
-            <section className="panel-scroll flex shrink-0 flex-col gap-2 pb-1 tablet:min-h-0 tablet:overflow-y-auto">
+            <section className="panel-scroll flex shrink-0 flex-col gap-3 pb-1 tablet:min-h-0 tablet:overflow-y-auto">
               {/* Upload trigger */}
               <button
                 className={twMerge(
@@ -926,7 +926,7 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
 
       {/* ── RIGHT: Details Form + Variants ── */}
       <form
-        className="panel-scroll flex shrink-0 flex-col gap-2.5 px-1 pb-1 tablet:min-h-0 tablet:overflow-y-auto"
+        className="panel-scroll flex shrink-0 flex-col gap-4 px-1 pb-1 tablet:min-h-0 tablet:overflow-y-auto"
         noValidate
         onSubmit={event => {
           event.preventDefault()
@@ -984,7 +984,7 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
         </div>
 
         {/* ── Variants (moved from left col) ── */}
-        <div className="grid gap-2 rounded border border-white/8 bg-white/[0.02] p-2.5">
+        <div className="grid gap-3 rounded border border-white/8 bg-white/[0.02] p-3">
           <div
             className="grid gap-2 tablet:grid-cols-2 laptop:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
             data-cy="variant-entry-fields">
@@ -1074,7 +1074,7 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
           </details>
 
           {variants.length > 0 && (
-            <div className="grid gap-2 tablet:grid-cols-2">
+            <div className="grid gap-3 tablet:grid-cols-2">
               {groupVariantDrafts(variants).map(group => {
                 const variant = group[0]
                 const groupId = variant.group_id ?? variant.id
@@ -1082,7 +1082,7 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
                 const variantImageIndex = images.findIndex(image => image.data_url === variant.imageDataUrl)
 
                 return (
-                  <div className="flex items-center gap-2 rounded border border-white/8 bg-white/[0.03] p-2" key={groupId}>
+                  <div className="flex items-center gap-3 rounded border border-white/8 bg-white/[0.03] p-3" key={groupId}>
                     {variantImage?.data_url && (
                       <button
                         className="relative h-14 w-14 shrink-0 overflow-hidden rounded border border-white/10"
