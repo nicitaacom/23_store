@@ -76,7 +76,7 @@ export const CompactProductLayout: Story = {
     await userEvent.type(canvas.getByPlaceholderText("Variant label"), "Black");
     await userEvent.type(canvas.getByPlaceholderText("Product price"), "20");
     await userEvent.type(canvas.getByRole("textbox", { name: /variant stock/i }), "5");
-    await userEvent.click(canvas.getByRole("button", { name: "Add variant", exact: true }));
+    await userEvent.click(canvas.getByRole("button", { name: "Add variant" }));
     await expect(preview).toHaveTextContent("5");
     await expect(preview).toHaveTextContent("20");
   },
@@ -201,7 +201,7 @@ export const EditGroupedSizes: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Edit product" }));
-    await userEvent.click(await canvas.findByRole("button", { name: "Variant (2)", exact: true }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Variant (2)" }));
     await expect(await canvas.findByText("Options for Grey")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Size: 38.5 ×" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Size: 39.5 ×" })).toBeVisible();
