@@ -1,0 +1,40 @@
+name: Project task status
+
+on:
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, edited, closed]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: project-task-status-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  update-task-status:
+    name: Update linked project task
+    if: >-
+      (github.event.pull_request.state == 'open' && github.event.action != 'closed') ||
+      (github.event.pull_request.merged == true &&
+       github.event.pull_request.base.ref == github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      # This job receives a project-write secret. Never check out or run code from the PR head.
+      - name: Check out the trusted default branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Update linked task status
+        env:
+          GH_PROJECTS_TOKEN: ${{ secrets.GH_PROJECTS_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_MERGED: ${{ github.event.pull_request.merged }}
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: node .github/scripts/update-project-task-status.mjs
