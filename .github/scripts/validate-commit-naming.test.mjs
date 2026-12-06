@@ -43,7 +43,7 @@ test("rejects invalid subject shapes", () => {
   assert.match(validateCommitText("-upd(scope): message").join("\n"), /scope/)
   assert.match(validateCommitText("-test: message").join("\n"), /type/)
   assert.match(validateCommitText("--docs: message").join("\n"), /type/)
-  assert.match(validateCommitText("-docs:").join("\n"), /lowercase message/)
+  assert.match(validateCommitText("-docs:").join("\n"), /include a message/)
   assert.match(validateCommitText("-docs: UI buying flow.").join("\n"), /period/)
 })
 
@@ -61,7 +61,7 @@ test("accepts the user's Merge branch exception for commit subjects", () => {
   const merge = "Merge branch 'feat/storybook' into development"
   assert.deepEqual(validateCommitText(merge), [])
   assert.deepEqual(validateCommitText(`${merge}\n\n- retain merge details`, "commit abc123"), [])
-  assert.match(validateCommitText(merge, "pull request title").join("\n"), /lowercase message/)
+  assert.match(validateCommitText(merge, "pull request title").join("\n"), /include a message/)
 })
 
 test("reads only non-merge commits in the pull request range", () => {
