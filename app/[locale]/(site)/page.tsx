@@ -13,8 +13,8 @@ import { CatalogProductPages } from "./components/CatalogProductPages"
 import { defaultPerPage, perPage as perPageOptions } from "@/constant/perPage"
 import { filterProductsBySearchQuery } from "@/utils/productSearch"
 import { getScopedI18n } from "@/locales/server"
+import { isProductInStock, normalizeProducts } from "@/utils/productVariants"
 import { isSupabaseOutageStatus, reportSupabaseOutage } from "@/libs/storeAlerts"
-import { normalizeProducts } from "@/utils/productVariants"
 import { selectPublicCatalogCategories } from "@/libs/publicCatalog"
 import supabaseServer from "@/libs/supabase/supabaseServer"
 
@@ -72,7 +72,10 @@ export default async function Home({ params: paramsPromise, searchParams: search
   if (databaseError)
     console.error("[catalog.database]", { status: databaseStatus, message: databaseError.message, code: databaseError.code })
   if (databaseError && isSupabaseOutageStatus(databaseStatus)) after(() => reportSupabaseOutage(databaseStatus))
-  const products = normalizeProducts(selectProductsResp.data ?? [])
+  // The public catalog should only paginate products that can currently be bought.  Keep the
+  // complete product query for owner/admin surfaces; this shopper-facing route hides sold-out
+  // products before applying search and pagination so empty pages are never created by stock.
+  const products = normalizeProducts(selectProductsResp.data ?? []).filter(isProductInStock)
   const filteredProducts = searchQuery ? filterProductsBySearchQuery(products, searchQuery) : products
 
   //Logic for pagination

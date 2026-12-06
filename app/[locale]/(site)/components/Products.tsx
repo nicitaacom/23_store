@@ -18,7 +18,7 @@ function Products({ products }: ProductsProps) {
   return (
     <div className="w-full min-w-0 rounded mobile:border-[1px] broder-border-color">
       <motion.ul
-        className="grid grid-cols-2 items-stretch gap-2 tablet:grid-cols-3 desktop:grid-cols-4"
+        className="grid grid-cols-1 items-stretch gap-3 mobile:grid-cols-2 tablet:grid-cols-3 desktop:grid-cols-4"
         initial={false}
         animate="visible"
         variants={{
