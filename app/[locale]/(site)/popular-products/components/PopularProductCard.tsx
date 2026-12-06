@@ -76,7 +76,7 @@ export function PopularProductCard({ product, locale }: PopularProductCardProps)
         <div className="flex items-end justify-between gap-2">
           <div>
             <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-subTitle">{t("price")}</p>
-            <p className="text-lg font-bold text-success tablet:text-2xl">{formatCurrency(product.price)}</p>
+            <p className="text-lg font-bold text-success tablet:text-2xl">{formatCurrency(product.price, locale)}</p>
           </div>
           <div className="flex flex-col items-end gap-1 text-xs text-subTitle">
             <span className="inline-flex items-center gap-1">

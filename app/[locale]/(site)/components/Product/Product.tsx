@@ -102,7 +102,7 @@ function Product({ ...product }: Props) {
           <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded border border-success/20 bg-success/10 px-2.5 py-1">
             <span className="hidden text-[11px] font-medium uppercase tracking-[0.14em] text-subTitle laptop:inline">{t("price")}</span>
             <span className={twMerge("whitespace-nowrap text-sm font-bold tracking-tight text-success laptop:text-lg", product.compact && "laptop:text-sm")}>
-              {formatCurrency(selectedPrice)}
+              {formatCurrency(selectedPrice, locale)}
             </span>
           </span>
         </div>
@@ -149,7 +149,7 @@ function Product({ ...product }: Props) {
                       type="button"
                       onClick={() => setSelectedVariantId(variant.id)}>
                       {variant.label}
-                      <span className="ml-2 text-success">{formatCurrency(variant.price)}</span>
+                      <span className="ml-2 text-success">{formatCurrency(variant.price, locale)}</span>
                     </button>
                   )
                 })}

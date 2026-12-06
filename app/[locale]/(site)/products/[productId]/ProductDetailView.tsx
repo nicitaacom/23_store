@@ -73,7 +73,7 @@ export function ProductDetailView({ category, product, isAuthenticated }: Produc
   const selectedPrice = getProductPriceForVariant(product, selectedVariant?.id)
   const personalizationConfig = resolvePersonalizationConfig(product, selectedVariant?.id)
   const quantity = products?.[createCartProductKey(product.id, selectedVariant?.id)]?.quantity ?? 0
-  const subtotal = formatCurrency(quantity * selectedPrice)
+  const subtotal = formatCurrency(quantity * selectedPrice, locale)
   const categoryHref = category ? `/${locale}?category=${category.id}&page=1` : `/${locale}`
   const availabilityLabel = isOutOfStock
     ? t("out_of_stock_label")
@@ -132,7 +132,7 @@ export function ProductDetailView({ category, product, isAuthenticated }: Produc
         )}
         <div className="min-w-0">
           <span className="block text-base font-medium text-title">{getProductVariantGroupLabel(variant)}</span>
-          <span className="text-sm text-success">{formatCurrency(variant.price)}</span>
+          <span className="text-sm text-success">{formatCurrency(variant.price, locale)}</span>
         </div>
       </button>
     )
@@ -199,7 +199,7 @@ export function ProductDetailView({ category, product, isAuthenticated }: Produc
           </div>
 
           {/* Price */}
-          <p className="text-2xl font-bold tracking-tight text-success">{formatCurrency(selectedPrice)}</p>
+          <p className="text-2xl font-bold tracking-tight text-success">{formatCurrency(selectedPrice, locale)}</p>
 
           {/* Admin controls */}
           <div className="flex flex-wrap items-center gap-2">
