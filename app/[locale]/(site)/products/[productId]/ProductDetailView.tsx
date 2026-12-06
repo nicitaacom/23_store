@@ -156,7 +156,7 @@ export function ProductDetailView({ category, product, isAuthenticated }: Produc
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-3 laptop:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       {/* Left column: gallery */}
-      <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 tablet:grid-cols-[72px_minmax(0,1fr)]">
+      <section className="product-detail-surface grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 tablet:grid-cols-[72px_minmax(0,1fr)]">
         <div className="order-2 tablet:order-1">
           <div className="flex gap-2 overflow-x-auto pb-1 tablet:flex-col tablet:overflow-y-auto tablet:pb-0">
             {renderedThumbnails}
@@ -164,7 +164,7 @@ export function ProductDetailView({ category, product, isAuthenticated }: Produc
         </div>
 
         <div className="order-1 flex min-w-0 flex-col gap-2 tablet:order-2">
-          <div className="overflow-hidden rounded-lg border border-border-color/25 bg-foreground">
+          <div className="product-detail-gallery-image overflow-hidden rounded-lg border border-border-color/25 bg-foreground">
             <div className="relative aspect-square w-full max-h-[480px]">
               <Image
                 className="object-contain p-4 mobile:p-6"
@@ -185,7 +185,7 @@ export function ProductDetailView({ category, product, isAuthenticated }: Produc
 
       {/* Right column: product info */}
       <aside className="flex min-w-0 flex-col gap-2">
-        <section className="flex flex-col gap-3 rounded-lg border border-border-color/25 bg-foreground p-4">
+        <section className="product-detail-surface flex flex-col gap-3 rounded-lg border border-border-color/25 bg-foreground p-4">
           {/* Badges row */}
           <div className="flex flex-wrap items-center gap-2">
             <span
@@ -273,7 +273,7 @@ export function ProductDetailView({ category, product, isAuthenticated }: Produc
         </section>
 
         {/* Product details */}
-        <section className="flex flex-col gap-3 rounded-lg border border-border-color/25 bg-foreground p-4">
+        <section className="product-detail-surface flex flex-col gap-3 rounded-lg border border-border-color/25 bg-foreground p-4">
           <h2 className="text-sm font-semibold text-title">{t("product_details")}</h2>
           <p className="text-sm leading-6 text-subTitle">
             <MarkdownText text={translation.description} />
