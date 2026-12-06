@@ -1,8 +1,8 @@
 ## Commit naming
 
-Format: `type: message` or `-type: message` for removal.
+Format: `type: message` or `-type: message` for removal. `chore(fix): message` is also allowed for maintenance fixes.
 
-Subject: one line, lowercase words by default; camelCase is allowed. No period at the end and no scope.
+Subject: one line, fewer than 45 characters, lowercase words by default; camelCase is allowed. No period at the end. `chore(fix)` is the only allowed scope.
 Description: **required** — see the 🚨 TODO block below.
 
 The optional leading `-` is shorthand for `rm` (remove). It applies to any of the six types;
@@ -16,12 +16,18 @@ Exception: automatic merge subjects beginning with `Merge branch ` are allowed, 
 
 | type    | when                                                         |
 | ------- | ------------------------------------------------------------ |
-| `fix`   | bug fix                                                      |
-| `upd`   | update existing behavior/code (not a new feature, not a fix) |
+| `fix`   | fix a bug affecting website users                             |
+| `upd`   | update existing behavior affecting website users             |
 | `style` | UI/CSS only change, no logic change                          |
-| `docs`  | changes to files in `docs/` or `dev_readme-*.md`             |
+| `docs`  | documentation changes, including plans                        |
 | `feat`  | new feature                                                  |
-| `chore` | renames, cleanup, types, logs, imports, non-behavior changes |
+| `chore` | tests, comments, logs, CI, renames, types and other maintenance |
+
+Use `chore(fix)` when fixing maintenance such as a test, CI workflow, comment, or log without
+changing website behavior for users. Use `chore` for other maintenance changes. A change only to
+tests, comments, or console logs is not a user-facing `fix` or `upd`. When a commit changes website
+behavior and also updates its tests, choose the type for the user-facing change. Use `docs` for
+plan updates, including marking tasks complete.
 
 ### Examples
 
@@ -39,7 +45,9 @@ Exception: automatic merge subjects beginning with `Merge branch ` are allowed, 
 - `chore: getCached -> getRedis`
 - `chore: err -> error`
 - `chore: eslint fix imports-order`
-- `upd: .env.example supbaseUrl and publishableKey`
+- `chore(fix): correct email test`
+- `chore(fix): correct workflow pnpm version`
+- `docs: mark email task complete`
 
 ## 🚨 TODO — only what the AI has no way to do
 
@@ -144,7 +152,8 @@ A `command`, a "label" and any path or url are dropped before that out-of-reach 
 
 **2. Husky before Git records the commit.** `.husky/commit-msg` checks every developer's message
 with the same subject/type validator as CI. Only `fix`, `upd`, `style`, `docs`, `feat` and `chore`
-are accepted, each with an optional leading `-` for removal; `test` and `-test` are rejected.
+are accepted, each with an optional leading `-` for removal; `chore(fix)` is the only allowed scope.
+`test` and `-test` are rejected.
 camelCase is allowed in a subject when it matches a technical name or key. A message may begin with
 a dot for a filename such as `.env.example`. Automatic `Merge branch *` subjects are the explicit
 exception.
@@ -174,7 +183,7 @@ Layer 1 comes back with `~/.claude/` — the hooks are also copied to
 2. Renames go `old -> new` (e.g. `chore: fetch -> refetch/select/get`).
 3. Use a leading `-` when the commit removes something (e.g. `-docs: UI buying flow`, `-upd: buying flow`). The type still comes from the six listed above.
 4. Don't invent new types - if none of the 6 fit, ask before adding one.
-5. No scopes (no `fix(dialer): ...`).
+5. No scopes except `chore(fix)` (for example, no `fix(dialer): ...`).
 6. Every commit has a description. The `🚨 TODO` block only when a step is waiting that the AI has no
    way to do - see the section above. Never for something it could run itself.
 7. A kebab-case name followed by `:` in the body IS an eslint rule name, so that line starts with 🟣
