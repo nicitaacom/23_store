@@ -11,7 +11,7 @@ import { reportErrorToSupport } from "@/functions/support/reportErrorToSupport"
 import { useCurrentLocale, useI18n, useScopedI18n } from "@/locales/client"
 import { useIsOnline } from "@/hooks/useIsOnline"
 import { useLanguageDropdownHandlers } from "@/components/hooks/useLanguageDropdownHandlers"
-import { Button } from "@/components/ui"
+import { Button } from "@/components/ui/Button"
 
 type ErrorBoundaryProps = {
   error: Error & { digest?: string }
