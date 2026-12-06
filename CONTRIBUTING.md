@@ -40,13 +40,13 @@ Other contributors can receive **50% off their Codex subscription**, with Nikita
    pnpm install
    ```
 
-2. Create `.env.local`:
+2. Create `.env.development.local`:
 
    ```bash
-   cp .env.example .env.local
+   cp .env.example .env.development.local
    ```
 
-   **You can start contributing without any environment variables.** Copy `.env.example` to `.env.local` and pick a task.
+   **You can start contributing without any environment variables.** Copy `.env.example` to `.env.development.local` and pick a task. Keep development values in that file; do not rename it to `.env.local`. If you already used that name, move your development values yourself. AI assistants must not read `.env.local`.
 
    **Need access to run the project or use Codex?** DM Nikita on LinkedIn or in the jokik.fi chat with your email address to request:
 
@@ -58,7 +58,7 @@ Other contributors can receive **50% off their Codex subscription**, with Nikita
 
    [![Ask Nikita](https://img.shields.io/badge/Ask%20Nikita-on%20LinkedIn-0a66c2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/nicitaacom/)&nbsp;&nbsp;[![Get envs and Codex](https://img.shields.io/badge/Get%20envs%20%2B%20Codex-chat%20with%20Nikita-008f83?style=for-the-badge&logo=keybase&logoColor=white)](https://jokik.fi/)
 
-3. Start the app:
+3. Start the website:
 
    ```bash
    pnpm dev
@@ -80,13 +80,18 @@ xrandr --output eDP-1 --brightness 0.6
 
 ## 🛠️ Make a contribution
 
-![No environment variables are required to start contributing. Four steps: choose an issue, check setup, make the change, and share a pull request.](./docs/contributing/beginner-task-map.svg)
+1. **Pick a task:** Choose one from the [project board](https://github.com/users/nicitaacom/projects/5).
+2. **Make your changes:** Create a branch and update it from `development` before opening your PR.
+   In GitHub Desktop, sync your fork's default `development` branch first, then press
+   **Ctrl+Shift+U** on your branch (or **⌘+shift+u**). Alternatively, commit your
+   changes and run these commands on your branch:
 
-1. Pick a task from the [project board](https://github.com/users/nicitaacom/projects/5) and comment or contact Nikita to coordinate.
-2. Create a branch in your fork from `development`, named after the task (for example, `imp-close_avatarDropdown_onClickOutside`).
-3. Read the relevant feature docs and [plans](./plans/), plus the [ESLint](./dev_readme-eslint.md) and [commit](./commit-patterns.md) conventions.
-4. Make your changes and run relevant checks, such as `pnpm lint`, `pnpm type-check`, and related tests. Mention anything you couldn't test.
-5. Open a pull request against **`development`** and link the task. Work-in-progress PRs are welcome!
+   ```bash
+   git fetch https://github.com/nicitaacom/23_store.git development
+   git merge FETCH_HEAD -m "Merge branch 'development' into contribution branch"
+   ```
+
+3. **Open a pull request:** **TAKE A SCREENSHOT FIRST** for UI changes, then push your branch and open a PR against **`development`**. Link the task and add the screenshot to the PR.
 
 ## 📸 Show your changes
 
@@ -100,7 +105,7 @@ Drag screenshots or video into the PR, or share a video link from `Streamable` `
 
 ## ✅ Titles and checks
 
-PR titles and commit subjects use `type: lowercase message`, with no scope or final period. The acronym `UI` may be uppercase. Types: `fix`, `upd`, `style`, `docs`, `feat`, and `chore`; add `-` before the type for removals.
+PR titles and commit subjects use `type: lowercase message`, with no final period. The only allowed scope is `chore(fix)` for maintenance fixes. The acronym `UI` may be uppercase. Types: `fix`, `upd`, `style`, `docs`, `feat`, and `chore`; add `-` before the type for removals.
 
 ```text
 fix: move focus to title after image upload
