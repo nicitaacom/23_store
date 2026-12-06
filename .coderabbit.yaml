@@ -16,13 +16,27 @@ reviews:
       - ^development$
       - ^production$
       - ^production-vite$
+  path_instructions:
+    - path: "**/*"
+      instructions: |
+        1. **🔎 Review findings:** Report concrete user-visible bugs, regressions, security or authorization gaps, and missing meaningful tests. Include the affected file and line. Do not report style preferences as defects.
+        2. **📸 UI screenshots:** Require at least one after screenshot for UI changes. Ask for it if missing; a before screenshot is optional.
+        3. **📋 GitHub tasks:** When a contributor picks a GitHub Project task, remind them to set its status to Pending. Prioritize GitHub tasks over local plans.
+        4. **🗂️ Plan checkboxes:** Update a plan checkbox only when the pull request completes that plan task; use [x] for completed work.
+        5. **📝 File references:** Put file names and paths in backticks in review comments.
+        6. **🏷️ Commit types:** Check task and commit conventions against CONTRIBUTING.md and commit-patterns.md. `fix` is only for a bug affecting website users. Use `chore(fix)` for maintenance fixes such as tests, CI, comments, and logs that do not change user-visible behavior. Use `docs` for documentation and plan updates. Choose the type that matches the actual diff.
+        7. **📏 Commit length:** Keep every PR title and introduced commit subject under 45 characters.
+        8. **🧪 Current tests:** Keep tests aligned with current behavior. Retire tests for intentionally removed behavior and add or update tests for its replacement when needed.
+        9. **➕ New behavior:** Require meaningful tests for added or changed behavior.
+        10. **📱 Responsive layouts:** For UI changes, require tests at each affected responsive layout or breakpoint. Desktop coverage alone does not establish mobile or tablet behavior.
   finishing_touches:
     autofix:
       enabled: false
   pre_merge_checks:
     title:
       mode: error
-      requirements: Follow commit-naming.md exactly because the pull request title becomes the squash commit subject.
+      requirements: >-
+        Validate the title against commit-patterns.md and CONTRIBUTING.md because it becomes the squash commit subject. Require a valid type for the actual change, a lowercase message, no final period, and fewer than 45 characters total. `fix` is only for a bug affecting website users; use `chore(fix)` for maintenance fixes without user-visible behavior; use `docs` for documentation and plan updates. Do not invent a type or scope.
     custom_checks:
       - name: Project code patterns
         mode: error
@@ -30,13 +44,22 @@ reviews:
           Inspect only changed code. Fail when a changed line conflicts with
           dev_readme-code-patterns.md, dev_readme-eslint.md, or
           good-bad-examples.md. Cite the conflicting repository rule and the
-          changed line. Pre-existing unchanged code does not fail this check.
+          changed line. Check GitHub Actions for ESLint or Oxlint failures. If a
+          lint check fails, report its exact rule, file path, and line when
+          available; do not omit or invent lint failures. Pre-existing unchanged
+          code does not fail this check.
       - name: Introduced commit subjects
         mode: error
         instructions: >-
           Inspect only non-merge commits introduced by this pull request. Fail
-          when any subject or body conflicts with commit-naming.md. Historical
-          commits outside the pull request range do not fail this check.
+          when any subject or body conflicts with commit-patterns.md or
+          CONTRIBUTING.md. Check that the type matches the actual change, the
+          subject has fewer than 45 characters, the message is lowercase with
+          no final period, and the commit has its required description.
+          `fix` is only for a bug affecting website users; use `chore(fix)` for
+          maintenance fixes without user-visible behavior; use `docs` for
+          documentation and plan updates. Historical commits outside the pull
+          request range do not fail this check.
       - name: Meaningful tests
         mode: error
         instructions: >-
@@ -44,7 +67,13 @@ reviews:
           Fail when assertions do not prove an observable result, interaction,
           request argument, authorization result, or rollback. Fail when a test
           was weakened, removed, skipped, or made less specific to accommodate a
-          production change without an equivalent or stronger assertion.
+          production change without an equivalent or stronger assertion. Keep
+          tests aligned with current behavior: retire tests for intentionally
+          removed behavior and add or update tests for its replacement when
+          needed. Require meaningful tests for added or changed behavior. For UI
+          changes, require coverage at each affected responsive layout or
+          breakpoint; desktop coverage alone does not establish mobile or
+          tablet behavior.
       - name: Story service isolation
         mode: error
         instructions: >-
@@ -85,7 +114,7 @@ knowledge_base:
   code_guidelines:
     enabled: true
     filePatterns:
-      - commit-naming.md
+      - commit-patterns.md
       - dev_readme-code-patterns.md
       - dev_readme-eslint.md
       - good-bad-examples.md
