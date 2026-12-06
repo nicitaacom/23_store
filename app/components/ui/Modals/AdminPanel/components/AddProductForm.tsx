@@ -127,8 +127,7 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
   const [personalizationFormKey, setPersonalizationFormKey] = useState(0)
   const [activeImageIndex, setActiveImageIndex] = useState(0)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [categoryId, setCategoryId] = useState<string | null>(null)
-  const [isSuggestingCategory, setIsSuggestingCategory] = useState(false)
+  const [suggestion, setSuggestion] = useState<{ title: string; categoryId: string | null; pending: boolean } | null>(null)
   const variantLabelInputRef = useFocusVariantLabelAfterImageAdded(images.length)
   const dragZone = useRef<HTMLButtonElement | null>(null)
   const titleInputRef = useRef<HTMLInputElement | null>(null)
@@ -222,6 +221,10 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
   })
 
   const titleValue = useWatch({ control, name: "title" })
+  const suggestionTitle = titleValue?.trim() ?? ""
+  const currentSuggestion = suggestion?.title === suggestionTitle ? suggestion : null
+  const categoryId = currentSuggestion?.categoryId ?? null
+  const isSuggestingCategory = currentSuggestion?.pending ?? false
   const descriptionValue = useWatch({ control, name: "subTitle" })
   const hasDraft =
     hasFormChanges ||
@@ -345,23 +348,22 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
   }, [allCategories.length, hydrateCategories])
 
   useEffect(() => {
-    const title = titleValue?.trim() ?? ""
-    setCategoryId(null)
-    setIsSuggestingCategory(false)
+    const title = suggestionTitle
     if (title.length < 10 || !allCategories.length) return
 
     let cancelled = false
     const timeout = setTimeout(async () => {
-      setIsSuggestingCategory(true)
+      setSuggestion({ title, categoryId: null, pending: true })
+      let suggestedCategoryId: string | null = null
       try {
         const response = await aiSDK.suggestCategory({ title })
         if (!cancelled && "category_id" in response && allCategories.some(category => category.id === response.category_id)) {
-          setCategoryId(response.category_id)
+          suggestedCategoryId = response.category_id
         }
       } catch {
         // The product can still be created without a category.
       } finally {
-        if (!cancelled) setIsSuggestingCategory(false)
+        if (!cancelled) setSuggestion({ title, categoryId: suggestedCategoryId, pending: false })
       }
     }, 800)
 
@@ -369,7 +371,7 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
       cancelled = true
       clearTimeout(timeout)
     }
-  }, [titleValue, allCategories])
+  }, [suggestionTitle, allCategories])
 
   const clearForm = () => {
     reset(EMPTY_PRODUCT_FORM_VALUES)
@@ -385,7 +387,7 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
     setVariantOptions({})
     setVariantDraftKey(currentKey => currentKey + 1)
     hasOfferedPreviousVariantPriceRef.current = false
-    setCategoryId(null)
+    setSuggestion(null)
   }
 
   const restoreFormSnapshot = (snapshot: PendingFormSnapshot) => {

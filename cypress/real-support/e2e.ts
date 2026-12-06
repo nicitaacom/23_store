@@ -25,6 +25,7 @@ Cypress.Commands.add("signIn", (account: TAccount) => {
 })
 
 declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace -- Cypress command declarations use namespace merging.
   namespace Cypress {
     interface Chainable {
       loginAs(role: "admin" | "owner" | "support"): Chainable<void>
@@ -32,3 +33,5 @@ declare global {
     }
   }
 }
+
+export {}
