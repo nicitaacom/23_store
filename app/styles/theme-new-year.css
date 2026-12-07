@@ -28,8 +28,9 @@
   --new-year-room: #0f1e30;
 }
 
-:root[data-theme="new-year"] body,
-:root[data-theme="new-year"] main {
+/* Keep the page opaque until the seasonal scene is mounted behind it. */
+:root[data-theme="new-year"]:has(.new-year-scene) body,
+:root[data-theme="new-year"]:has(.new-year-scene) main {
   background-color: transparent;
 }
 
