@@ -1,5 +1,14 @@
 ## How to create email
 
+### Account verification and password reset
+
+Supabase Auth sends these messages. In the target project's **Authentication → Email Templates**,
+use [confirm-signup.html](auth/confirm-signup.html) for **Confirm signup** and
+[reset-password.html](auth/reset-password.html) for **Reset password**. Keep each
+`{{ .ConfirmationURL }}` intact so Supabase generates the action link with the existing callback.
+Use **Verify your email address** and **Reset your password** as the respective subjects.
+The **Confirm Signup** and **Reset Password** stories preview the same HTML with inactive buttons.
+
 Use `CheckEmail.tsx` example and every time send request to send email to previrew it because preview in react-email works not properly
 and you may got different email from that you saw in react-email preview
 
