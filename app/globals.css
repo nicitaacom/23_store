@@ -64,8 +64,7 @@ body,
   overflow-x: hidden;
   /* This is strongly recommended when modal isOpen */
   /* overflow-y: auto; */
-  /* Red color because user should not see this */
-  background-color: green;
+  background-color: hsl(var(--background));
 }
 
 * {
