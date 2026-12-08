@@ -100,9 +100,16 @@ function addRequestId(requestIds: string[], value: unknown) {
   if (typeof requestId === "string" && requestId && !requestIds.includes(requestId)) requestIds.push(requestId)
 }
 
+// A rate-limit rejection confirms the request was refused. A lost or unusable
+// response leaves the original request's processing and billing status unknown.
+export function isOpenAIRateLimitRejection(error: unknown) {
+  return getErrorDetails(error).status === 429 && !isInsufficientCredits(error)
+}
+
 export async function requestOpenAIWithRetry<T>(
   request: (options: TOpenAIRequestOptions) => Promise<T>,
   timeouts: readonly number[] = OPENAI_REQUEST_TIMEOUTS_MS,
+  shouldRetry: (error: unknown) => boolean = isRetryable,
 ): Promise<TRequestOutcome<T>> {
   const requestIds: string[] = []
   let lastError: unknown
@@ -115,7 +122,7 @@ export async function requestOpenAIWithRetry<T>(
     } catch (error) {
       lastError = error
       addRequestId(requestIds, error)
-      if (attemptIndex === timeouts.length - 1 || !isRetryable(error)) {
+      if (attemptIndex === timeouts.length - 1 || !shouldRetry(error)) {
         throw new OpenAIRequestFailure(error, attemptIndex + 1, requestIds)
       }
       await new Promise(resolve => setTimeout(resolve, retryDelayMs(error)))
@@ -161,7 +168,7 @@ export function describeOpenAIRequestFailure(error: unknown, action: string, unc
   } else if (details.status === 408 || /Timeout|Abort/.test(details.name) || /ETIMEDOUT|UND_ERR_CONNECT_TIMEOUT/.test(details.message)) {
     status = 504
     code = "OPENAI_TIMEOUT"
-    message = `OpenAI did not respond${retrySuffix} with the longer timeout. ${unchangedState} Contact the store owner if this continues.`
+    message = `OpenAI did not respond${retrySuffix}. ${unchangedState} Contact the store owner if this continues.`
   } else if (details.status === 400 || details.status === 422) {
     status = 422
     code = "OPENAI_INPUT_REJECTED"

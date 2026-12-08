@@ -373,20 +373,10 @@ export function NewYearScene() {
     const animationContext = gsap.context(() => {
       if (reducedMotion) {
         gsap.set("[data-new-year-bauble]", { rotation: 0 })
-        gsap.set("[data-new-year-steam]", { y: 0, opacity: 0.4 })
         gsap.set("[data-new-year-bokeh]", { opacity: 0.3 })
         return
       }
 
-      gsap.to("[data-new-year-steam]", {
-        y: -14,
-        opacity: 0.1,
-        duration: 2.4,
-        ease: "sine.inOut",
-        repeat: -1,
-        yoyo: true,
-        stagger: { each: 0.5, from: "random" },
-      })
       gsap.to("[data-new-year-bokeh]", {
         opacity: 0.46,
         scale: 1.12,

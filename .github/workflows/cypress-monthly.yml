@@ -26,13 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      GH_TOKEN: ${{ github.token }}
       CYPRESS_INSTALL_BINARY: "0"
-      NEXT_PUBLIC_PRODUCTION_URL: ${{ vars.NEXT_PUBLIC_PRODUCTION_URL || secrets.NEXT_PUBLIC_PRODUCTION_URL }}
-      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
-      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-      NEXT_STRIPE_SECRET_KEY: ${{ secrets.NEXT_STRIPE_SECRET_KEY }}
       E2E_RUN_ID: gha-${{ github.run_id }}
       E2E_ARTIFACT_DIR: artifacts/e2e
 
@@ -56,7 +50,24 @@ jobs:
       - name: Inventory and read-only preflight (browser journeys on hold)
         id: monthly
         continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEXT_PUBLIC_PRODUCTION_URL: ${{ vars.NEXT_PUBLIC_PRODUCTION_URL || secrets.NEXT_PUBLIC_PRODUCTION_URL }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          NEXT_STRIPE_SECRET_KEY: ${{ secrets.NEXT_STRIPE_SECRET_KEY }}
         run: pnpm e2e:weekly
+
+      - name: Install local acceptance browsers
+        if: github.event_name == 'schedule'
+        run: |
+          env -u CYPRESS_INSTALL_BINARY CYPRESS_CACHE_FOLDER="$PWD/.cache/Cypress" pnpm exec cypress install
+          PLAYWRIGHT_BROWSERS_PATH="$PWD/.cache/ms-playwright" pnpm exec playwright install --with-deps chromium
+
+      - name: Run isolated repository acceptance
+        if: github.event_name == 'schedule'
+        run: pnpm test:e2e:acceptance
 
       - name: Upload monthly evidence
         if: always()

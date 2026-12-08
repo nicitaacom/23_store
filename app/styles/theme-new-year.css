@@ -33,6 +33,48 @@
   background-color: transparent;
 }
 
+/* Dim the scene evenly so snow and lights remain visible behind the copy. */
+:root[data-theme="new-year"] .product-detail-page {
+  background-color: rgb(7 18 28 / 68%);
+}
+
+:root[data-theme="new-year"] .product-detail-surface,
+:root[data-theme="new-year"] .product-detail-gallery-image {
+  background-color: transparent;
+}
+
+:root[data-theme="new-year"] .product-detail-surface h1 {
+  font-size: clamp(1.375rem, 2vw, 1.875rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+:root[data-theme="new-year"] .product-detail-surface h2 {
+  font-size: 1.125rem;
+}
+
+:root[data-theme="new-year"] .product-detail-surface h2 + p {
+  color: hsl(var(--title));
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.625;
+}
+
+:root[data-theme="new-year"] .product-detail-surface .text-success {
+  color: #a0f0c5;
+}
+
+:root[data-theme="new-year"] .product-detail-page nav,
+:root[data-theme="new-year"] .product-detail-page nav + a {
+  background-color: hsl(var(--modal-surface));
+}
+
+:root[data-theme="new-year"] .product-detail-page nav,
+:root[data-theme="new-year"] .product-detail-surface.grid {
+  border-radius: 10px;
+  padding: 0.75rem;
+}
+
 /* ── Window scene — verbatim from 14_portfolio/app/styles/theme-new-year.css:168-195 */
 
 .new-year-scene {

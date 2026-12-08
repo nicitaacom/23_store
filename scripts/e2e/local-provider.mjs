@@ -3,10 +3,11 @@ import { randomUUID } from "node:crypto"
 
 const IMAGE = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
 
-function send(response, status, body) {
+function send(response, status, body, requestId = `req_${randomUUID()}`) {
   response.writeHead(status, {
     "content-type": "application/json",
-    "request-id": `req_${randomUUID()}`,
+    "request-id": requestId,
+    "x-request-id": requestId,
     "access-control-allow-origin": "*",
     "access-control-allow-headers": "*",
   })
@@ -18,6 +19,15 @@ function assistantText() {
 }
 
 export function startLocalProvider(port = 54329) {
+  const cases = new Map([
+    ["Which mug is blue?", ["success"]],
+    ["Recover after the limit", ["rate-limit", "success"]],
+    ["Still rate limited", ["rate-limit", "rate-limit"]],
+    ["Disconnect after submission", ["disconnect"]],
+    ["Missing response identifier", ["malformed"]],
+  ])
+  const journal = []
+
   const server = http.createServer(async (request, response) => {
     if (request.method === "OPTIONS") {
       response.writeHead(204, {
@@ -34,11 +44,24 @@ export function startLocalProvider(port = 54329) {
     const pathName = url.pathname
 
     if (pathName === "/healthz") return send(response, 200, { ok: true })
+    if (pathName === "/journal" && request.method === "GET") return send(response, 200, journal)
 
-    if (pathName === "/v1/responses" || pathName === "/v1/chat/completions") {
+    if (request.method === "POST" && pathName === "/v1/responses") {
+      let prompt
+      try {
+        prompt = JSON.parse(Buffer.concat(chunks).toString()).input?.[0]?.content
+      } catch {
+        return send(response, 400, { error: { message: "Invalid provider request" } })
+      }
+      const result = cases.get(prompt)?.shift() ?? "unexpected"
+      const requestId = `req_${randomUUID()}`
+      journal.push({ path: pathName, requestId, result })
+      if (result === "disconnect") return response.destroy()
+      if (result === "rate-limit") return send(response, 429, { error: { message: "Controlled rate limit", code: "rate_limit_exceeded" } }, requestId)
+      if (result === "unexpected") return send(response, 400, { error: { message: "Unregistered provider call" } }, requestId)
       const text = assistantText()
       return send(response, 200, {
-        id: "resp_e2e_local",
+        ...(result === "malformed" ? {} : { id: "resp_e2e_local" }),
         object: "response",
         status: "completed",
         output_text: text,
@@ -48,7 +71,7 @@ export function startLocalProvider(port = 54329) {
           content: [{ type: "output_text", text }],
         }],
         choices: [{ message: { role: "assistant", content: text } }],
-      })
+      }, requestId)
     }
 
     if (pathName === "/v1/embeddings") {
@@ -63,6 +86,14 @@ export function startLocalProvider(port = 54329) {
     }
 
     if (request.method === "POST" && pathName === "/v1/checkout/sessions") {
+      const requestId = `req_${randomUUID()}`
+      const fields = new URLSearchParams(Buffer.concat(chunks).toString())
+      journal.push({
+        path: pathName, requestId, result: "success",
+        sessionId: "cs_test_e2e_local",
+        quantity: fields.get("line_items[0][quantity]"),
+        unitAmount: fields.get("line_items[0][price_data][unit_amount]"),
+      })
       return send(response, 200, {
         id: "cs_test_e2e_local",
         object: "checkout.session",
@@ -70,7 +101,7 @@ export function startLocalProvider(port = 54329) {
         mode: "payment",
         status: "open",
         url: "http://127.0.0.1:3023/en/payment?status=canceled&session_id=cs_test_e2e_local",
-      })
+      }, requestId)
     }
 
     if (request.method === "POST" && pathName === "/v1/products") {

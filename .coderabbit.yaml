@@ -19,16 +19,17 @@ reviews:
   path_instructions:
     - path: "**/*"
       instructions: |
-        1. **🔎 Review findings:** Report concrete user-visible bugs, regressions, security or authorization gaps, and missing meaningful tests. Include the affected file and line. Do not report style preferences as defects.
-        2. **📸 UI screenshots:** Require at least one after screenshot for UI changes. Ask for it if missing; a before screenshot is optional.
-        3. **📋 GitHub tasks:** When a contributor picks a GitHub Project task, remind them to set its status to Pending. Prioritize GitHub tasks over local plans.
-        4. **🗂️ Plan checkboxes:** Update a plan checkbox only when the pull request completes that plan task; use [x] for completed work.
-        5. **📝 File references:** Put file names and paths in backticks in review comments.
-        6. **🏷️ Commit types:** Check task and commit conventions against CONTRIBUTING.md and commit-patterns.md. `fix` is only for a bug affecting website users. Use `chore(fix)` for maintenance fixes such as tests, CI, comments, and logs that do not change user-visible behavior. Use `docs` for documentation and plan updates. Choose the type that matches the actual diff.
-        7. **📏 Commit length:** Keep every PR title and introduced commit subject under 45 characters.
-        8. **🧪 Current tests:** Keep tests aligned with current behavior. Retire tests for intentionally removed behavior and add or update tests for its replacement when needed.
-        9. **➕ New behavior:** Require meaningful tests for added or changed behavior.
-        10. **📱 Responsive layouts:** For UI changes, require tests at each affected responsive layout or breakpoint. Desktop coverage alone does not establish mobile or tablet behavior.
+        1. **🔄 Branch sync:** First verify the contribution branch is up to date with the default branch (`development`). If it is behind, ask the contributor to update it with GitHub Desktop (`Ctrl+Shift+U`) or run `git fetch https://github.com/nicitaacom/23_store.git development` followed by `git merge FETCH_HEAD -m "Merge branch 'development' into contribution branch"`. Continue the review once the merge is complete so conflicts surface early.
+        2. **🔎 Review findings:** Report concrete user-visible bugs, regressions, security or authorization gaps, and missing meaningful tests. Include the affected file and line. Do not report style preferences as defects.
+        3. **📸 UI screenshots:** Require at least one after screenshot for UI changes. Ask for it if missing; a before screenshot is optional.
+        4. **📋 GitHub tasks:** When a contributor picks a GitHub Project task, remind them to set its status to Pending. Prioritize GitHub tasks over local plans.
+        5. **🗂️ Plan checkboxes:** Update a plan checkbox only when the pull request completes that plan task; use [x] for completed work.
+        6. **📝 File references:** Put file names and paths in backticks in review comments.
+        7. **🏷️ Commit types:** Check task and commit conventions against CONTRIBUTING.md and commit-patterns.md. `fix` is only for a bug affecting website users. Use `chore(fix)` for maintenance fixes such as tests, CI, comments, and logs that do not change user-visible behavior. Use `docs` for documentation and plan updates. Choose the type that matches the actual diff.
+        8. **📏 Commit length:** Keep every PR title and introduced commit subject under 45 characters.
+        9. **🧪 Current tests:** Keep tests aligned with current behavior. Retire tests for intentionally removed behavior and add or update tests for its replacement when needed.
+        10. **➕ New behavior:** Require meaningful tests for added or changed behavior.
+        11. **📱 Responsive layouts:** For UI changes, require tests at each affected responsive layout or breakpoint. Desktop coverage alone does not establish mobile or tablet behavior.
   finishing_touches:
     autofix:
       enabled: false

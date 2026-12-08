@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { LuShoppingCart } from "react-icons/lu"
 
 import useCartStore from "@/store/user/cartStore"
+import { openModalOnCurrentPage } from "@/utils/modalQuery"
 import { useHasMounted } from "@/hooks/useHasMounted"
 import { useScopedI18n } from "@/locales/client"
 
@@ -29,6 +30,10 @@ export function CartIcon({ cart_quantity, userId }: CartIconProps) {
       className="relative mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-title transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/70"
       data-cy="open-cart"
       href={updatedPath}
+      onNavigate={event => {
+        event.preventDefault()
+        openModalOnCurrentPage("CartModal")
+      }}
       aria-label={t("cart")}>
       <LuShoppingCart className="cursor-pointer hover:brightness-75 duration-300" size={28} />
       {cartQuantity > 0 && (

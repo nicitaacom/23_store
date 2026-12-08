@@ -45,6 +45,9 @@ jobs:
       - name: Test commit name validator
         run: pnpm test:commit-naming
 
+      - name: Verify the E2E inventory and reporting gate
+        run: pnpm test:e2e-infra
+
       - name: Test custom ESLint rules
         run: pnpm test:eslint-rules
 

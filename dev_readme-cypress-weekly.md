@@ -122,3 +122,22 @@ keep it `INCOMPLETE` until the app has a run-scoped path or a real disposable de
 The production test routes and application fixes must be deployed before the scheduled job can
 exercise them. Compare `summary.json` deployment SHA with the checkout SHA. No successful production
 run should be claimed until the job contains real provider readbacks and a complete cleanup report.
+
+## Local repository acceptance
+
+`pnpm test:e2e:acceptance` captures the revision, Git dirty state and file hashes in a sanitized
+snapshot inside the checkout. It runs a production build, all registered local browser
+groups and the development quality checks against that copy. Its Docker project and credentials
+belong to one attempt. The runner removes its containers and volumes when finished.
+
+Reports, inventory candidates, browser results, video, JUnit, screenshots on failure, and the
+controlled provider journal go to `artifacts/e2e/attempts/<attempt>/`. The current local stack
+provides Postgres, GoTrue, PostgREST, Supabase Storage and Redis. Local Stripe and OpenAI responses come from the
+controlled HTTP provider. The full command exits nonzero while operation reviews, execution
+evidence or authorized external sandbox verification are missing.
+
+`pnpm test:e2e:groups --group=auth,products-crud` runs only the named groups. Its report has
+`local-browser-groups` scope. The monthly production safety hold stays in effect.
+
+The existing monthly schedule also runs the isolated acceptance command and uploads its report in
+the same job. The typed manual dispatch continues to run the read-only checks.

@@ -5,7 +5,7 @@ import { useMemo } from "react"
 import { createCartProductKey } from "@/utils/cartProducts"
 import { formatCurrency } from "@/utils/currencyFormatter"
 import useCartStore from "@/store/user/cartStore"
-import { useScopedI18n } from "@/locales/client"
+import { useCurrentLocale, useScopedI18n } from "@/locales/client"
 
 interface ProductQuantityProps {
   productId: string
@@ -18,11 +18,12 @@ interface ProductQuantityProps {
 export function ProductQuantity({ productId, productPrice, variantId, designId }: ProductQuantityProps) {
   const { products } = useCartStore()
   const quantity = products?.[createCartProductKey(productId, variantId, designId)]?.quantity ?? 0
+  const locale = useCurrentLocale()
   const t = useScopedI18n("product")
 
   const subTotal = useMemo(() => {
-    return formatCurrency(quantity * productPrice)
-  }, [productPrice, quantity])
+    return formatCurrency(quantity * productPrice, locale)
+  }, [locale, productPrice, quantity])
 
   if (quantity === 0) return null
 

@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -8,6 +9,11 @@ import { defineConfig } from "vitest/config";
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
+  // eslint-disable-next-line local-rules/no-banned-words -- Vite defines the option and the repository ignores this directory.
+  cacheDir: path.join(currentDirectory, ".cache/vite"),
+  server: {
+    fs: { allow: [currentDirectory, realpathSync(path.join(currentDirectory, "node_modules"))] },
+  },
   optimizeDeps: {
     include: [
       "@react-email/body",

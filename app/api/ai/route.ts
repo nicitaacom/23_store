@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 
 import {
   describeOpenAIRequestFailure,
+  isOpenAIRateLimitRejection,
   OpenAIInvalidOutputError,
   openAIRequestHeaders,
   requestOpenAIWithRetry,
@@ -31,9 +32,12 @@ export async function POST(req: NextRequest) {
         input: [{ role: "user", content: promptText }],
         max_output_tokens: 20000,
       }, options)
-      if (!response.output_text.trim()) throw new OpenAIInvalidOutputError()
+      if (typeof response.id !== "string" || !response.id.trim() || response.status !== "completed"
+        || typeof response.output_text !== "string" || !response.output_text.trim()) {
+        throw new OpenAIInvalidOutputError(response._request_id ?? undefined)
+      }
       return response
-    })
+    }, undefined, isOpenAIRateLimitRejection)
 
     const aiMessage = openAIResult.response.output_text.trim()
 

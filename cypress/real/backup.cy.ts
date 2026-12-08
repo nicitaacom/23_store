@@ -10,10 +10,14 @@ describe("backup", () => {
       expect(response.status).to.equal(200)
       expect(response.body.tables["23_products"].some((row: { id: string }) => row.id === "prod_e2e_local")).to.equal(true)
     })
+    const id = crypto.randomUUID()
     cy.request("POST", "/api/backup/rows", {
       table: "23_categories",
-      rows: [{ id: crypto.randomUUID(), name }],
-    }).its("status").should("eq", 200)
-    cy.task("readCategory", name).should("include", { name })
+      rows: [{ id, name }],
+    }).then(response => {
+      expect(response.status).to.equal(200)
+      expect(response.body).to.deep.equal({ rows: 1, skipped: 0 })
+    })
+    cy.task("readCategory", name).should("include", { id, name })
   })
 })
