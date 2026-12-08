@@ -84,7 +84,7 @@ export function PopularProductsPreviewList({
                 <p className="text-xs leading-5 text-subTitle line-clamp-2">{translation.description}</p>
 
                 <div className="mt-auto flex items-center justify-between gap-2 pt-1">
-                  <p className="text-base font-bold text-success">{formatCurrency(product.price)}</p>
+                  <p className="text-base font-bold text-success">{formatCurrency(product.price, locale)}</p>
 
                   {showPreviewLink && (
                     <Link

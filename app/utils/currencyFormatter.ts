@@ -5,8 +5,8 @@ const INTL_LOCALES: Record<string, string> = {
   se: "sv-SE",
 }
 
-export function formatCurrency(number: number, locale?: string) {
-  return new Intl.NumberFormat(locale ? (INTL_LOCALES[locale] ?? locale) : undefined, {
+export function formatCurrency(number: number, locale = "en") {
+  return new Intl.NumberFormat(INTL_LOCALES[locale] ?? (locale || INTL_LOCALES.en), {
     currency: "USD",
     style: "currency",
   }).format(number)
