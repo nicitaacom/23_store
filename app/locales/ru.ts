@@ -429,6 +429,7 @@ export default {
   "product.variant_color": "Цвет",
   "product.variant_size": "Размер",
   "product.variant_weight": "Вес",
+  "product.add_variant_required": "Добавьте хотя бы один вариант.",
   "product.add_variant_action": "Добавить вариант",
   "product.assign_current_image": "Использовать текущее изображение",
   "product.save_changes": "Сохранить изменения",

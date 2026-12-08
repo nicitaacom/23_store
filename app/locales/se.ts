@@ -428,6 +428,7 @@ export default {
   "product.variant_color": "Färg",
   "product.variant_size": "Storlek",
   "product.variant_weight": "Vikt",
+  "product.add_variant_required": "Lägg till minst en variant.",
   "product.add_variant_action": "Lägg till variant",
   "product.assign_current_image": "Använd aktuell bild",
   "product.save_changes": "Spara ändringar",

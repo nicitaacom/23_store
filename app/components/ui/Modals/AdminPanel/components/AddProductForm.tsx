@@ -20,7 +20,6 @@ import { reorderProductImages } from "../functions/reorderProductImages"
 import { showToastWarningFn } from "../functions/showToastWarningFn"
 import { useAdminPanelChanged } from "../AdminPanelChangedContext"
 import { useFocusVariantLabelAfterImageAdded } from "../hooks/useFocusVariantLabelAfterImageAdded"
-import { CategoryDropdown } from "./CategoryDropdown"
 import { PersonalizationForm } from "./PersonalizationForm"
 import { RichTextToolbar } from "./RichTextToolbar"
 import { SortableProductImageStrip } from "./SortableProductImageStrip"
@@ -128,18 +127,12 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
   const [personalizationFormKey, setPersonalizationFormKey] = useState(0)
   const [activeImageIndex, setActiveImageIndex] = useState(0)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [categoryId, setCategoryId] = useState<string | null>(null)
-  const [autoAssignedName, setAutoAssignedName] = useState<string | null>(null)
-  const [isSuggestingCategory, setIsSuggestingCategory] = useState(false)
+  const [suggestion, setSuggestion] = useState<{ title: string; categoryId: string | null; pending: boolean } | null>(null)
   const variantLabelInputRef = useFocusVariantLabelAfterImageAdded(images.length)
   const dragZone = useRef<HTMLButtonElement | null>(null)
   const titleInputRef = useRef<HTMLInputElement | null>(null)
   const descriptionRef = useRef<HTMLDivElement | null>(null)
   const wrapRef = useRef<((marker: string) => void) | null>(null)
-  const suggestDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const lastSuggestedKeyRef = useRef<string | null>(null)
-  const manualCategoryPickRef = useRef(false)
-  const lastSuggestedTitleRef = useRef<string | null>(null)
   // One offer per variant row - once the owner has seen the suggested price, clearing it is their choice
   const hasOfferedPreviousVariantPriceRef = useRef(false)
 
@@ -228,6 +221,10 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
   })
 
   const titleValue = useWatch({ control, name: "title" })
+  const suggestionTitle = titleValue?.trim() ?? ""
+  const currentSuggestion = suggestion?.title === suggestionTitle ? suggestion : null
+  const categoryId = currentSuggestion?.categoryId ?? null
+  const isSuggestingCategory = currentSuggestion?.pending ?? false
   const descriptionValue = useWatch({ control, name: "subTitle" })
   const hasDraft =
     hasFormChanges ||
@@ -254,6 +251,7 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
   // a product here always has variants, so a manual total would just contradict the per-variant counts.
   const totalStock = variants.reduce((sum, variant) => sum + variant.quantity, 0)
   const previewStock = variants.length ? formatGroupedNumberInput(String(totalStock)) : "--"
+  const previewCategory = allCategories.find(category => category.id === categoryId)?.name ?? tGlobal("category.uncategorized")
 
   // Memoized: the print-area editor watches this list, and a fresh array each render would keep
   // re-reporting its draft. The same helper turns a restored draft back into a config for the editor.
@@ -341,7 +339,7 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
     setError(errorMessage)
   }
 
-  // Fetch categories once for the dropdown
+  // Fetch categories once for the compact form's category display and AI assignment.
   useEffect(() => {
     if (allCategories.length > 0) return
     categoriesSDK.selectDBCategories().then(result => {
@@ -349,55 +347,34 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
     })
   }, [allCategories.length, hydrateCategories])
 
-  const runSuggestCategory = async (trimmed: string, isAfterManualPick = false) => {
-    if (trimmed.length < 10) return
-    if (!allCategories.length) return
-    if (!isAfterManualPick && lastSuggestedKeyRef.current === trimmed) return
-    lastSuggestedKeyRef.current = trimmed
-    setIsSuggestingCategory(true)
-    try {
-      const response = await aiSDK.suggestCategory({ title: trimmed })
-      if ("category_id" in response && response.category_id) {
-        const found = allCategories.find(category => category.id === response.category_id)
-        if (found) {
-          setCategoryId(response.category_id)
-          setAutoAssignedName(found.name)
-        }
-      }
-    } catch {}
-    setIsSuggestingCategory(false)
-  }
-
-  // Debounced AI auto-assign: fires 800ms after title stops changing, only when no category assigned yet.
-  // Exception - a title edit that comes AFTER the admin picked a category by hand re-runs the suggest even
-  // for an already-suggested title; picking a category on its own never triggers it (no fighting the admin).
+  // Wait 800ms after the title stops changing before asking for a category suggestion.
+  // Cleanup clears the timer and ignores a response for an older title.
+  // This effect lists every value it reads, so it needs no exhaustive-deps suppression.
   useEffect(() => {
-    if (suggestDebounceRef.current) clearTimeout(suggestDebounceRef.current)
-    const trimmed = titleValue?.trim() ?? ""
-    const isTitleEdited = lastSuggestedTitleRef.current !== trimmed
-    lastSuggestedTitleRef.current = trimmed
-    const isAfterManualPick = isTitleEdited && manualCategoryPickRef.current
+    const title = suggestionTitle
+    if (title.length < 10 || !allCategories.length) return
 
-    if (categoryId && !isAfterManualPick) return
-    if (trimmed.length < 10) return
-    if (!allCategories.length) return
-    if (!isAfterManualPick && lastSuggestedKeyRef.current === trimmed) return
-
-    suggestDebounceRef.current = setTimeout(() => {
-      manualCategoryPickRef.current = false
-      void runSuggestCategory(trimmed, isAfterManualPick)
+    let cancelled = false
+    const timeout = setTimeout(async () => {
+      setSuggestion({ title, categoryId: null, pending: true })
+      let suggestedCategoryId: string | null = null
+      try {
+        const response = await aiSDK.suggestCategory({ title })
+        if (!cancelled && "category_id" in response && allCategories.some(category => category.id === response.category_id)) {
+          suggestedCategoryId = response.category_id
+        }
+      } catch {
+        // The product can still be created without a category.
+      } finally {
+        if (!cancelled) setSuggestion({ title, categoryId: suggestedCategoryId, pending: false })
+      }
     }, 800)
 
     return () => {
-      if (suggestDebounceRef.current) clearTimeout(suggestDebounceRef.current)
+      cancelled = true
+      clearTimeout(timeout)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- runSuggestCategory is redefined every render, never add fns to deps
-  }, [titleValue, allCategories, categoryId])
-
-  const handleTitleBlur = () => {
-    if (!categoryId) return
-    void runSuggestCategory(titleValue?.trim() ?? "")
-  }
+  }, [suggestionTitle, allCategories])
 
   const clearForm = () => {
     reset(EMPTY_PRODUCT_FORM_VALUES)
@@ -407,17 +384,13 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
     setPersonalizationFormKey(currentKey => currentKey + 1)
     setActiveImageIndex(0)
     previousImageIndexRef.current = 0
-    lastSuggestedKeyRef.current = null
-    lastSuggestedTitleRef.current = null
-    manualCategoryPickRef.current = false
     setVariantLabelValue("")
     setVariantPriceValue("")
     setVariantQuantityValue("")
     setVariantOptions({})
     setVariantDraftKey(currentKey => currentKey + 1)
     hasOfferedPreviousVariantPriceRef.current = false
-    setCategoryId(null)
-    setAutoAssignedName(null)
+    setSuggestion(null)
   }
 
   const restoreFormSnapshot = (snapshot: PendingFormSnapshot) => {
@@ -697,7 +670,7 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
 
   return (
     <div
-      className="panel-scroll mx-auto flex h-full min-h-0 w-full flex-col gap-3 overflow-y-auto tablet:grid tablet:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] tablet:overflow-hidden"
+      className="panel-scroll mx-auto flex h-full min-h-0 w-full flex-col gap-4 overflow-y-auto pt-2 tablet:grid tablet:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] tablet:overflow-hidden"
       data-cy="add-product-layout">
       {/* ── LEFT: Image Gallery and print area ── */}
       <ImageUploading
@@ -731,11 +704,11 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
           const imageDirection = safeActiveImageIndex >= previousImageIndexRef.current ? "next" : "prev"
 
           return (
-            <section className="panel-scroll flex shrink-0 flex-col gap-2 pb-1 tablet:min-h-0 tablet:overflow-y-auto">
+            <section className="panel-scroll flex shrink-0 flex-col gap-3 pb-1 tablet:min-h-0 tablet:overflow-y-auto">
               {/* Upload trigger */}
               <button
                 className={twMerge(
-                  "group flex shrink-0 flex-col items-center justify-center gap-1.5 rounded border border-dashed border-white/15 bg-white/[0.02] px-4 py-4 text-center transition-colors duration-150",
+                  "group flex shrink-0 flex-col items-center justify-center gap-1 rounded border border-dashed border-white/15 bg-white/[0.02] px-4 py-2.5 text-center transition-colors duration-150",
                   "hover:border-success-accent/40 hover:bg-success-accent/10",
                   isDragging && "border-success-accent/60 bg-success-accent/12",
                   isDraggingg && "fixed inset-0 z-[101] rounded-none border-0 bg-[#0a0f15]/95",
@@ -782,7 +755,7 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
                 style={{ aspectRatio: activeImage ? "16/9" : undefined }}
                 className={twMerge(
                   "relative w-full shrink-0 overflow-hidden rounded",
-                  activeImage ? "bg-black" : "h-32 bg-white/[0.02]",
+                  activeImage ? "max-h-60 bg-black" : "h-24 bg-white/[0.02]",
                 )}>
                 {activeImage ? (
                   <>
@@ -925,16 +898,14 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
                 </div>
               )}
 
-              {(titleValue || categoryId || variants.length > 0) && (
-                <div className="grid gap-1 rounded border border-white/10 bg-foreground/20 p-3">
-                  {titleValue && <p className="line-clamp-2 text-sm font-semibold text-title">{titleValue}</p>}
-                  <p className="truncate text-xs text-subTitle">{allCategories.find(category => category.id === categoryId)?.name ?? tGlobal("category.uncategorized")}</p>
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <p className="font-semibold text-success">{previewPrice}</p>
-                    <p className="text-subTitle">{t("on_stock")} {previewStock}</p>
-                  </div>
+              <div className="grid gap-1 rounded border border-white/10 bg-foreground/20 px-2.5 py-2" data-cy="add-product-preview">
+                {titleValue && <p className="line-clamp-2 text-sm font-semibold text-title">{titleValue}</p>}
+                <p className="truncate text-xs text-subTitle" title={previewCategory}>{previewCategory}</p>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                  <p className="font-semibold text-success">{previewPrice}</p>
+                  <p className="text-subTitle">{t("on_stock")} {previewStock}</p>
                 </div>
-              )}
+              </div>
 
               <details className="group shrink-0 rounded border border-white/8 bg-white/[0.02]">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-3 text-sm font-semibold text-white/80 marker:hidden">
@@ -960,7 +931,7 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
 
       {/* ── RIGHT: Details Form + Variants ── */}
       <form
-        className="panel-scroll flex shrink-0 flex-col gap-3 px-1 pb-1 tablet:min-h-0 tablet:overflow-y-auto"
+        className="panel-scroll flex shrink-0 flex-col gap-4 px-1 pb-1 tablet:min-h-0 tablet:overflow-y-auto"
         noValidate
         onSubmit={event => {
           event.preventDefault()
@@ -968,67 +939,23 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
           event.currentTarget.scrollTo({ top: 0, behavior: "smooth" })
           void handleFormSubmit(event)
         }}>
-        <div className="grid items-end gap-2 tablet:grid-cols-[minmax(0,1fr)_auto]">
-          {/* Category */}
-          <div className="grid gap-1.5">
-            <div className="flex items-center gap-2">
-              <label
-                className="px-0.5 text-[11px] font-semibold uppercase tracking-widest text-white/70"
-                id="add-product-category-label">
-                {tGlobal("category.edit_category")}
-              </label>
-              {isSuggestingCategory && (
-                <span className="text-[10px] text-white/70 animate-pulse">{tGlobal("category.ai_suggesting")}</span>
-              )}
-              {!isSuggestingCategory && autoAssignedName && categoryId && (
-                <span className="flex items-center gap-1 rounded bg-success/10 px-1.5 py-0.5 text-[10px] text-success">
-                  {tGlobal("category.auto_assigned")}: {autoAssignedName}
-                  <button
-                    className="ml-0.5 text-success/60 hover:text-success"
-                    type="button"
-                    tabIndex={-1}
-                    onClick={() => {
-                      setCategoryId(null)
-                      setAutoAssignedName(null)
-                    }}>
-                    ×
-                  </button>
-                </span>
-              )}
-            </div>
-            <CategoryDropdown
-              categories={allCategories}
-              value={categoryId}
-              onChange={id => {
-                setCategoryId(id)
-                setAutoAssignedName(null)
-                manualCategoryPickRef.current = true
-              }}
-              disabled={isLoading}
-              uncategorizedLabel={tGlobal("category.uncategorized")}
-              ariaLabelledBy="add-product-category-label"
-            />
-          </div>
-          <dl className="flex h-10 items-center gap-4 rounded border border-white/10 px-3 text-xs">
-            <div className="flex items-center gap-1.5"><dt className="text-subTitle">{t("price")}</dt><dd className="font-semibold text-title">{previewPrice}</dd></div>
-            <div className="flex items-center gap-1.5"><dt className="text-subTitle">{t("on_stock")}</dt><dd className="font-semibold text-title">{previewStock}</dd></div>
-          </dl>
-        </div>
-
-        {/* Title */}
         <div className="grid gap-1.5">
-          <label className="px-0.5 text-[11px] font-semibold uppercase tracking-widest text-white/70" htmlFor="title">
-            {t("title")}
-          </label>
+          <div className="flex min-w-0 items-center gap-2 px-0.5 text-[11px] font-semibold uppercase tracking-widest">
+            <label className="text-white/70" htmlFor="title">{t("title")}</label>
+            {/* Category */}
+            <span className="truncate border-l border-white/20 pl-2 text-subTitle" role="status" data-cy="add-product-category">
+              {isSuggestingCategory ? tGlobal("category.ai_suggesting") : previewCategory}
+            </span>
+          </div>
+          {/* Title */}
           <ProductInput
-            className={twMerge(inputCn, "h-12")}
+            className={twMerge(inputCn, "h-10")}
             id="title"
             register={register}
             errors={errors}
             disabled={isLoading}
             required
             placeholder={t("placeholder.title")}
-            onBlur={handleTitleBlur}
             externalInputRef={element => {
               titleInputRef.current = element
             }}
@@ -1047,7 +974,7 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
               <RichTextToolbar onWrap={marker => wrapRef.current?.(marker)} />
             </div>
             <MarkdownEditor
-              className={twMerge(inputCn, "min-h-20")}
+              className={twMerge(inputCn, "min-h-20 [&_.ProseMirror]:min-h-16")}
               ref={descriptionRef}
               id="add-product-description"
               ariaLabelledBy="add-product-description-label"
@@ -1064,9 +991,9 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
         </div>
 
         {/* ── Variants (moved from left col) ── */}
-        <div className="grid gap-2 rounded border border-white/8 bg-white/[0.02] p-3">
+        <div className="grid gap-3 rounded border border-white/8 bg-white/[0.02] p-3">
           <div
-            className="grid gap-2 tablet:grid-cols-2 laptop:grid-cols-[minmax(0,1fr)_130px_140px_auto]"
+            className="grid gap-2 tablet:grid-cols-2 laptop:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
             data-cy="variant-entry-fields">
             <label className="grid flex-1 gap-1.5">
               <span className="whitespace-nowrap px-0.5 text-[11px] font-semibold uppercase tracking-widest text-white/70">
@@ -1120,9 +1047,12 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
             </button>
           </div>
 
-          <details className="rounded border border-white/8 px-2 py-1.5" data-cy="add-product-variant-options">
-            <summary className="cursor-pointer py-1.5 text-xs font-semibold text-subTitle">{t("variant_options_for_new")}</summary>
-            <div className="grid gap-2 pt-1">
+          <details className="group rounded border border-white/8 px-2" data-cy="add-product-variant-options">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 py-2 text-xs font-semibold text-subTitle marker:hidden">
+              {t("variant_options_for_new")}
+              <span className="transition-transform group-open:rotate-180" aria-hidden="true">▾</span>
+            </summary>
+            <div className="grid gap-2 border-t border-white/8 py-2">
               <VariantOptionsEditor
                 key={variantDraftKey}
                 variantLabel={variantLabelValue}
@@ -1146,11 +1076,12 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
               {isVariantImageAttached && <p className="text-[11px] text-white/70">{t("variant_image_matches_hint")}</p>}
 
               <p className="text-[11px] text-white/70">{t("manage_variant_help")}</p>
+              {variants.length === 0 && <p className="px-0.5 text-xs text-subTitle">{t("add_variant_required")}</p>}
             </div>
           </details>
 
-          {variants.length > 0 ? (
-            <div className="grid gap-2 tablet:grid-cols-2">
+          {variants.length > 0 && (
+            <div className="grid gap-3 tablet:grid-cols-2">
               {groupVariantDrafts(variants).map(group => {
                 const variant = group[0]
                 const groupId = variant.group_id ?? variant.id
@@ -1158,7 +1089,7 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
                 const variantImageIndex = images.findIndex(image => image.data_url === variant.imageDataUrl)
 
                 return (
-                  <div className="flex items-center gap-2 rounded border border-white/8 bg-white/[0.03] p-2" key={groupId}>
+                  <div className="flex items-center gap-3 rounded border border-white/8 bg-white/[0.03] p-3" key={groupId}>
                     {variantImage?.data_url && (
                       <button
                         className="relative h-14 w-14 shrink-0 overflow-hidden rounded border border-white/10"
@@ -1174,30 +1105,25 @@ export function AddProductForm({ onCreated }: AddProductFormProps) {
                         />
                       </button>
                     )}
-                    <div className="min-w-0 flex-1">
+                    <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-0.5">
                       <p className="line-clamp-2 text-sm font-medium text-white">{getVariantGroupLabel(group)}</p>
-                      {Object.entries(getVariantGroupOptions(group)).map(([name, values]) => (
-                        <p className="text-[11px] text-subTitle" key={name}>{name}: {values.join(", ")}</p>
-                      ))}
-                      <p className="mt-0.5 text-[11px] text-success">{formatCurrency(variant.price)}</p>
-                      <p className={twMerge("mt-0.5 text-[11px]", variant.quantity > 0 ? "text-white/70" : "text-warning")}>
+                      <p className="whitespace-nowrap text-right text-[11px] text-success">{formatCurrency(variant.price)}</p>
+                      <p className={twMerge("col-span-2 text-[11px]", variant.quantity > 0 ? "text-white/70" : "text-warning")}>
                         {variant.quantity > 0 ? `${variant.quantity} ${t("on_stock")}` : t("out_of_stock_label")}
                       </p>
+                      {Object.entries(getVariantGroupOptions(group)).map(([name, values]) => (
+                        <p className="col-span-2 text-[11px] text-subTitle" key={name}>{name}: {values.join(", ")}</p>
+                      ))}
+                      <button
+                        className="col-start-2 justify-self-end rounded border border-danger/50 bg-danger/8 px-2 py-1 text-[11px] font-medium text-danger transition-colors hover:bg-danger/12"
+                        type="button"
+                        onClick={() => removeVariant(groupId)}>
+                        {t("remove")}
+                      </button>
                     </div>
-                    <button
-                      className="rounded border border-danger/50 bg-danger/8 px-3 py-2 text-[11px] font-medium text-danger transition-colors hover:bg-danger/12"
-                      type="button"
-                      tabIndex={-1}
-                      onClick={() => removeVariant(groupId)}>
-                      {t("remove")}
-                    </button>
                   </div>
                 )
               })}
-            </div>
-          ) : (
-            <div className="rounded border border-border-color/35 bg-background/35 px-3 py-3 text-sm text-subTitle">
-              {t("manage_variant_empty")}
             </div>
           )}
         </div>

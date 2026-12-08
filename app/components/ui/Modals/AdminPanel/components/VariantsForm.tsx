@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Image from "next/image"
-import { BiCheck, BiTrash } from "react-icons/bi"
+import { BiCheck, BiChevronDown, BiTrash } from "react-icons/bi"
 import { FiSave } from "react-icons/fi"
 import { twMerge } from "tailwind-merge"
 
@@ -77,6 +77,7 @@ export function VariantsForm({ id, imgUrl, variants, price }: VariantsFormProps)
   const { updateProduct } = useOwnerProductsStore()
 
   const [drafts, setDrafts] = useState<VariantDraft[]>(() => toDrafts(variants))
+  const [isExpanded, setIsExpanded] = useState(false)
   const [highlightedId, setHighlightedId] = useState<string | null>(null)
 
   useEffect(() => {
@@ -113,6 +114,7 @@ export function VariantsForm({ id, imgUrl, variants, price }: VariantsFormProps)
     }
     const id = crypto.randomUUID()
     setDrafts(current => [...current, { id, label: "", image_url: null, options: {}, group_id: id, priceInput: "", quantityInput: "0" }])
+    setIsExpanded(true)
     setHighlightedId(id)
   }, [drafts.length, t, toast])
 
@@ -167,16 +169,24 @@ export function VariantsForm({ id, imgUrl, variants, price }: VariantsFormProps)
   return (
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-subTitle">{t("variant")}</p>
+        <button
+          className="flex items-center gap-1 rounded px-1 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-subTitle hover:text-title"
+          type="button"
+          aria-expanded={isExpanded}
+          aria-controls={`variants-${id}`}
+          onClick={() => setIsExpanded(current => !current)}>
+          <BiChevronDown className={twMerge("transition-transform", isExpanded && "rotate-180")} size={15} />
+          {t("variant")} ({drafts.length})
+        </button>
         <AddProductVariantButton disabled={isLoading} onClick={addDraft} />
       </div>
 
       {!drafts.length ? (
-        <div className="rounded border border-border-color/35 bg-background/35 px-4 py-5 text-center text-subTitle">
+        <div className="rounded border border-border-color/35 bg-background/35 px-4 py-5 text-center text-subTitle" id={`variants-${id}`} hidden={!isExpanded}>
           {t("manage_variant_empty")}
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className={isExpanded ? "flex flex-col gap-3" : "hidden"} id={`variants-${id}`}>
           {groupVariantDrafts(drafts).map(group => {
             const draft = group[0]
             const groupId = draft.group_id ?? draft.id
@@ -330,7 +340,7 @@ export function VariantsForm({ id, imgUrl, variants, price }: VariantsFormProps)
         </div>
       )}
 
-      {hasVariantChanges && (
+      {isExpanded && hasVariantChanges && (
         <Button
           className="self-end font-medium"
           type="button"

@@ -36,6 +36,51 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const AddProduct: Story = {};
+export const CompactProductLayout: Story = {
+  globals: { viewport: { value: "desktop" } },
+  parameters: {
+    msw: { handlers: [
+      http.get("*/api/categories/select", () => HttpResponse.json({ categories: fixtureCategories })),
+      http.post("*/api/ai/suggest-category", () => HttpResponse.json({ category_id: fixtureCategories[1].id })),
+    ] },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const title = await canvas.findByRole("textbox", { name: "Title" });
+    const preview = canvasElement.querySelector('[data-cy="add-product-preview"]');
+    const options = canvasElement.querySelector<HTMLDetailsElement>('[data-cy="add-product-variant-options"]');
+    const disclosure = options?.querySelector("summary");
+    const panel = preview?.closest(".halloween-panel");
+    if (!preview || !options || !disclosure || !panel) throw new Error("Add product controls are missing");
+
+    await waitFor(() => expect(within(preview as HTMLElement).getByText("Uncategorized")).toBeVisible());
+    expect(panel.getBoundingClientRect().width).toBeLessThanOrEqual(1080);
+    const maxHeight = window.matchMedia("(max-width: 767px)").matches ? window.innerHeight : 760;
+    expect(panel.getBoundingClientRect().height).toBeLessThanOrEqual(maxHeight);
+    const category = canvasElement.querySelector('[data-cy="add-product-category"]');
+    if (!category) throw new Error("Category label is missing");
+    await userEvent.type(title, "Studio Headphones");
+    await waitFor(() => expect(category).toHaveTextContent("AUDIO"));
+    await expect(canvas.queryByRole("button", { name: "Edit category" })).not.toBeInTheDocument();
+    await expect(within(preview as HTMLElement).getByText("Studio Headphones")).toBeVisible();
+    await expect(within(preview as HTMLElement).getByText("AUDIO")).toBeVisible();
+
+    await expect(options).not.toHaveAttribute("open");
+    await expect(within(options).getByText("Attach an image (optional)")).not.toBeVisible();
+    await expect(within(options).getByText(/Add at least one variant/i)).not.toBeVisible();
+    await userEvent.click(disclosure);
+    await expect(within(options).getByText("Attach an image (optional)")).toBeVisible();
+    await userEvent.click(disclosure);
+    await expect(options).not.toHaveAttribute("open");
+
+    await userEvent.type(canvas.getByPlaceholderText("Variant label"), "Black");
+    await userEvent.type(canvas.getByPlaceholderText("Product price"), "20");
+    await userEvent.type(canvas.getByRole("textbox", { name: /variant stock/i }), "5");
+    await userEvent.click(canvas.getByRole("button", { name: "Add variant" }));
+    await expect(preview).toHaveTextContent("5");
+    await expect(preview).toHaveTextContent("20");
+  },
+};
 export const TabFromDescriptionToVariant: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -156,6 +201,7 @@ export const EditGroupedSizes: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Edit product" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Variant (2)" }));
     await expect(await canvas.findByText("Options for Grey")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Size: 38.5 ×" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Size: 39.5 ×" })).toBeVisible();
@@ -240,9 +286,7 @@ export const DiscardDraftDuringPendingRequest: Story = {
         return input;
       });
       await userEvent.type(titleInput, "Unsaved draft");
-      const heading = await canvas.findByRole("heading", { level: 1 });
-      const closeButton = heading.parentElement?.parentElement?.querySelector("button");
-      if (!closeButton) throw new Error("Close control is not ready");
+      const closeButton = await canvas.findByRole("button", { name: "Close admin panel" });
       await expect(closeButton).toBeEnabled();
       await userEvent.click(closeButton);
       await waitFor(() => expect(canvas.getByText("Discard unsaved changes?")).toBeVisible());
@@ -254,19 +298,6 @@ export const DiscardDraftDuringPendingRequest: Story = {
     } finally {
       useLoading.setState({ isLoading: false });
     }
-  },
-};
-
-export const CategoryDropdownEscape: Story = {
-  parameters: { a11y: { test: "todo" } },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole("button", { name: "Edit category" }));
-    const searchInput = canvas.getByPlaceholderText("Search categories...");
-    await userEvent.type(searchInput, "Appliances");
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(searchInput).not.toBeVisible());
-    await expect(canvas.getByText("Product workspace")).toBeVisible();
   },
 };
 

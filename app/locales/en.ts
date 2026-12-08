@@ -429,6 +429,7 @@ export default {
   "product.variant_color": "Color",
   "product.variant_size": "Size",
   "product.variant_weight": "Weight",
+  "product.add_variant_required": "Add at least one variant.",
   "product.add_variant_action": "Add variant",
   "product.assign_current_image": "Use current image",
   "product.save_changes": "Save changes",
