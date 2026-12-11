@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
-import { BiUpArrow } from "react-icons/bi"
+import { BiChevronUp } from "react-icons/bi"
 
 import { defaultPerPage, perPage } from "@/constant/perPage"
 import { useScopedI18n } from "@/locales/client"
@@ -55,13 +55,6 @@ export default function ProductsPerPage({ className }: { className?: string }) {
     }
   }, [])
 
-  const [hover, setHover] = useState<number | null>(null)
-  const isHover = hover !== null
-
-  function mouseHover(index: number) {
-    return () => setHover(index)
-  }
-
   const createHref = (nextPerPage: number) => {
     const params = new URLSearchParams({
       page: "1",
@@ -80,37 +73,33 @@ export default function ProductsPerPage({ className }: { className?: string }) {
     <div className={`relative shrink-0 ${className ?? ""}`} ref={dropdownContainerRef}>
       {/* Container content */}
       <button
-        className="flex h-11 items-center justify-between gap-x-2 rounded-[4px] border border-solid px-2 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background tablet:px-4 tablet:text-base"
+        className="flex h-11 min-w-[112px] items-center justify-between gap-3 rounded border border-success/25 bg-[#111315] px-3 text-sm font-medium text-title transition-colors duration-150 hover:border-success/50 hover:bg-success/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background tablet:min-w-[156px] tablet:text-base"
         data-cy="products-per-page"
         type="button"
         aria-label={`${selectedPerPage} ${t("per_page")}`}
         aria-expanded={showDropdown}
-        onClick={() => setShowDropdown(true)}>
-        <div className="flex flex-row items-center justify-between gap-x-2">
-          <div className="flex items-center">
-            {selectedPerPage} <span className="hidden tablet:inline">{t("per_page")}</span>
-          </div>
-          <BiUpArrow />
-        </div>
+        aria-controls="products-per-page-menu"
+        onClick={() => setShowDropdown(!showDropdown)}>
+        <span className="flex items-center gap-1">
+          {selectedPerPage} <span className="hidden tablet:inline">{t("per_page")}</span>
+        </span>
+        <BiChevronUp
+          aria-hidden="true"
+          className={`shrink-0 text-lg text-success transition-transform duration-150 ${showDropdown ? "rotate-180" : ""}`}
+        />
       </button>
 
       {/* Dropdown content */}
       <div
-        className={`absolute bottom-full left-[-1px] right-[-1px] z-10 mb-1
-      flex-col border-[1px] border-solid border-foreground bg-background text-center text-md ${
-        showDropdown ? "flex visible opacity-100" : "pointer-events-none invisible hidden opacity-0"
-      }`}
-        onMouseLeave={() => setHover(null)}>
+        className={`absolute bottom-full left-0 right-0 z-10 mb-1 flex flex-col overflow-hidden rounded border border-success/25 bg-[#111315] p-1 text-center text-sm shadow-[0_10px_28px_rgba(0,0,0,0.28)] transition-all duration-150 ${
+          showDropdown ? "visible translate-y-0 opacity-100" : "pointer-events-none invisible -translate-y-1 opacity-0"
+        }`}
+        id="products-per-page-menu">
         {perPage.map(perPage => (
           <Link
-            className={`flex min-h-[44px] items-center justify-center border-b-[1px] border-solid border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand
-        transition-all duration-[300ms]
-                ${
-                  isHover
-                    ? hover === perPage && "bg-foreground"
-                    : selectedPerPage === perPage && "bg-brand text-title-foreground"
-                }`}
-            onMouseOver={mouseHover(perPage)}
+            className={`flex min-h-[44px] items-center justify-center rounded px-3 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/70 ${
+              selectedPerPage === perPage ? "bg-success/15 text-success" : "text-title hover:bg-white/5"
+            }`}
             onClick={() => {
               setShowDropdown(false)
             }}
