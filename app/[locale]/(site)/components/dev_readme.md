@@ -51,11 +51,10 @@ owner attaches none and they render as text chips of the same height:
    with image                 without image
 ```
 
-Both selectors filter on the label alone (`variants.filter(variant => variant.label)` in
-[Product.tsx](Product/Product.tsx) and [ProductDetailView.tsx](../products/[productId]/ProductDetailView.tsx))
-and render the thumbnail only when there is one.
-In the catalog card, selecting an image variant puts that image first in `ProductImage` and resets
-the image slider to it. Selecting a variant without an image keeps the product gallery.
+The shared `Product.tsx` selector and the product detail selector filter on the label alone
+(`variants.filter(variant => variant.label)`) and render the thumbnail only when there is one.
+Compact catalog cards hide the selector. On the product detail page, selecting an image variant
+puts that image first in the gallery, while a variant without an image keeps the product gallery.
 
 Wherever an image is unavoidable — cart line, Stripe/PayPal line item, order email — one helper answers:
 
@@ -69,17 +68,22 @@ Story: `Commerce/Product → VariantWithoutImage`.
 
 <br/>
 
-## Per-variant stock (sold out) in Product.tsx
+## Catalog card and per-variant stock
 
 The catalog orders available products before sold-out products across the entire result set, before
 pagination. A product with variants is available when at least one variant has stock. Category-view
 preferences apply within each stock group. Searches keep their match order and include sold-out
 products. The catalog grid defaults to 50 products per page; shoppers can choose another page size.
 
+Compact catalog cards show one price and omit the variant picker and exact stock count. A card with
+variants links to the product detail page for selection; it hides quick-add and personalization
+controls so the buyer does not add a variant they did not choose. The product detail page shows the
+variant choices and the selected variant's availability.
+
 Each variant has its own `quantity` (`{ id, label, image_url?, price, quantity }`). `quantity === 0`
 means THAT variant is sold out — not the whole product.
 
-What Product.tsx does with it:
+The product detail page and locked cart rows keep the selected variant in sync with stock and actions:
 
 1. The stock badge + the add/replenish actions follow the **selected** variant, not the product. I get the
    number from one helper so the UI and the cart agree on "sold out":

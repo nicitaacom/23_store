@@ -66,6 +66,47 @@ function Product({ ...product }: Props) {
   const availableStock = missingCartVariant ? 0 : getAvailableStock(product, variantId)
   const isOutOfStock = availableStock < 1
   const personalizationConfig = resolvePersonalizationConfig(product, selectedVariant?.id)
+  const priceLabel = (
+    <span className={twMerge(
+      "inline-flex shrink-0 items-center gap-1.5 self-start rounded border border-success/20 bg-success/10 px-2.5 py-1",
+      product.compact && "rounded-none border-0 bg-transparent px-0 py-0",
+    )}>
+      {!product.compact && (
+        <span className="hidden text-[11px] font-medium uppercase tracking-[0.14em] text-subTitle laptop:inline">{t("price")}</span>
+      )}
+      <span className={twMerge("whitespace-nowrap text-sm font-bold tracking-tight text-success laptop:text-lg", product.compact && "laptop:text-sm")}>
+        {formatCurrency(selectedPrice, locale)}
+      </span>
+    </span>
+  )
+  const productActions = (
+    <>
+      {(!isOutOfStock || isVariantSelectionLocked) && (!product.compact || variants.length === 0) && (
+        <ProductQuantity productId={product.id} productPrice={selectedPrice} variantId={variantId} designId={product.designId} />
+      )}
+      {isOutOfStock && !isVariantSelectionLocked ? (
+        <div className="flex w-full justify-end">
+          <RequestReplanishmentButton product={product} />
+        </div>
+      ) : (
+        <>
+          {personalizationConfig && !isVariantSelectionLocked && (!product.compact || variants.length === 0) && (
+            <PersonalizeButton className="h-8 min-h-0 px-2 text-xs" productId={product.id} variantId={selectedVariant?.id} />
+          )}
+          <ProductButtons
+            ownerId={product.owner_id}
+            productId={product.id}
+            showViewButton={product.showViewButton}
+            showCartControls={!product.compact || variants.length === 0}
+            variantId={variantId}
+            designId={product.designId}
+            categoryId={product.category_id}
+            stock={availableStock}
+          />
+        </>
+      )}
+    </>
+  )
 
   if (derivedVariantId !== prevDerivedVariantId) {
     setPrevDerivedVariantId(derivedVariantId)
@@ -92,23 +133,24 @@ function Product({ ...product }: Props) {
       </div>
 
       {/* 3. Content */}
-      <div className={twMerge("flex min-w-0 flex-1 flex-col gap-2 p-2 laptop:gap-3 laptop:p-4", product.compact && "laptop:gap-2 laptop:p-2")}>
+      <div className={twMerge(
+        "flex min-w-0 flex-1 flex-col gap-2 p-2 laptop:gap-3 laptop:p-4",
+        product.compact && "gap-1.5 bg-background/85 p-2 backdrop-blur-sm laptop:gap-1.5 laptop:p-2",
+      )}>
 
         {/* 4. Title + colored price pill */}
-        <div className={twMerge("flex flex-col gap-2 tablet:flex-row tablet:items-start tablet:justify-between", product.compact && "tablet:flex-col")}>
+        <div className={twMerge(
+          "flex flex-col gap-2 tablet:flex-row tablet:items-start tablet:justify-between",
+          product.compact && "gap-1.5 tablet:flex-col",
+        )}>
           <Link className={twMerge("line-clamp-2 min-w-0 text-sm font-semibold leading-snug text-title transition-colors duration-300 hover:text-success laptop:text-lg", product.compact && "laptop:text-sm")} href={`/${locale}/products/${product.id}`}>
             {translation.title}
           </Link>
-          <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded border border-success/20 bg-success/10 px-2.5 py-1">
-            <span className="hidden text-[11px] font-medium uppercase tracking-[0.14em] text-subTitle laptop:inline">{t("price")}</span>
-            <span className={twMerge("whitespace-nowrap text-sm font-bold tracking-tight text-success laptop:text-lg", product.compact && "laptop:text-sm")}>
-              {formatCurrency(selectedPrice, locale)}
-            </span>
-          </span>
+          {product.compact ? <div className="laptop:hidden">{priceLabel}</div> : priceLabel}
         </div>
 
-        {variants.length > 0 && !isVariantSelectionLocked && (
-          <div className={twMerge("grid gap-2", product.compact && "max-h-28 overflow-y-auto")}>
+        {variants.length > 0 && !isVariantSelectionLocked && !product.compact && (
+          <div className="grid gap-2">
             {groupProductVariants(variants).some(group => group.length > 1 || group[0]?.group_id) && (
               <div className="flex flex-wrap gap-1.5">
                 {groupProductVariants(variants).map(group => {
@@ -159,7 +201,11 @@ function Product({ ...product }: Props) {
         )}
 
         {/* 5. Stock + locked-variant badges */}
-        <div className={twMerge("hidden flex-wrap items-center gap-2 laptop:flex", (isVariantSelectionLocked || product.compact) && "flex")}>
+        <div className={twMerge(
+          "hidden flex-wrap items-center gap-2",
+          (!product.compact || isVariantSelectionLocked) && "laptop:flex",
+          isVariantSelectionLocked && "flex",
+        )}>
           <span
             className={twMerge(
               "inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[11px] font-medium uppercase tracking-[0.16em]",
@@ -178,30 +224,15 @@ function Product({ ...product }: Props) {
           )}
         </div>
 
-        <section className={twMerge("mt-auto hidden flex-wrap items-center gap-2 pt-1 laptop:flex", isVariantSelectionLocked && "flex")}>
-          {(!isOutOfStock || isVariantSelectionLocked) && (
-            <ProductQuantity productId={product.id} productPrice={selectedPrice} variantId={variantId} designId={product.designId} />
-          )}
-          {isOutOfStock && !isVariantSelectionLocked ? (
-            <div className="flex w-full justify-end">
-              <RequestReplanishmentButton product={product} />
-            </div>
-          ) : (
-            <>
-              {personalizationConfig && !isVariantSelectionLocked && (
-                <PersonalizeButton className="h-8 min-h-0 px-2 text-xs" productId={product.id} variantId={selectedVariant?.id} />
-              )}
-              <ProductButtons
-                ownerId={product.owner_id}
-                productId={product.id}
-                showViewButton={product.showViewButton}
-                variantId={variantId}
-                designId={product.designId}
-                categoryId={product.category_id}
-                stock={availableStock}
-              />
-            </>
-          )}
+        <section className={twMerge(
+          "mt-auto hidden flex-wrap items-center gap-2 pt-1 laptop:flex",
+          product.compact && "gap-1.5 pt-0.5",
+          isVariantSelectionLocked && "flex",
+        )}>
+          {product.compact && <div className="hidden laptop:block">{priceLabel}</div>}
+          {product.compact ? (
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">{productActions}</div>
+          ) : productActions}
         </section>
 
       </div>
