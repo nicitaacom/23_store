@@ -5,9 +5,10 @@ import { describe, expect, it } from "vitest"
 import CheckEmail from "./CheckEmail"
 
 describe("order receipt", () => {
-  it("renders the logo, product photo and localized links using the production origin", () => {
+  it.each([false, true])("renders receipt assets and localized links with inline images set to %s", embedImages => {
     const translation = { title: "Desk tray", description: "" }
     const html = renderToStaticMarkup(createElement(CheckEmail, {
+      embedImages,
       products: [{
         id: "prod_test",
         owner_id: "owner",
@@ -37,8 +38,10 @@ describe("order receipt", () => {
       needHelpText: "Tarvitsetko apua?",
     }))
 
-    expect(html).toContain("https://www.jokik.fi/joki-light.png")
+    expect(html).toContain(embedImages ? 'src="cid:joki-logo"' : "https://www.jokik.fi/joki-light.png")
+    expect(html.includes('data-receipt-product-image=""')).toBe(embedImages)
     expect(html).toContain("https://www.jokik.fi/product-image.png")
+    expect(html).toContain("15.12.2026")
     expect(html).toContain("https://www.jokik.fi/fi/track-order")
     expect(html).toContain("https://www.jokik.fi/fi/support")
   })
