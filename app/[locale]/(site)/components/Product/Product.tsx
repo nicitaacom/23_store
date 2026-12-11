@@ -128,14 +128,23 @@ function Product({ ...product }: Props) {
 
       {/* 2. Media — square above the title through tablet, wider beside the text from laptop up */}
       <div className={twMerge("relative aspect-square w-full shrink-0 overflow-hidden bg-foreground/10 laptop:aspect-auto laptop:w-[240px] laptop:self-stretch", product.compact && "aspect-[4/3] laptop:aspect-[4/3] laptop:w-full")}>
-        <ProductImage key={selectedVariant?.id ?? "base"} imgUrl={displayedImages} productTitle={translation.title} priority={!product.compact} />
-        <ProductLikeButton className="absolute right-2 top-2 z-[90]" productId={product.id} categoryId={product.category_id} />
+        <ProductImage
+          key={selectedVariant?.id ?? "base"}
+          imgUrl={product.compact ? displayedImages.slice(0, 1) : displayedImages}
+          productTitle={translation.title}
+          priority={!product.compact}
+        />
+        <ProductLikeButton
+          className={twMerge("absolute right-2 top-2 z-[90]", product.compact && "backdrop-blur-none shadow-sm")}
+          productId={product.id}
+          categoryId={product.category_id}
+        />
       </div>
 
       {/* 3. Content */}
       <div className={twMerge(
         "flex min-w-0 flex-1 flex-col gap-2 p-2 laptop:gap-3 laptop:p-4",
-        product.compact && "gap-1.5 bg-background/85 p-2 backdrop-blur-sm laptop:gap-1.5 laptop:p-2",
+        product.compact && "gap-1.5 bg-background/90 p-2 laptop:gap-1.5 laptop:p-2",
       )}>
 
         {/* 4. Title + colored price pill */}
