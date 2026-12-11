@@ -40,13 +40,13 @@ Other contributors can receive **50% off their Codex subscription**, with Nikita
    pnpm install
    ```
 
-2. Create `.env.development.local`:
+2. Set up development environment values:
 
    ```bash
-   cp .env.example .env.development.local
+   cp .env.example .env.local.development
    ```
 
-   **You can start contributing without any environment variables.** Copy `.env.example` to `.env.development.local` and pick a task. Keep development values in that file; do not rename it to `.env.local`. If you already used that name, move your development values yourself. AI assistants must not read `.env.local`.
+   **You can start contributing without any environment variables.** `pnpm dev` reads `.env.local.development`, `.env.local`, then `.env.local.example`; earlier files take precedence. `.env.example` is a template and is not loaded directly. Keep development values in `.env.local.development`. AI assistants must not read `.env.local`.
 
    **Need access to run the project or use Codex?** DM Nikita on LinkedIn or in the jokik.fi chat with your email address to request:
 

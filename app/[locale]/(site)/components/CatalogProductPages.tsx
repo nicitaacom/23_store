@@ -35,8 +35,13 @@ export function CatalogProductPages({ products, serverViews, locale, categoryId,
         className="min-h-0 flex-1 pr-1 laptop:overflow-x-hidden laptop:overflow-y-auto laptop:[scrollbar-gutter:stable]"
         key={`${page}:${perPage}:${categoryId ?? ""}:${searchQuery}`}>
         {products.length === 0 ? (
-          <div className="flex min-h-full items-center justify-center rounded-[4px] border border-dashed border-success/20 bg-background/60 px-6 py-12 text-center text-base text-subTitle">
-            {emptyLabel}
+          <div className="flex min-h-full flex-col items-center justify-center rounded-[4px] border border-dashed border-success/20 bg-background/60 px-6 py-12 text-center text-base text-subTitle">
+            <p>{emptyLabel}</p>
+            {process.env.NODE_ENV === "development" && (
+              <p className="mt-2 break-all text-sm">
+                NEXT_PUBLIC_SUPABASE_URL: {process.env.NEXT_PUBLIC_SUPABASE_URL}
+              </p>
+            )}
           </div>
         ) : (
           <Products products={sortedProducts.slice(start, end)} />
