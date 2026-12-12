@@ -1,9 +1,9 @@
-name: Cypress monthly real-service checks
+name: Cypress checks twice a year
 
 on:
   schedule:
-    # 03:23 UTC on the 1st of each month. No push or pull request.
-    - cron: "23 3 1 * *"
+    # 03:23 UTC on January 5 and July 5, after the Supabase reset on the 4th. No push or pull request.
+    - cron: "23 3 5 1,7 *"
   workflow_dispatch:
     inputs:
       run_monthly:
@@ -28,7 +28,6 @@ jobs:
     env:
       CYPRESS_INSTALL_BINARY: "0"
       E2E_RUN_ID: gha-${{ github.run_id }}
-      E2E_ARTIFACT_DIR: artifacts/e2e
 
     steps:
       - name: Check out development
@@ -62,14 +61,14 @@ jobs:
       - name: Install local acceptance browsers
         if: github.event_name == 'schedule'
         run: |
-          env -u CYPRESS_INSTALL_BINARY CYPRESS_CACHE_FOLDER="$PWD/.cache/Cypress" pnpm exec cypress install
-          PLAYWRIGHT_BROWSERS_PATH="$PWD/.cache/ms-playwright" pnpm exec playwright install --with-deps chromium
+          env -u CYPRESS_INSTALL_BINARY CYPRESS_CACHE_FOLDER="$PWD/tests/utils/.cache/Cypress" pnpm exec cypress install
+          PLAYWRIGHT_BROWSERS_PATH="$PWD/tests/utils/.cache/ms-playwright" pnpm exec playwright install --with-deps chromium
 
       - name: Run isolated repository acceptance
         if: github.event_name == 'schedule'
         run: pnpm test:e2e:acceptance
 
-      - name: Upload monthly evidence
+      - name: Upload Cypress evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -77,13 +76,10 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
           path: |
-            artifacts/e2e
-            cypress/screenshots
-            cypress/videos
-            cypress/results
+            tests/e2e/artifacts
 
       - name: Fail the job when checks or reporting failed
         if: always() && steps.monthly.outcome != 'success'
         run: |
-          echo '::error title=Cypress monthly checks incomplete::See the job summary and monthly evidence for the provider statuses, failing scenario, or reporting error.'
+          echo '::error title=Cypress checks incomplete::See the job summary and Cypress evidence for the provider statuses, failing scenario, or reporting error.'
           exit 1

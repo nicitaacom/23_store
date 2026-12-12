@@ -43,6 +43,6 @@ a value chooses the matching purchase row that preserves the most other selected
 the existing ID, price, stock, image, and cart behavior. The variant chip row displays one choice per
 `group_id`; checkout and emails include the selected parameter value so the size reaches the order.
 
-The focused checks are `app/utils/variantOptions.test.ts`, the `MultipleValuesForOneOption` Storybook
+The focused checks are `tests/utils/unit/utils/variantOptions.test.ts`, the `MultipleValuesForOneOption` Storybook
 story in `storybook/admin/AdminPanelModal.stories.tsx`, and the `ColorAndSizeOptions` and
 `WeightOptionsStayWithVariant` stories in `storybook/commerce/Product.stories.tsx`.

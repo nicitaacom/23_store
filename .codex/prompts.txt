@@ -67,7 +67,7 @@ RESUME FROM REAL STATE — do not assume the handoff is still current
    personalized or sold-out line on mobile. It is NOT deployed. Review it closely and finish verification.
    The PayPal mocked catalog now has `on_stock` and tests for stale stock, combined personalized quantities
    and legacy variants. The four Stripe evidence fingerprints and PayPal fingerprint were updated. The
-   monthly catalog/cart spec asserts the plus button is disabled at stock, sold-out selection shows restock
+   scheduled catalog/cart spec asserts the plus button is disabled at stock, sold-out selection shows restock
    with no add button, and exact cart readback. Verify these against real safe data after recovery.
 4. Monthly specs already contain local edits for the six `cy.request()` / `cy.intercept()` timeouts:
    three AI rejection probes, unpaid and malformed Stripe probes, and support attachment cleanup. They use
@@ -107,10 +107,10 @@ PRIORITY 1 — RESTORE SUPABASE AND PREVENT ANOTHER EGRESS OUTAGE
   reference. Distinguish visitor traffic, server-to-Supabase requests and service retries. Protect the
   store's real shoppers and support/webhook traffic while reducing costs.
 
-PRIORITY 2 — GITHUB ACTIONS, MONITORING, TELEGRAM AND MONTHLY REAL-SERVICE TESTS
+PRIORITY 2 — GITHUB ACTIONS, MONITORING, TELEGRAM AND TWICE-YEARLY REAL-SERVICE TESTS
 
 - Inspect `.github/workflows/store-health.yml`, `.github/workflows/cypress-monthly.yml`,
-  `scripts/e2e/run-weekly.mjs`, plan-25, current Actions runs and job summaries. The Store health workflow
+  `tests/utils/e2e/run-weekly.mjs`, plan-25, current Actions runs and job summaries. The Store health workflow
   checks every 15 minutes; the last repository secret-name listing lacked `CRON_SECRET`. It must match Vercel
   Production. Vercel needs `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`; `NEXT_PUBLIC_TELEGRAM_URL` is a
   user-facing link, not the bot credentials. Confirm configuration via non-secret metadata and local failure
@@ -119,7 +119,7 @@ PRIORITY 2 — GITHUB ACTIONS, MONITORING, TELEGRAM AND MONTHLY REAL-SERVICE TES
 - Alert code groups repeated browser errors in Redis, triggers after 10 occurrences, deduplicates and caps
   alerts. Commit `30c2861b` tests quota classification and a rejected Telegram claim locally. Verify the
   remaining failure paths, reset/retry semantics and useful diagnostics without generating alert storms.
-- Monthly automation runs on the 1st at 03:23 UTC and has an explicit `run-monthly-once` input. The historical
+- Cypress automation runs January 5 and July 5 at 03:23 UTC and has an explicit `run-monthly-once` input. The historical
   run https://github.com/nicitaacom/23_store/actions/runs/42406330374 failed Supabase Auth/product preflight
   and never began browser tests. Preflight failures should appear in logs and job summary before evidence
   generation. Inspect the next healthy run's summary, actual evidence, provider IDs, cleanup and uncovered
@@ -215,7 +215,7 @@ FINISH / REPORT
 Give me a candid go/no-go for taking real Finnish orders and for spending money on acquisition, with reasons.
 Report exact commits, what is still uncommitted, pushed revision, Vercel deployment and CI; actual tests and
 their limits; present Supabase status and measured/unknown egress; whether checkout, receipts, fulfillment,
-Telegram, visitor-country tracking, bot controls and monthly Cypress have been verified; and a concise
+Telegram, visitor-country tracking, bot controls and scheduled Cypress have been verified; and a concise
 prioritized path to the first profitable orders. Distinguish live purchases from test sessions, customer traffic
 from bots, and revenue from profit. End with the few actions or approvals that genuinely require me, each
 specific enough to act on. Do not claim that this store is profitable, better than competitors, healthy or

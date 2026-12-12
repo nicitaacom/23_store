@@ -12,7 +12,7 @@ test("inventory discovers typed asynchronous work and reports review gaps", asyn
   await mkdir(cacheDirectory, { recursive: true })
   const artifactDirectory = await mkdtemp(path.join(cacheDirectory, "inventory-"))
   try {
-    const result = spawnSync(process.execPath, ["scripts/e2e/inventory-requests.mjs"], {
+    const result = spawnSync(process.execPath, ["tests/utils/e2e/inventory-requests.mjs"], {
       cwd: repositoryRoot,
       env: { PATH: "/usr/bin:/bin", E2E_ARTIFACT_DIR: artifactDirectory, E2E_SOURCE_REVISION: process.env.E2E_SOURCE_REVISION },
       encoding: "utf8",

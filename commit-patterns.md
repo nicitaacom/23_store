@@ -107,7 +107,7 @@ item names WHERE to go, WHAT to do there, and HOW you know it worked.
 ```
 ❌ 🚨 TODO
 
-1. open a terminal in 23_store -> run pnpm exec cypress run --spec cypress/e2e/checkout.cy.ts
+1. open a terminal in 23_store -> run pnpm cypress:run --spec tests/e2e/legacy/checkout.cy.ts
    -> expect 4 passing checkout tests and 0 failures
 ```
 

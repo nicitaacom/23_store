@@ -1,3 +1,4 @@
+import { storageConfig } from "@/config/storageConfig"
 import type { TStorageProviderName } from "@/ts/storage"
 
 export const UPLOAD_SIGNATURE_SECONDS = 300
@@ -8,13 +9,13 @@ export const SUPABASE_STAGING_BUCKET = "23_upload-staging"
 export const SUPABASE_STAGING_MAX_BYTES = 50 * 1024 ** 2
 
 export function activeStorageProvider(): TStorageProviderName {
-  const provider = process.env.STORAGE_PROVIDER ?? "r2"
-  if (provider !== "supabase" && provider !== "r2") throw new Error("STORAGE_PROVIDER must be supabase or r2")
-  return provider
+  // The isolated browser suite runs its own local Supabase Storage service.
+  if (process.env.NEXT_PUBLIC_E2E === "true" && process.env.NEXT_PUBLIC_PRODUCTION_URL === "http://127.0.0.1:3023") return "supabase"
+  return storageConfig.provider
 }
 
 export function fileChangesPaused(): boolean {
-  return process.env.STORAGE_MIGRATION_PAUSED === "true"
+  return storageConfig.migrationPaused
 }
 
 export function r2Credentials() {

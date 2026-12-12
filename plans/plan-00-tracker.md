@@ -51,7 +51,8 @@ One plan file per feature/fix. This tracker is the ONLY place where statuses liv
 | 22 | [plan-22-backup-storage-url-relink.md](plan-22-backup-storage-url-relink.md) | P1 | GPT-5 · high | done | plan-12 |
 | 23 | [plan-23-storage-buckets-email-slug.md](plan-23-storage-buckets-email-slug.md) | P1 | Opus · high | done - both stages, all 10 steps. The 6-bucket SQL and the cleanup_guest_support_images pg_cron job wait for Nikita to run them (SQL is in commit 22a59a97 / f099368e and be863ef5). §5 holds the 4 image prompts - Nikita runs them through an image generator | plan-22 |
 | 24 | [plan-24-project-5-and-browser-audit.md](plan-24-project-5-and-browser-audit.md) | P1 | GPT-6 · high | in progress - Project 5 cards and browser checks are tracked in the plan | — |
-| 25 | [plan-25-cypress-monthly-tests.md](plan-25-cypress-monthly-tests.md) | P1 | GPT-6 · high | in progress - GitHub Actions at 03:23 UTC on the 1st; inventory maps all 661 operations; runtime evidence is still open because the runner settings are not in this process and the checkout has uncommitted edits | — |
+| 25 | [plan-25-cypress-monthly-tests.md](plan-25-cypress-monthly-tests.md) | P1 | GPT-6-luna · Max | in progress - GitHub Actions at 03:23 UTC on January 5 and July 5. 641 of 653 operations mapped on 2026-12-12. Hosted browser checks remain on hold | — |
+| 26 | [AI-lint review and Cypress evidence](plan-26-ai-lint.md) | P1 | GPT-6-luna · Max | in progress — review affected areas on each change. AI report checks are planned. Hosted browser checks remain on hold. | plan-25 |
 
 Priority note: no screenshot appears twice in `TODO/`, so the duplicate-screenshot rule (2 = P1, 3+ = P0) sets nothing — P1 here means "blocks users or is the main asked-for work".
 

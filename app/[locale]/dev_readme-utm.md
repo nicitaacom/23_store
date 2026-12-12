@@ -198,19 +198,19 @@ arithmetic; only Supabase, Redis, `next/headers` and the cookie store are replac
 
 | File                                                                          | Covers                                                                                  |
 | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| [deviceId.test.ts](../utils/deviceId.test.ts)                                 | minting, the keyed check, 16 refusal cases, the transport form round trip                |
-| [deviceIdKeys.test.ts](../utils/deviceIdKeys.test.ts)                         | key length/hex validation, the missing-env message, signing key derivation               |
-| [deviceIdCookie.test.ts](../utils/deviceIdCookie.test.ts)                     | round trip, a flipped bit in iv / auth tag / ciphertext, a cookie from another key       |
-| [requestIp.test.ts](../utils/requestIp.test.ts)                               | header order, forwarded chains, every private range, unparseable values                  |
-| [visitorDayBounds.test.ts](../utils/visitorDayBounds.test.ts)                 | 6 timezones incl. 30/45-minute offsets, unknown zones, both summer-time transitions      |
-| [deviceIdRedis.test.ts](../libs/deviceIdRedis.test.ts)                        | all three key shapes, `ex 30d` / `exat` / `ex 600`, 9 values refused before becoming a key |
-| [trackVisitAction.test.ts](../actions/trackVisitAction.test.ts)               | layer 0-4 order, phase 1 writing nothing, dedup, cookie flags, organic/direct, params    |
+| [deviceId.test.ts](../../tests/utils/unit/utils/deviceId.test.ts)                                 | minting, the keyed check, 16 refusal cases, the transport form round trip                |
+| [deviceIdKeys.test.ts](../../tests/utils/unit/utils/deviceIdKeys.test.ts)                         | key length/hex validation, the missing-env message, signing key derivation               |
+| [deviceIdCookie.test.ts](../../tests/utils/unit/utils/deviceIdCookie.test.ts)                     | round trip, a flipped bit in iv / auth tag / ciphertext, a cookie from another key       |
+| [requestIp.test.ts](../../tests/utils/unit/utils/requestIp.test.ts)                               | header order, forwarded chains, every private range, unparseable values                  |
+| [visitorDayBounds.test.ts](../../tests/utils/unit/utils/visitorDayBounds.test.ts)                 | 6 timezones incl. 30/45-minute offsets, unknown zones, both summer-time transitions      |
+| [deviceIdRedis.test.ts](../../tests/utils/unit/libs/deviceIdRedis.test.ts)                        | all three key shapes, `ex 30d` / `exat` / `ex 600`, 9 values refused before becoming a key |
+| [trackVisitAction.test.ts](../../tests/utils/unit/actions/trackVisitAction.test.ts)               | layer 0-4 order, phase 1 writing nothing, dedup, cookie flags, organic/direct, params    |
 
 ### End to end — `pnpm test:e2e`
 
-[cypress/e2e/utm-visit-tracking.cy.ts](../../cypress/e2e/utm-visit-tracking.cy.ts), 9 tests against a
+[tests/e2e/legacy/utm-visit-tracking.cy.ts](../../tests/e2e/legacy/utm-visit-tracking.cy.ts), 9 tests against a
 real dev server and the real Supabase table, through four tasks in
-[cypress.config.ts](../../cypress.config.ts):
+[tests/e2e/cypress.config.ts](../../cypress.config.ts):
 
 - `readUTMVisits` — decodes the transport form from localStorage into the signed id, since that is what
   `user_id` holds and the browser never sees it
@@ -309,7 +309,7 @@ first assertion while every page still renders.
 - [ ] Set `DEVICE_ID_ENCRYPTION_KEY` in the production environment. 🚨 Nikita — until then deployed
       visits are not recorded. It is already in `.env.local`.
 - [ ] Install the Cypress system libraries on this machine (or run the spec in CI) so
-      `pnpm cypress:run:electron --spec cypress/e2e/utm-visit-tracking.cy.ts` starts at all.
+      `pnpm cypress:run:electron --spec tests/e2e/legacy/utm-visit-tracking.cy.ts` starts at all.
 - [ ] Decide whether `utm_term` / `utm_content` are worth two nullable columns. Only add them when a
       campaign actually uses them; the ALTER goes in the shared-table block of `dev_readme-supbase-sql.md`.
 - [ ] Consider deriving the dedup window from `Intl.DateTimeFormat().formatToParts` on the *date* rather

@@ -5,8 +5,8 @@ import test from "node:test"
 import ts from "typescript"
 
 const repositoryRoot = path.resolve(import.meta.dirname, "../..")
-const coverageMap = JSON.parse(await readFile(path.join(repositoryRoot, "cypress/coverage/request-map.json"), "utf8"))
-const weeklySpecs = coverageMap.requiredSpecs.map(specName => path.join(repositoryRoot, "cypress/monthly", specName))
+const coverageMap = JSON.parse(await readFile(path.join(repositoryRoot, "tests/e2e/coverage/request-map.json"), "utf8"))
+const weeklySpecs = coverageMap.requiredSpecs.map(specName => path.join(repositoryRoot, "tests/e2e/monthly", specName))
 
 function getCallName(expression) {
   if (ts.isPropertyAccessExpression(expression)) return expression.name.text

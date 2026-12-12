@@ -2,10 +2,10 @@ import nextConfig from "eslint-config-next"
 import typescriptEslint from "@typescript-eslint/eslint-plugin"
 import typescriptParser from "@typescript-eslint/parser"
 import unicorn from "eslint-plugin-unicorn"
-import localRules from "./eslint-rules/index.js"
-import jsonProcessors from "./eslint-rules/json-processor.js"
-import pythonProcessors from "./eslint-rules/python-terminology-processor.js"
-import svgProcessors from "./eslint-rules/svg-processor.js"
+import localRules from "./tests/utils/lint/rules/index.js"
+import jsonProcessors from "./tests/utils/lint/rules/json-processor.js"
+import pythonProcessors from "./tests/utils/lint/rules/python-terminology-processor.js"
+import svgProcessors from "./tests/utils/lint/rules/svg-processor.js"
 
 // One plugin object, reused by every block below. eslint 9.17 rejects a second block that
 // redefines "local-rules" with a different object, so the identity has to be shared.
@@ -13,7 +13,7 @@ const localPlugin = { rules: localRules, processors: { ...jsonProcessors, ...pyt
 
 export default [
   {
-    ignores: [".cache/**", ".home/**", ".open-next/**", ".pnpm-store/**", "public/mockServiceWorker.js", "storybook-static/**"],
+    ignores: ["tests/e2e/artifacts/**", "tests/utils/e2e/docker/runtime/**", "tests/utils/.cache/**", ".cache/**", ".home/**", ".open-next/**", ".pnpm-store/**", "public/mockServiceWorker.js", "storybook-static/**"],
   },
   ...nextConfig,
   {
@@ -95,7 +95,7 @@ export default [
       "**/*.stories.tsx",
       "storybook/**",
       ".storybook/**",
-      "cypress/**",
+      "tests/e2e/**",
       "app/**/page.tsx",
       "app/**/layout.tsx",
       "app/**/loading.tsx",
@@ -125,7 +125,7 @@ export default [
   },
   {
     // Ignore eslint-rules directory and config files - these are tool files, not source code
-    ignores: ["eslint-rules/**", "eslint.config.mjs"],
+    ignores: ["tests/utils/lint/rules/**", "eslint.config.mjs"],
   },
   {
     // Surfaces decided to stay English on purpose (see plans/plan-09-i18n-sweep.md §0/audit):
@@ -205,7 +205,7 @@ export default [
     },
   },
   {
-    files: ["scripts/check-terminology.py"],
+    files: ["tests/utils/lint/check-terminology.py"],
     plugins: { "local-rules": localPlugin },
     processor: "local-rules/python-terminology",
   },

@@ -3,6 +3,7 @@ import { selectStorageCapacity, STORAGE_CAPACITY_BYTES } from "./capacity"
 import { storageProvider } from "./providers"
 import { storageRedis } from "./state"
 import { r2Config } from "@/config/r2Config"
+import { storageConfig } from "@/config/storageConfig"
 import supabaseAdmin from "@/libs/supabase/supabaseAdmin"
 import type { TStorageMetric, TStorageUsage } from "@/ts/storage"
 
@@ -36,7 +37,7 @@ export function summarizeR2Inventory(bytes: number, objects: number, standardOnl
       ? { value: bytes, unit: "bytes", source: R2_SOURCE, scope: "Configured bucket, current inventory", observedAt, status: "available",
         ...allowanceValues(bytes, 10 * 1000 ** 3),
         detail: "Compares this bucket's current bytes with the 10 GB included allowance. Other buckets are not included. Monthly billed GB-month depends on daily peaks; this is not an invoice." }
-      : unavailable("bytes", R2_SOURCE, "Account included Standard allowance", "Confirm R2_ACCOUNT_STANDARD_ONLY after checking every account bucket. This inventory covers the configured bucket only."),
+      : unavailable("bytes", R2_SOURCE, "Account included Standard allowance", "Confirm r2AccountStandardOnly in storageConfig after checking every account bucket. This inventory covers the configured bucket only."),
     r2ClassA: unavailable("requests", R2_SOURCE, "Account, month to date", "Request totals are not part of the bucket inventory"),
     r2ClassB: unavailable("requests", R2_SOURCE, "Account, month to date", "Request totals are not part of the bucket inventory"),
     r2Bandwidth: unavailable("bytes", R2_SOURCE, "Account, month to date", "Download totals are not part of the bucket inventory"),
@@ -60,7 +61,7 @@ export async function fetchR2Usage(): Promise<Record<string, TStorageMetric>> {
   const provider = storageProvider("r2") as { inventoryTotals?: () => Promise<{ bytes: number; objects: number }> }
   if (typeof provider.inventoryTotals !== "function") return unavailableR2Metrics()
   const totals = await provider.inventoryTotals()
-  return summarizeR2Inventory(totals.bytes, totals.objects, process.env.R2_ACCOUNT_STANDARD_ONLY === "true")
+  return summarizeR2Inventory(totals.bytes, totals.objects, storageConfig.r2AccountStandardOnly)
 }
 
 async function selectSupabaseUsage(): Promise<Record<string, TStorageMetric>> {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import { buildAsyncCoverage, buildCoverage, filterEvidenceForRun, getFinalStatus, redactEvidence } from "../../scripts/e2e/build-report.mjs"
+import { buildAsyncCoverage, buildCoverage, filterEvidenceForRun, getFinalStatus, redactEvidence } from "../utils/e2e/build-report.mjs"
 
 test("coverage only passes with a real identifier and an independent verification reference", () => {
   const inventory = { operations: [

@@ -39,10 +39,10 @@ revoked key answers in under a second; anything sitting at the timeout is the ne
 | [app/ts/types/TKeyCheckReport.ts](../../../ts/types/TKeyCheckReport.ts) | what a run answers |
 | [app/libs/keysCheckRedis.ts](../../../libs/keysCheckRedis.ts) | the three Upstash keys the prod run remembers |
 | [route.ts](route.ts) | the webhook Supabase pg_cron sends a request to |
-| [tests/keys.test.mjs](../../../../tests/keys.test.mjs) | `pnpm test:keys` — one test per name + 3 drift tests |
-| [tests/pushKeyCheck.mjs](../../../../tests/pushKeyCheck.mjs) | what `.githooks/pre-push` runs |
-| [tests/alias-hook.mjs](../../../../tests/alias-hook.mjs) | teaches node the `@/` alias that tsconfig gives TypeScript |
-| [app/utils/checkEnvs.test.ts](../../../utils/checkEnvs.test.ts) | vitest cases for the quiet rules and presence |
+| [tests/utils/keys.test.mjs](../../../../tests/utils/keys.test.mjs) | `pnpm test:keys` — one test per name + 3 drift tests |
+| [tests/utils/pushKeyCheck.mjs](../../../../tests/utils/pushKeyCheck.mjs) | what `.githooks/pre-push` runs |
+| [tests/utils/alias-hook.mjs](../../../../tests/utils/alias-hook.mjs) | teaches node the `@/` alias that tsconfig gives TypeScript |
+| [tests/utils/unit/utils/checkEnvs.test.ts](../../../../tests/utils/unit/utils/checkEnvs.test.ts) | vitest cases for the quiet rules and presence |
 
 ### Types
 
@@ -119,7 +119,7 @@ and never set on Vercel.
 ```
 git push
   │
-  └─ .githooks/pre-push  →  tests/pushKeyCheck.mjs
+  └─ .githooks/pre-push  →  tests/utils/pushKeyCheck.mjs
        │
        ├─ .git/keys-check-stamp newer than PUSH_CHECK_EVERY_DAYS (3)?
        │    └─ yes → "keys checked 1d ago, next check in 3 days" → push continues
@@ -206,7 +206,7 @@ Three files have to agree on which names exist. Each edge is enforced:
       ╱          ╲
 .env.example ──── the registry in app/utils/checkEnvs.ts
              ╲   ╱
-              ╲ ╱   the 3 drift tests in tests/keys.test.mjs
+              ╲ ╱   the 3 drift tests in tests/utils/keys.test.mjs
 ```
 
 Add a name to `.env.example` and forget the registry → `pnpm test:keys` fails with
@@ -230,7 +230,7 @@ answers `{"skipped":true,"daysSinceLastRun":0}`.
 
 - **Cypress** — it drives a browser for UI flows. Asking Stripe "is this key valid" is one HTTP
   request from node. It also needs `env -u ELECTRON_RUN_AS_NODE` on this machine.
-- **A vitest test for the live run** — `vitest.config.ts:48` globs `app/**/*.test.ts`, so a
+- **A vitest test for the live run** — `tests/utils/vitest.config.ts` selects `tests/utils/unit/**/*.test.ts`, so a
   live-network file would run on every `pnpm test:unit`. The live run is `node --test` and lives in
   `tests/`, outside that glob. Only the pure logic is under vitest.
 - **The `dotenv` package** — `node --env-file` reads the same format, built into node since 20.6.
@@ -254,9 +254,9 @@ answers `{"skipped":true,"daysSinceLastRun":0}`.
 
 ## Conditional file-storage settings
 
-Storage defaults to Supabase. R2 connection/public-domain variables are required only when
-`STORAGE_PROVIDER=r2`; unset optional analytics tokens and Supabase plan allowances remain
-unavailable observations. The registry uses `optional` and `requiredWhen` probe metadata.
+`app/config/storageConfig.ts` selects R2 by default.
+The registry requires R2 credentials and a public domain when R2 is active. The analytics token
+and Supabase allowances remain optional.
 R2 needs one public bucket (`R2_BUCKET=23-store-public`). Provider credentials, temporary upload
 keys and live permission checks are covered by
 [storage setup](../../../../dev_readme-storage.md). Upload policy is exported from

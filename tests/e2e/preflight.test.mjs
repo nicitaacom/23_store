@@ -6,8 +6,8 @@ import path from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 
-import { buildPreflight, describeProviderCallPlan } from "../../scripts/e2e/preflight.mjs"
-import { holdRealServiceJourneys } from "../../scripts/e2e/run-weekly.mjs"
+import { buildPreflight, describeProviderCallPlan } from "../utils/e2e/preflight.mjs"
+import { holdRealServiceJourneys } from "../utils/e2e/run-weekly.mjs"
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 
@@ -52,7 +52,7 @@ test("weekly command records missing target in preflight instead of exiting befo
 
   try {
     const jobSummaryPath = path.join(artifactDirectory, "job-summary.md")
-    const result = spawnSync(process.execPath, ["scripts/e2e/run-weekly.mjs"], {
+    const result = spawnSync(process.execPath, ["tests/utils/e2e/run-weekly.mjs"], {
       cwd: repositoryRoot,
       env: { PATH: "/usr/bin:/bin", E2E_ARTIFACT_DIR: artifactDirectory, GITHUB_STEP_SUMMARY: jobSummaryPath },
       encoding: "utf8",

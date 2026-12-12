@@ -1,2 +1,2 @@
 #!/usr/bin/env sh
-python3 scripts/check-terminology.py
+python3 tests/utils/lint/check-terminology.py

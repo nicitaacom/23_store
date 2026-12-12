@@ -4,7 +4,7 @@ import { versionSDK } from "@/sdk/Version/VersionSDK"
 
 export const schemaVersion = "0.1.1"
 
-const sqlDirectory = new URL("../../../../../scripts/versions/sql/0.1.1/", import.meta.url)
+const sqlDirectory = new URL("../../../../../tests/utils/versions/sql/0.1.1/", import.meta.url)
 const schemaFiles = ["tables.sql", "functions.sql", "storage.sql", "crons.sql"]
 
 export async function updateV_0_1_1(): Promise<void | string> {

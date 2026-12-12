@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import { assessOperationCoverage } from "../../scripts/e2e/acceptance-coverage.mjs"
+import { assessOperationCoverage } from "../utils/e2e/acceptance-coverage.mjs"
 
 const route = { operationId: "route-example", sourcePath: "route.ts" }
 const callback = { operationId: "async-example", sourcePath: "route.ts" }

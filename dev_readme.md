@@ -8,7 +8,7 @@ For `nicitaacom`, answer all ten focus questions with `y` or `yes` to start the 
 Any other answer or an interrupted questionnaire stops startup. Other contributors go straight from
 the welcome message to the server.
 
-Edit `area` in [contributors.json](./scripts/dev/contributors.json) to assign responsibility.
+Edit `area` in [contributors.json](./tests/utils/dev/contributors.json) to assign responsibility.
 Use lowercase GitHub usernames. An absent entry or a `null` area displays as `undefined`.
 
 The welcome message uses the [GitHub contributors graph](https://github.com/nicitaacom/23_store/graphs/contributors)
@@ -19,7 +19,20 @@ from the JSON file as a GitHub snapshot.
 The six WN8 colors measure commit volume. Level 1 is red, then orange, yellow, green, turquoise,
 and purple for the highest total. The formula is `1 + floor(5 × log(1 + commits) / log(1 + highest))`.
 This separates smaller totals even when one contributor has thousands of commits.
-Run `node --test tests/dev.test.mjs` to check the prompts and levels with sample data.
+Run `node --test tests/utils/dev/dev.test.mjs` to check the prompts and levels with sample data.
+
+## Run tests and find configuration
+
+| Folder | Contents | Checks |
+| --- | --- | --- |
+| [tests/e2e](./tests/e2e/README.md) | Cypress suites, browser fixtures, responsiveness reviews and reference screenshots | `pnpm test:e2e-infra` |
+| [tests/lint](./tests/lint/) | ESLint rule tests and commit message checks | `pnpm test:eslint-rules`, `pnpm test:commit-naming` |
+| [tests/utils](./tests/utils/) | Vitest unit tests, rule implementations, runners and maintenance commands | `pnpm test:unit`, `pnpm test:storage-cli` |
+
+Edit `app/config/storageConfig.ts` and [browser test defaults](./tests/e2e/config.mjs)
+in source. Keep credentials separate. Generated browser reports, videos and screenshots belong
+in the ignored `tests/e2e/artifacts/` folder. See the [AI-lint review](./plans/plan-26-ai-lint.md)
+before any hosted run.
 
 ## What in this docs?
 

@@ -1,7 +1,7 @@
 ## 1. Shared UTM
 
 The `utm_stats` table is shared by the store, portfolio, Jotion, and Jompanion. Set it up once in the
-shared database using [shared-utm.sql](scripts/versions/sql/shared-utm.sql). The store's release
+shared database using [shared-utm.sql](tests/utils/versions/sql/shared-utm.sql). The store's release
 runner leaves this table out of its versioned changes.
 
 The four nullable geo columns let the store read from columns while the other projects continue
@@ -25,7 +25,7 @@ WHERE visit.id = agents.id AND agents.fields ? 'countryCode';
 
 ## 2. One-time setup for execute_any_sql and cron jobs
 
-Run [bootstrap.sql](scripts/versions/sql/bootstrap.sql) as `postgres` in the Supabase SQL Editor
+Run [bootstrap.sql](tests/utils/versions/sql/bootstrap.sql) as `postgres` in the Supabase SQL Editor
 once per database. It enables `pg_cron`, `pg_net` and Supabase Vault, and grants
 `public.execute_any_sql(text)` and `public.get_all_table_names()` to `service_role`. Running it on
 an existing installation also removes the prior public, anonymous and authenticated grants to
@@ -53,13 +53,13 @@ existing values for the same database and deployment.
 
 ## 3. Tables, RLS, and indexes
 
-Version **0.1.1** applies [tables.sql](scripts/versions/sql/0.1.1/tables.sql). It creates the store
+Version **0.1.1** applies [tables.sql](tests/utils/versions/sql/0.1.1/tables.sql). It creates the store
 tables, adds missing columns, enables RLS, and creates missing policies and indexes. It keeps
 existing ownership policies and removes the older product insert policy that checked only the
 user's role. The AI pricing toggle is the only profile column that authenticated users may
 update directly.
 
-[storage.sql](scripts/versions/sql/0.1.1/storage.sql) creates missing storage buckets and access
+[storage.sql](tests/utils/versions/sql/0.1.1/storage.sql) creates missing storage buckets and access
 policies, including the private staging bucket. It keeps the settings on existing buckets. The
 retired `23_public-images` and `23_public` buckets remain available for backup relinking if they
 exist. See the [storage runbook](dev_readme-storage.md) and
@@ -74,9 +74,9 @@ current database. They stay out of portable store backups.
 
 ## 4. Cron jobs, functions, triggers, and enums
 
-Version **0.1.1** applies [functions.sql](scripts/versions/sql/0.1.1/functions.sql),
-[storage RPCs](scripts/versions/sql/0.1.1/storage.sql), and
-[crons.sql](scripts/versions/sql/0.1.1/crons.sql). It creates the email delivery enum before
+Version **0.1.1** applies [functions.sql](tests/utils/versions/sql/0.1.1/functions.sql),
+[storage RPCs](tests/utils/versions/sql/0.1.1/storage.sql), and
+[crons.sql](tests/utils/versions/sql/0.1.1/crons.sql). It creates the email delivery enum before
 its table, then creates the trigger that records when Resend accepts an email. Existing
 functions, triggers and cron jobs keep their definitions. Each database version records
 completion in the same transaction as its SQL.
@@ -91,7 +91,7 @@ completion in the same transaction as its SQL.
 | `23_storage_cleanup_resume` | At minutes 7, 17, 27, 37, 47, and 57 |
 
 Missing Vault values leave the HTTP jobs idle. Storage cleanup also requires
-`STORAGE_CLEANUP_ENABLED=true` in the website deployment. Existing jobs keep their active flags
+`storageConfig.cleanupEnabled=true` in the website deployment. Existing jobs keep their active flags
 and commands, including any historical guest cleanup job. The [storage cleanup runbook](dev_readme-storage.md)
 documents the deliberate switch to provider cleanup for those older installations.
 

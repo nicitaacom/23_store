@@ -127,7 +127,7 @@ backups with original `storage/<bucket>/<path>` entries remain supported.
 | Project-specific config: tables, column classification, buckets, public URL, file listing | `app/api/backup/backupConfig.ts` |
 | Pure tar (.tar) build/parse + browser gzip (no Node deps) | `app/api/backup/tarClient.ts` |
 | Extractable Storage backup paths + original-path map | `app/api/backup/storageFilesTar.ts` |
-| Local repair of existing Files backups | `scripts/repair-backup-files.mjs` |
+| Local repair of existing Files backups | `tests/utils/repair-backup-files.mjs` |
 | Pure CSV read/write (RFC 4180) | `app/api/backup/csvClient.ts` |
 | Stable re-export shim (routes + SDK import from here) | `app/api/backup/backupTables.ts` |
 | ADMIN gate (string error or null) | `app/api/backup/requireAdmin.ts` |
@@ -186,7 +186,7 @@ The old export route read every table in one round trip via `supabaseAdmin.rpc("
 The new `rows/route.ts` does a simple `select("*")` per table instead (admin-gated, no per-row
 scoping — this schema has no per-user ownership model). The SQL function itself is left in the
 database, unused — dropping it is a separate decision on shared infrastructure, not made by this
-change. The SQL definition is in [the 0.1.1 functions](scripts/versions/sql/0.1.1/functions.sql).
+change. The SQL definition is in [the 0.1.1 functions](tests/utils/versions/sql/0.1.1/functions.sql).
 
 <br/>
 
@@ -433,7 +433,7 @@ and the only ones on these two tables are `23_tickets_pkey`, `23_messages_pkey` 
 import screenshot is gone, so anonymous rows (`sender_id = anonymousId_…`) import and restore like any
 other row. Version `0.1.1` sets up the same schema on a fresh project and schedules the job that
 deletes anonymous tickets after a month of inactivity from the owner.
-[Version 0.1.1 cron jobs](scripts/versions/sql/0.1.1/crons.sql)
+[Version 0.1.1 cron jobs](tests/utils/versions/sql/0.1.1/crons.sql)
 
 <br/>
 
