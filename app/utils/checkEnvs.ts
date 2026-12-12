@@ -410,7 +410,7 @@ export const KEY_PROBES: TKeyProbe[] = [
   { name: "NEXT_PUBLIC_PUSHER_APP_KEY", tier: "skip" },
   { name: "PUSHER_SECRET", tier: "live", check: checkPusherSecret },
 
-  { name: "NEXT_STRIPE_SECRET_KEY", tier: "live", check: checkStripeSecretKey },
+  { name: "STRIPE_SECRET_KEY", tier: "live", check: checkStripeSecretKey },
 
   { name: "RESEND_SECRET", tier: "live", check: checkResendSecret },
   { name: "NEXT_PUBLIC_SUPPORT_EMAIL", tier: "shape", check: checkEmail },

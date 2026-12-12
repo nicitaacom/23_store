@@ -20,7 +20,7 @@ The job reads these values from the process environment when they are already pr
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 - `SUPABASE_SECRET_KEY`
-- `NEXT_STRIPE_SECRET_KEY`, which must be a Stripe TEST key matching the deployed app's TEST account
+- `STRIPE_SECRET_KEY`, which must be a Stripe TEST key matching the deployed app's TEST account
 
 The deployed production app performs OpenAI, Resend, AWS/Lambda, storage, Redis, Pinecone, Telegram,
 and Pusher work using its existing runtime configuration. Do not copy those credentials into the job

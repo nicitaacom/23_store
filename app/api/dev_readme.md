@@ -199,7 +199,7 @@ This is API route because I use `NEXT_COINMARKETCAP_SECRET`
 ### Usage for create-checkout-session
 
 I use this API route to create-checkout-session on stripe
-This is API route because I use `NEXT_STRIPE_SECRET_KEY` in libs/stripe.ts
+This is API route because I use `STRIPE_SECRET_KEY` in libs/stripe.ts
 that I import in this route
 
 ### Klarna direct-payment incident — 2026-11-28

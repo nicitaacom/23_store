@@ -9,7 +9,7 @@ const noStoreHeaders = { "cache-control": "no-store" }
  * configured for Stripe TEST. It exposes only the mode, never the key or account details.
  */
 export async function GET() {
-  const secretKey = process.env.NEXT_STRIPE_SECRET_KEY
+  const secretKey = process.env.STRIPE_SECRET_KEY
   if (!secretKey) {
     return NextResponse.json({ error: "Stripe checkout is not configured." }, { status: 503, headers: noStoreHeaders })
   }

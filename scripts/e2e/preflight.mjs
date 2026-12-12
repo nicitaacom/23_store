@@ -16,7 +16,7 @@ const requiredSettings = [
   "NEXT_PUBLIC_SUPABASE_URL",
   "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
   "SUPABASE_SECRET_KEY",
-  "NEXT_STRIPE_SECRET_KEY",
+  "STRIPE_SECRET_KEY",
 ]
 
 export function getMissingSettings(environment = process.env) {
@@ -125,8 +125,8 @@ async function checkSupabase(environment) {
 }
 
 async function checkConfiguredStripe(environment) {
-  const stripeKey = environment.NEXT_STRIPE_SECRET_KEY
-  if (!stripeKey) return { name: "runner-stripe", status: "blocked_by_configuration", detail: "NEXT_STRIPE_SECRET_KEY is missing" }
+  const stripeKey = environment.STRIPE_SECRET_KEY
+  if (!stripeKey) return { name: "runner-stripe", status: "blocked_by_configuration", detail: "STRIPE_SECRET_KEY is missing" }
   if (!stripeKey.startsWith("sk_test_")) {
     return { name: "runner-stripe", status: "blocked_by_configuration", detail: "The configured runner key is not a Stripe TEST key; no payment operation was started" }
   }

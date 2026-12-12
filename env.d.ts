@@ -34,7 +34,7 @@ declare global {
       PAYPAL_WEBHOOK_ID_LIVE: string
 
 
-      NEXT_STRIPE_SECRET_KEY: string
+      STRIPE_SECRET_KEY: string
 
       RESEND_SECRET: string
 

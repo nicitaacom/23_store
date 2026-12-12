@@ -21,7 +21,7 @@ function getSupabaseClient() {
 }
 
 function getStripeClient() {
-  const stripeKey = process.env.NEXT_STRIPE_SECRET_KEY
+  const stripeKey = process.env.STRIPE_SECRET_KEY
   if (!stripeKey?.startsWith("sk_test_")) throw new Error("Stripe cleanup requires a verified TEST key")
   return new Stripe(stripeKey)
 }

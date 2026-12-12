@@ -235,7 +235,7 @@ try {
     RESEND_SECRET: "re_e2e_local",
     OPENAI_BASE_URL: `http://127.0.0.1:${providerPort}/v1`,
     E2E_STRIPE_PORT: String(providerPort),
-    NEXT_STRIPE_SECRET_KEY: "sk_test_e2e_local",
+    STRIPE_SECRET_KEY: "sk_test_e2e_local",
     STORAGE_PROVIDER: "supabase",
     DEVICE_ID_ENCRYPTION_KEY: "c1c47798479b34c3848fe8e89362e2e27bd2a3e6093db4b07799b6831241db45",
     PUSHER_APP_ID: "1",

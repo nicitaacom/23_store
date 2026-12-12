@@ -1,7 +1,7 @@
 import Stripe from "stripe"
 
 function getTestStripe(environment) {
-  const stripeKey = environment.NEXT_STRIPE_SECRET_KEY
+  const stripeKey = environment.STRIPE_SECRET_KEY
   if (!stripeKey?.startsWith("sk_test_")) {
     throw new Error("Stripe resource readback requires a TEST key")
   }

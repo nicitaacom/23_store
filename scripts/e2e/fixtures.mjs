@@ -25,7 +25,7 @@ function getSupabaseAdmin(environment) {
 }
 
 function getStripeTestClient(environment) {
-  const secretKey = environment.NEXT_STRIPE_SECRET_KEY
+  const secretKey = environment.STRIPE_SECRET_KEY
   if (!secretKey?.startsWith("sk_test_")) throw new Error("Disposable product setup requires a verified Stripe TEST key")
   return new Stripe(secretKey, { maxNetworkRetries: 0, timeout: 15000 })
 }
