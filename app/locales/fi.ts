@@ -307,6 +307,8 @@ export default {
   "aichat.choose_catalog_product": "Valitse tuote kaupan valikoimasta ja lisää se ostoskoriin.",
   "aichat.header_title": "AI-ostosassistentti",
   "aichat.header_subtitle": "Löydä täydellinen tuote sekunneissa",
+  "aichat.collapse_chat": "Pienennä AI-keskustelu",
+  "aichat.expand_chat": "Laajenna AI-keskustelu",
   "aichat.button.send": "Lähetä",
   "aichat.emptystate.title": "Valmiina auttamaan ostoksissa",
   "aichat.emptystate.subtitle": "Kuvaile mitä etsit ja ohjaan sinut täydelliseen tuotteeseen",

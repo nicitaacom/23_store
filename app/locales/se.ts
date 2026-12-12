@@ -307,6 +307,8 @@ export default {
   "aichat.choose_catalog_product": "Välj en produkt i butikens sortiment och lägg den i kundvagnen.",
   "aichat.header_title": "AI Shopping-assistent",
   "aichat.header_subtitle": "Hitta din perfekta produkt på sekunder",
+  "aichat.collapse_chat": "Minimera AI-chatten",
+  "aichat.expand_chat": "Expandera AI-chatten",
   "aichat.button.send": "Skicka",
   "aichat.emptystate.title": "Redo att hjälpa dig handla",
   "aichat.emptystate.subtitle": "Beskriv vad du letar efter så guidar jag dig till den perfekta produkten",
