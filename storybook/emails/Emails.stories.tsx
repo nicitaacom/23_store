@@ -4,6 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { expect, waitFor, within } from "storybook/test"
 
 import { cartHeadphonesProduct, headphonesProduct } from "../fixtures"
+import confirmSignupTemplate from "@/emails/auth/confirm-signup.html?raw"
+import resetPasswordTemplate from "@/emails/auth/reset-password.html?raw"
 import { CheckEmail } from "@/emails/CheckEmail"
 import { RequestBetterPricesEmail } from "@/emails/RequestBetterPricesEmail"
 import { RequestReplanishmentEmail } from "@/emails/RequestReplanishmentEmail"
@@ -26,6 +28,10 @@ function EmailPreview({ template }: { template: ReactElement }) {
 
   if (!html) return <p className="p-4 text-title">Rendering the email...</p>
 
+  return <EmailMarkupPreview html={html} />
+}
+
+function EmailMarkupPreview({ html }: { html: string }) {
   return <iframe className="h-[900px] w-full border-0 bg-white" srcDoc={html} title="Email preview" />
 }
 
@@ -42,13 +48,21 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
+export const ConfirmSignup: Story = {
+  render: () => <EmailMarkupPreview html={confirmSignupTemplate.replace("{{ .ConfirmationURL }}", "#preview")} />,
+}
+
+export const ResetPassword: Story = {
+  render: () => <EmailMarkupPreview html={resetPasswordTemplate.replace("{{ .ConfirmationURL }}", "#preview")} />,
+}
+
 export const OrderConfirmation: Story = {
   render: () => (
     <EmailPreview
       template={
         <CheckEmail
           allRightsReserved="All rights reserved."
-          deliveryDate="February 18"
+          deliveryDate="18.02.2027"
           locale="en"
           needHelpText="Need help with your order?"
           orderConfirmed="Your order is confirmed"

@@ -21,6 +21,7 @@ export async function renderEmailFn(
     try {
       const emailMessageString = renderToStaticMarkup(
         <CheckEmail
+          embedImages
           products={productsData}
           locale={locale}
           deliveryDate={deliveryDate}
@@ -42,7 +43,7 @@ export async function renderEmailFn(
       setCurrentStep(5)
     } catch (error) {
       if (error instanceof Error) {
-        console.log(45, t("payment.error.render_email_title"), error.message)
+        console.log(46, t("payment.error.render_email_title"), error.message)
       }
     }
   } else {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 
+import { embedReceiptImages } from "./embedReceiptImages"
 import { canSendPaymentReceipt } from "@/libs/payment/canSendPaymentReceipt"
 import { describeResendSendFailure } from "@/utils/describeResendSendFailure"
 import { getStoreEmailSender } from "@/libs/resendSender"
@@ -63,7 +64,14 @@ export async function POST(req: Request) {
   const from = `Joki <${sender.match(/<([^<>]+)>$/)?.[1] ?? sender}>`
 
   try {
-    const { data, error } = await resend.emails.send({ from, to, subject, html })
+    const receipt = fromEmailUsername === "payment" ? await embedReceiptImages(html) : undefined
+    const { data, error } = await resend.emails.send({
+      from,
+      to,
+      subject,
+      html: receipt?.html ?? html,
+      attachments: receipt?.attachments.length ? receipt.attachments : undefined,
+    })
 
     if (error || !data?.id) {
       const failure = describeResendSendFailure(error)
