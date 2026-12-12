@@ -5,7 +5,7 @@
   "packageManager": "pnpm@12.23.0",
   "scripts": {
     "prepare": "husky",
-    "dev": "NODE_OPTIONS=\"${NODE_OPTIONS:+$NODE_OPTIONS }--disable-warning=DEP0040\" next dev -p 3023",
+    "dev": "node scripts/dev/check.mjs && NODE_OPTIONS=\"${NODE_OPTIONS:+$NODE_OPTIONS }--disable-warning=DEP0040\" next dev -p 3023",
     "build": "eslint . --max-warnings=-1 && next build",
     "start": "NODE_OPTIONS=\"${NODE_OPTIONS:+$NODE_OPTIONS }--disable-warning=DEP0040\" next start -p 3023",
     "lint": "eslint .",

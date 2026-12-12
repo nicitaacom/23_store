@@ -64,6 +64,9 @@ Other contributors can receive **50% off their Codex subscription**, with Nikita
    pnpm dev
    ```
 
+   Enter your GitHub username when asked, or set `NEXT_PUBLIC_DEVELOPER` in `.env.local`.
+   The [jokik welcome message](./dev_readme.md#start-jokik-with-pnpm-dev) shows your area of responsibility and contribution stats.
+
    Open [localhost:3023](http://localhost:3023).
 
 🔒 Use test services and payment credentials. Keep secrets and real customer data out of commits, issues, screenshots, and pull requests. When asking for help, share the variable name and error message, not the secret.
