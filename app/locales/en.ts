@@ -307,6 +307,8 @@ export default {
   "aichat.choose_catalog_product": "Choose a product in the store catalog to add it to your cart.",
   "aichat.header_title": "AI Shopping Assistant",
   "aichat.header_subtitle": "Find your perfect product in seconds",
+  "aichat.collapse_chat": "Collapse AI chat",
+  "aichat.expand_chat": "Expand AI chat",
   "aichat.button.send": "Send",
   "aichat.emptystate.title": "Ready to help you shop",
   "aichat.emptystate.subtitle": "Describe what you are looking for and I'll guide you to the perfect product",

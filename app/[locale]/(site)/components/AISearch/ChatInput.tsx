@@ -34,7 +34,7 @@ export function ChatInput({
   const t = useScopedI18n("aichat")
   return (
     <div className="shrink-0 rounded-xl border-2 border-border-color bg-foreground-accent hover:border-success/50 focus-within:border-success transition-colors duration-200">
-      <div className="flex items-center gap-3 px-4 py-3">
+      <div className="flex items-center gap-3 px-4 py-3 [@container(max-width:359px)]:gap-2 [@container(max-width:359px)]:px-2">
         <div className="flex items-center gap-2">
           <Button
             className="text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-700/40 transition-colors"
@@ -62,7 +62,7 @@ export function ChatInput({
           <div className="w-px h-6 bg-border-color" />
         </div>
 
-        <div className="text-subTitle">
+        <div className="text-subTitle [@container(max-width:359px)]:hidden">
           <AiOutlineSearch className="text-xl" />
         </div>
 
@@ -84,7 +84,7 @@ export function ChatInput({
         />
 
         <div className="flex items-center gap-2">
-          <div className="hidden laptop:flex items-center gap-1 px-2 py-1 rounded-md bg-background border border-border-color">
+          <div className="hidden laptop:flex items-center gap-1 px-2 py-1 rounded-md bg-background border border-border-color laptop:[@container(max-width:359px)]:hidden">
             <span className="text-xs font-medium text-subTitle">⌘</span>
             {/* eslint-disable-next-line local-rules/no-untranslated-ui -- keyboard shortcut glyph, not language-specific text */}
             <span className="text-xs font-medium text-subTitle">K</span>

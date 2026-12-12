@@ -19,6 +19,8 @@ export function validateCommitText(commitText, label = "commit") {
   const separatorIndex = subject.indexOf(": ")
   const type = (separatorIndex === -1 ? subject : subject.slice(0, separatorIndex)).replace(/^-/, "").replace(/^chore\(fix\)$/, "chore")
 
+  const message = separatorIndex === -1 ? "" : subject.slice(separatorIndex + 2)
+
   if (!message) errors.push(`${label} must include a message`)
   if (!ALLOWED_TYPES.includes(type)) errors.push(`${label} type must be ${ALLOWED_TYPES.join(", ")}`)
   return [...new Set(errors)]

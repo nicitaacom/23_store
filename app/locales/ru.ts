@@ -308,6 +308,8 @@ export default {
   "aichat.choose_catalog_product": "Выберите товар в каталоге магазина и добавьте его в корзину.",
   "aichat.header_title": "AI Ассистент покупок",
   "aichat.header_subtitle": "Найдите идеальный продукт за секунды",
+  "aichat.collapse_chat": "Свернуть чат с ИИ",
+  "aichat.expand_chat": "Развернуть чат с ИИ",
   "aichat.button.send": "Отправить",
   "aichat.emptystate.title": "Готов помочь с покупками",
   "aichat.emptystate.subtitle": "Опишите, что вы ищете, и я подберу для вас идеальный продукт",
