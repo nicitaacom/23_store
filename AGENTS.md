@@ -65,6 +65,7 @@ using its full pathname. Never refer to a plan only by its number.
 
 - The word `app` is banned in responses, plans, handoffs, and documentation for this project.
 - Refer to this repository as the website or the project instead.
+- Before sending a chat reply, save the full draft to `/tmp/hot-delivery-response-draft.txt`, run the repository wording rule from `tests/utils/lint/rules/no-banned-words.js` against it, revise until it passes, and send only the checked text.
 
 `development` is the main branch and deployment source. Work on `development`; do not create
 or switch to a feature branch for a plan. Merge existing migration work into `development`.
