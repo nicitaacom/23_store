@@ -227,6 +227,8 @@ export default {
   "modal.do_you_want_receive_check.email_placeholder": "Email",
   "modal.admin_panel.label": "Product workspace",
   "modal.cart.label": "Your Cart",
+  "modal.cart.removed_products_title": "Items removed from your cart",
+  "modal.cart.removed_products_message": "Some items are no longer available and were removed from your cart.",
 
   // =================        =================
   //                   TOAST

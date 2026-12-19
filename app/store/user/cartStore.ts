@@ -15,6 +15,7 @@ import { Json } from "@/ts/types_db"
 interface CartStore {
   products: TRecordCartProduct
   productsData: TProductAfterDB[]
+  hasRemovedProductsWarning: boolean
   keepExistingProductsRecord: (food: TRecordCartProduct) => Promise<TRecordCartProduct> // for case I user delete some food
   selectProductsData: () => Promise<TProductAfterDB[]>
   getCartQuantity: () => number
@@ -33,6 +34,7 @@ type GetState = () => CartStore
 const cartStore = (set: SetState, get: GetState): CartStore => ({
   products: {},
   productsData: [],
+  hasRemovedProductsWarning: false,
   async selectProductsData() {
     const products = get().products
     if (!products || Object.values(products).length === 0) {
@@ -44,8 +46,7 @@ const cartStore = (set: SetState, get: GetState): CartStore => ({
 
     logFn("products - ", products)
     const keepExistingProductsRecord = get().keepExistingProductsRecord
-    const productsRecord = get().products
-    const existingProductsRecord = await keepExistingProductsRecord(productsRecord)
+    const existingProductsRecord = await keepExistingProductsRecord(products)
     const ids = [
       ...new Set(
         Object.values(existingProductsRecord)
@@ -53,6 +54,15 @@ const cartStore = (set: SetState, get: GetState): CartStore => ({
           .filter(Boolean),
       ),
     ]
+    if (ids.length === 0) {
+      set(state => state.products === products ? {
+        products: existingProductsRecord,
+        productsData: [],
+        hasRemovedProductsWarning: true,
+      } : state)
+      return []
+    }
+
     const productsResponse = await supabaseClient.from("23_products").select().in("id", ids)
     if (productsResponse.error) throw productsResponse.error
 
@@ -83,10 +93,16 @@ const cartStore = (set: SetState, get: GetState): CartStore => ({
       [],
     )
 
-    set(() => ({
-      products: existingProductsRecord,
+    const availableProducts = Object.fromEntries(
+      Object.entries(existingProductsRecord).filter(([, product]) => productMap.has(product.id)),
+    )
+    const hasRemovedProducts = Object.keys(products).length !== Object.keys(availableProducts).length
+
+    set(state => state.products === products ? {
+      products: availableProducts,
       productsData: productsWithQuantity,
-    }))
+      hasRemovedProductsWarning: state.hasRemovedProductsWarning || hasRemovedProducts,
+    } : state)
 
     return productsWithQuantity
   },
@@ -233,11 +249,13 @@ const cartStore = (set: SetState, get: GetState): CartStore => ({
 
     const keepExistingProductsRecord = get().keepExistingProductsRecord
     const storage = getStorage()
-    const getProductsResp = await storage.getProducts() // get products from localstorage or DB based on isAuthenticated
-    const existingProducts = await keepExistingProductsRecord(getProductsResp || {}) // keep in record only existing productis in DB
+    const savedProducts = (await storage.getProducts()) ?? {}
+    const existingProducts = await keepExistingProductsRecord(savedProducts)
+    const hasRemovedProducts = Object.keys(savedProducts).length !== Object.keys(existingProducts).length
 
-    set(() => ({
+    set(state => ({
       products: existingProducts,
+      hasRemovedProductsWarning: state.hasRemovedProductsWarning || hasRemovedProducts,
     }))
   },
 })
