@@ -227,6 +227,8 @@ export default {
   "modal.do_you_want_receive_check.email_placeholder": "Sähköposti",
   "modal.admin_panel.label": "Tuotehallinta",
   "modal.cart.label": "Ostoskori",
+  "modal.cart.removed_products_title": "Tuotteita poistettiin ostoskorista",
+  "modal.cart.removed_products_message": "Osa tuotteista ei ole enää saatavilla, joten ne poistettiin ostoskorista.",
 
   // =================        =================
   //                   TOAST

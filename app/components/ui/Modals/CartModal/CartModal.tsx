@@ -9,6 +9,7 @@ import { ProductsInCart } from "./ProductsInCart"
 import { trackBuyingFlowEvent } from "@/utils/trackBuyingFlowEvent"
 import useCartStore from "@/store/user/cartStore"
 import { useI18n } from "@/locales/client"
+import useToast from "@/store/ui/useToast"
 import { ProductsSkeleton } from "@/components/Skeletons/InitialPageLoading/ProductsSkeleton"
 
 // http://localhost:6006/?path=/story/commerce-checkout--cart
@@ -17,6 +18,7 @@ export function CartModal() {
   const router = useRouter()
   const cartStore = useCartStore()
   const [isSkeleton, setIsSkeleton] = useState(true)
+  const hasRemovedProductsWarning = cartStore.hasRemovedProductsWarning
 
   useEffect(() => {
     trackBuyingFlowEvent({ event: "cart_open" })
@@ -30,6 +32,13 @@ export function CartModal() {
     selectProductsData()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    if (isSkeleton || !hasRemovedProductsWarning || !useCartStore.getState().hasRemovedProductsWarning) return
+
+    useCartStore.setState({ hasRemovedProductsWarning: false })
+    useToast.getState().show("warning", t("modal.cart.removed_products_title"), t("modal.cart.removed_products_message"))
+  }, [hasRemovedProductsWarning, isSkeleton, t])
 
   useEffect(() => {
     router.prefetch("/payment")

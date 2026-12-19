@@ -227,6 +227,8 @@ export default {
   "modal.do_you_want_receive_check.email_placeholder": "E-post",
   "modal.admin_panel.label": "Produktpanel",
   "modal.cart.label": "Varukorg",
+  "modal.cart.removed_products_title": "Varor togs bort från din varukorg",
+  "modal.cart.removed_products_message": "Vissa varor är inte längre tillgängliga och togs bort från din varukorg.",
 
   // =================        =================
   //                   TOAST
