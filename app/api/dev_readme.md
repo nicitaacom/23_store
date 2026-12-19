@@ -272,10 +272,11 @@ In this API route I:
 In this API route I'm updating product based on passed data in this API roite
 More info you find in commented lines in this API rote
 
-### Usage for send-email/check route
+### Usage for send-email route
 
-In this API route I send email with check using `react-email` library
-This library requires secret key - that's why I do it in API route
+Payment receipts require a paid checkout session or a paid wallet intent. For hosted checkout, the email recorded by Stripe is the receipt recipient. If Stripe has no email, the authenticated account must match the one on the paid checkout. Wallet receipts require the authenticated payer's account.
+
+Support messages go to the configured `NEXT_PUBLIC_SUPPORT_NOTIFICATION_EMAIL` inbox.
 
 ### Usage for send-email/request-replanishment route
 
