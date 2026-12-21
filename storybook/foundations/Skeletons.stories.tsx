@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
-import { expect, waitFor, within } from "storybook/test"
+import { expect, within } from "storybook/test"
 
 import { DesktopSidebarSkeleton } from "@/components/Skeletons/support/components/components/DesktopSidebarSkeleton"
 import { InitialPageLoadingSkeleton } from "@/components/Skeletons/InitialPageLoadingSkeleton"
@@ -44,7 +44,9 @@ export const PageLoading: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await waitFor(() => expect(canvas.getByText("Initial page")).toBeVisible())
+    const placeholderGrid = await canvas.findByRole("list", { hidden: true })
+    await expect(getComputedStyle(placeholderGrid).display).toBe("grid")
+    await expect(within(placeholderGrid).getAllByRole("listitem", { hidden: true })).toHaveLength(8)
   },
 }
 
