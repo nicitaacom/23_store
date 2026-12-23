@@ -227,6 +227,8 @@ export default {
   "modal.do_you_want_receive_check.email_placeholder": "Email",
   "modal.admin_panel.label": "Панель товаров",
   "modal.cart.label": "Корзина",
+  "modal.cart.removed_products_title": "Товары удалены из корзины",
+  "modal.cart.removed_products_message": "Некоторые товары больше недоступны, поэтому их удалили из корзины.",
 
   // =================        =================
   //                   TOAST
