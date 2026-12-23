@@ -21,6 +21,7 @@ import { getVariantImageUrl } from "@/utils/cartProducts"
 import { toProductLocale } from "@/utils/product"
 
 interface CheckEmailProps {
+  embedImages?: boolean
   products: TProductAfterDB[]
   locale: string
   deliveryDate: string
@@ -38,6 +39,8 @@ interface CheckEmailProps {
 }
 
 const JOKI_STOREFRONT = "https://www.jokik.fi/"
+const JOKI_BRAND_NAME = "Joki"
+const RECEIPT_SURFACE = "#191919"
 
 function getReceiptImageUrl(imageUrl: string) {
   try {
@@ -49,6 +52,7 @@ function getReceiptImageUrl(imageUrl: string) {
 
 // http://localhost:6006/?path=/story/foundations-emails--order-confirmation
 export function CheckEmail({
+  embedImages = false,
   products,
   locale,
   deliveryDate,
@@ -73,10 +77,10 @@ export function CheckEmail({
         theme: {
           extend: {
             colors: {
-              brand: "#1ce956",
-              subTitle: "#666666",
-              "border-color": "#e5e5e5",
-              title: "#1a1a1a",
+              brand: "#81e99b",
+              subTitle: "#b5b5b5",
+              "border-color": "#454545",
+              title: "#f2f2f2",
             },
           },
         },
@@ -86,29 +90,29 @@ export function CheckEmail({
           <Head />
           <Preview>{previewText}</Preview>
 
-          <Body style={{ width: "100%", maxWidth: "600px", margin: "0 auto", padding: "24px 12px" }} className="bg-[#f9fafb]">
+          <Body style={{ width: "100%", margin: "0 auto", padding: "24px 12px", fontFamily: "Arial, Helvetica, sans-serif", backgroundColor: "#202020", colorScheme: "dark" }}>
             {/* HEADER */}
             <Section
               style={{
                 width: "100%",
                 maxWidth: "600px",
-                background: "#ffffff",
+                background: RECEIPT_SURFACE,
                 borderRadius: "12px",
-                padding: "24px",
-                marginBottom: "24px",
+                padding: "32px 24px",
+                marginBottom: "12px",
               }}>
               <Img
                 style={{ display: "block", margin: "0 auto 16px" }}
-                src={new URL("joki-light.png", JOKI_STOREFRONT).href}
-                alt="Joki"
+                src={embedImages ? "cid:joki-logo" : new URL("joki-light.png", JOKI_STOREFRONT).href}
+                alt={JOKI_BRAND_NAME}
                 width="135"
-                height="32"
+                height="49"
               />
-              <Heading style={{ lineHeight: "1.3" }} className="m-0 text-[28px] font-bold text-title text-center">
+              <Heading style={{ lineHeight: "1.3", letterSpacing: "-0.02em" }} className="m-0 text-[26px] font-bold text-title text-center">
                 {orderConfirmed}
               </Heading>
               <Text style={{ lineHeight: "1.5" }} className="m-0 mt-3 text-[16px] text-subTitle text-center">
-                {willBeDelivered} <strong style={{ color: "#1a1a1a" }}>{deliveryDate}</strong>
+                {willBeDelivered} <strong className="text-title">{deliveryDate}</strong>
               </Text>
             </Section>
 
@@ -117,10 +121,10 @@ export function CheckEmail({
               style={{
                 width: "100%",
                 maxWidth: "600px",
-                background: "#ffffff",
+                background: RECEIPT_SURFACE,
                 borderRadius: "12px",
-                padding: "32px",
-                marginBottom: "16px",
+                padding: "24px",
+                marginBottom: "12px",
               }}>
               {products?.map((product, index) => {
                 const translation = product.translations[productLocale] ?? product.translations.fi
@@ -128,24 +132,25 @@ export function CheckEmail({
                 return (
                   <Section
                     style={{ padding: 0 }}
-                    className={twMerge(index !== products.length - 1 && "pb-6 mb-6 border-b border-[#e5e5e5]")}
-                    key={product.id}>
+                    className={twMerge(index !== products.length - 1 && "pb-6 mb-6 border-b border-border-color")}
+                    key={product.cartKey}>
                     <table style={{ width: "100%", borderCollapse: "collapse" }}>
                       <tbody>
                         <tr>
-                          <td style={{ width: "120px", verticalAlign: "top", paddingRight: "20px" }}>
+                          <td style={{ width: "96px", verticalAlign: "top", paddingRight: "16px" }}>
                             <Img
-                              style={{ objectFit: "cover", borderRadius: "8px", display: "block" }}
+                              style={{ objectFit: "cover", borderRadius: "8px", display: "block", maxWidth: "100%" }}
+                              data-receipt-product-image={embedImages ? "" : undefined}
                               src={getReceiptImageUrl(getVariantImageUrl(product, product.selectedVariant))}
-                              width="120"
-                              height="120"
+                              width="96"
+                              height="96"
                               alt={product.selectedVariant?.label || translation.title}
                             />
                           </td>
                           <td style={{ verticalAlign: "top" }}>
                             <Text
-                              style={{ lineHeight: "1.4", marginBottom: "8px" }}
-                              className="m-0 text-[18px] font-semibold text-title">
+                              style={{ lineHeight: "1.4", marginBottom: "8px", overflowWrap: "anywhere" }}
+                              className="m-0 text-[16px] font-semibold text-title">
                               {translation.title}
                             </Text>
                             <Text style={{ lineHeight: "1.5", marginBottom: "12px" }} className="m-0 text-[14px] text-subTitle">
@@ -168,15 +173,15 @@ export function CheckEmail({
               })}
 
               {/* TOTAL */}
-              <Section style={{ borderTop: "2px solid #e5e5e5", paddingTop: "24px", marginTop: "24px" }}>
+              <Section style={{ borderTop: "1px solid #454545", paddingTop: "20px", marginTop: "20px" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse" }}>
                   <tbody>
                     <tr>
                       <td style={{ textAlign: "left" }}>
-                        <Text className="m-0 text-[20px] font-bold text-title">{totalText}</Text>
+                        <Text className="m-0 text-[18px] font-bold text-title">{totalText}</Text>
                       </td>
                       <td style={{ textAlign: "right" }}>
-                        <Text className="m-0 text-[24px] font-bold text-title">{formatCurrency(totalAmount, productLocale)}</Text>
+                        <Text className="m-0 text-[22px] font-bold text-title">{formatCurrency(totalAmount, productLocale)}</Text>
                       </td>
                     </tr>
                   </tbody>
@@ -189,10 +194,10 @@ export function CheckEmail({
               style={{
                 width: "100%",
                 maxWidth: "600px",
-                background: "#ffffff",
+                background: RECEIPT_SURFACE,
                 borderRadius: "12px",
-                padding: "32px",
-                marginBottom: "24px",
+                padding: "24px",
+                marginBottom: "12px",
                 textAlign: "center",
               }}>
               <Link
@@ -224,7 +229,7 @@ export function CheckEmail({
                     <td>
                       <Link
                         style={{ textDecoration: "none", fontWeight: "500" }}
-                        className="text-[14px] text-[#1ce956] mx-3"
+                        className="text-[14px] text-brand mx-3"
                         href={new URL(`${productLocale}/support`, JOKI_STOREFRONT).href}>
                         {supportText}
                       </Link>

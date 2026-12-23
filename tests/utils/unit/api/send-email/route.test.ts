@@ -71,6 +71,23 @@ describe("order receipt sender", () => {
     expect(services.send).toHaveBeenCalledWith(expect.objectContaining({ from: "Joki <payment@jokik.fi>", to: checkoutEmail }))
   })
 
+  it("embeds receipt images for the verified checkout email without a sender hint", async () => {
+    const checkoutEmail = "Buyer@example.test"
+    services.retrieve.mockResolvedValue({ payment_status: "paid", customer_details: { email: checkoutEmail } })
+    const html = '<img src="cid:joki-logo"><img data-receipt-product-image="" src="/no-image-fallback.png">'
+
+    expect((await sendEmail({ sessionId, html })).status).toBe(200)
+    expect(services.send).toHaveBeenCalledWith(expect.objectContaining({
+      from: "Joki <payment@jokik.fi>",
+      to: checkoutEmail,
+      html: expect.stringContaining('src="cid:receipt-product-fallback"'),
+      attachments: [
+        expect.objectContaining({ content_id: "joki-logo" }),
+        expect.objectContaining({ content_id: "receipt-product-fallback" }),
+      ],
+    }))
+  })
+
   it("prefers the hosted checkout email on the return page", async () => {
     const checkoutEmail = "checkout@example.test"
     services.getCustomerEmail.mockResolvedValue({ customerEmail: checkoutEmail })
