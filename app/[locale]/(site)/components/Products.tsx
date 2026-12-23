@@ -3,6 +3,7 @@
 import { memo } from "react"
 
 import { TProductDB } from "@/ts/product/TProductDB"
+import { CatalogProductGrid } from "./CatalogProductGrid"
 import { Product } from "."
 import { PersonalizeModal } from "@/components/ui/Modals/PersonalizeModal/PersonalizeModal"
 
@@ -16,13 +17,13 @@ function Products({ products }: ProductsProps) {
 
   return (
     <div className="w-full min-w-0 rounded mobile:border-[1px] broder-border-color">
-      <ul className="grid grid-cols-1 items-stretch gap-3 mobile:grid-cols-2 tablet:grid-cols-3 desktop:grid-cols-4">
+      <CatalogProductGrid>
         {products?.map(product => (
           <li className="min-w-0" key={product.id}>
             <Product {...product} compact />
           </li>
         ))}
-      </ul>
+      </CatalogProductGrid>
 
       {/* One modal for the whole list - it reads which product to show from ?productId= */}
       <PersonalizeModal products={products ?? []} />
