@@ -14,22 +14,19 @@ export async function getCustomerEmailFn(
 ) {
   const toast = useToast.getState()
 
-  if (email) {
-    setCustomerEmail(email)
+  try {
+    let customerEmail = email
+    if (session_id) {
+      const response = await productsSDK.getCustomerEmail({ session_id })
+      customerEmail = response.customerEmail || email
+    }
+
+    setCustomerEmail(customerEmail)
     logFn(t("payment.customer_email_received"))
     setCurrentStep(3)
-  } else {
-    try {
-      const { customerEmail } = await productsSDK.getCustomerEmail({ session_id })
-      if (customerEmail) {
-        setCustomerEmail(customerEmail)
-      }
-      logFn(t("payment.customer_email_received"))
-      setCurrentStep(3)
-    } catch (error) {
-      if (error instanceof Error) {
-        toast.show("error", t("payment.error.receive_customer_email_title"), t("payment.error.receive_customer_email_subtitle"))
-      }
+  } catch (error) {
+    if (error instanceof Error) {
+      toast.show("error", t("payment.error.receive_customer_email_title"), t("payment.error.receive_customer_email_subtitle"))
     }
   }
 }

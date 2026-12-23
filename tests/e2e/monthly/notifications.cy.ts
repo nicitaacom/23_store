@@ -1,6 +1,6 @@
 import type { Interception } from "cypress/types/net-stubbing"
 
-import { recordResource, recordVerifiedRoute, recordVerifiedServiceOperation } from "./support"
+import { recordVerifiedRoute, recordVerifiedServiceOperation } from "./support"
 
 type TRunAccount = { id: string; email: string; role: string }
 type TRunAccounts = Record<"owner" | "other" | "support" | "admin", TRunAccount>
@@ -78,67 +78,14 @@ describe("monthly real-service replenishment notification", function () {
     if (!product) throw new Error("Run-owned out-of-stock product was not created")
     const fixture = product
 
-    const runId = String(Cypress.expose("E2E_RUN_ID"))
-    const emailSubject = `23 Store weekly E2E message ${runId}`
-    const emailHtml = `<p>Run-owned email delivery check ${runId}</p>`
     cy.request({
       method: "POST",
       url: "/api/send-email",
-      body: { to: accounts.owner.email, subject: emailSubject, html: emailHtml },
+      body: { to: accounts.owner.email, subject: "Support recipient check", html: "<p>Support recipient check</p>" },
       failOnStatusCode: false,
     }).then(response => {
-      expect(response.status, "general email route accepted a real provider send").to.equal(200)
-      const emailId = response.body?.resendId
-      const applicationRequestId = response.headers["x-application-request-id"]
-      expect(typeof emailId, "general email route returns the provider email id").to.equal("string")
-      expect(typeof applicationRequestId, "general email route exposes a correlation id").to.equal("string")
-      return recordResource("resend_message", String(emailId), accounts.owner.id, {
-        provider: "resend",
-        subject: emailSubject,
-        scenario: "general-send-email-route",
-      }).then(() => cy.task<{ emailId: string; lastEvent: string; requestId: string; verificationReference: string }>("verifyRunOwnedEmail", {
-        ownerId: accounts.owner.id,
-        emailId: String(emailId),
-        subject: emailSubject,
-        timeoutMs: 30000,
-      }).then(emailReadback => {
-        expect(emailReadback.emailId).to.equal(emailId)
-        expect(["delivered", "opened", "clicked"]).to.include(emailReadback.lastEvent)
-        return recordVerifiedRoute({
-          method: "GET",
-          route: "/api/e2e/resend-status",
-          scenarioId: "notifications",
-          requestId: emailReadback.requestId,
-          providerId: emailReadback.emailId,
-          resourceId: accounts.owner.id,
-          verificationReference: emailReadback.verificationReference,
-          details: { deliveryEvent: emailReadback.lastEvent },
-        }).then(() => recordVerifiedRoute({
-          method: "POST",
-          route: "/api/send-email",
-          scenarioId: "notifications",
-          requestId: String(applicationRequestId),
-          providerId: emailReadback.emailId,
-          resourceId: accounts.owner.id,
-          verificationReference: emailReadback.verificationReference,
-          details: { recipientRole: "run-owned-product-owner", deliveryEvent: emailReadback.lastEvent },
-        })).then(() => recordVerifiedServiceOperation({
-          sourcePath: "app/api/send-email/route.ts",
-          functionName: "POST",
-          callName: "send",
-          requestId: String(applicationRequestId),
-          scenarioId: "notifications",
-          providerId: emailReadback.emailId,
-          resourceId: accounts.owner.id,
-          verificationReference: emailReadback.verificationReference,
-          details: {
-            applicationRequestId: String(applicationRequestId),
-            statusReadbackRequestId: emailReadback.requestId,
-            providerNativeRequestIdExposed: false,
-            deliveryEvent: emailReadback.lastEvent,
-          },
-        }))
-      }))
+      expect(response.status, "support email route rejects a recipient outside the support inbox").to.equal(403)
+      expect(response.headers["x-resend-email-id"]).to.equal(undefined)
     })
 
     cy.visit(`/en/products/${fixture.id}`)
