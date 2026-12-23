@@ -36,7 +36,7 @@ export function OwnerProduct({ ...ownerProduct }: TProductDB) {
             onSelect={setSelectedImageIndex}
           />
         </div>
-        <div className="min-w-0 flex-1 px-3 py-3 tablet:px-4 tablet:py-4">
+        <div className="min-w-0 flex-1 p-2 tablet:p-3">
           <OwnerProductHeader
             id={ownerProduct.id}
             translations={ownerProduct.translations}

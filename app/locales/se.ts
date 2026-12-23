@@ -227,6 +227,8 @@ export default {
   "modal.do_you_want_receive_check.email_placeholder": "E-post",
   "modal.admin_panel.label": "Produktpanel",
   "modal.cart.label": "Varukorg",
+  "modal.cart.removed_products_title": "Varor togs bort från din varukorg",
+  "modal.cart.removed_products_message": "Vissa varor är inte längre tillgängliga och togs bort från din varukorg.",
 
   // =================        =================
   //                   TOAST
@@ -307,6 +309,8 @@ export default {
   "aichat.choose_catalog_product": "Välj en produkt i butikens sortiment och lägg den i kundvagnen.",
   "aichat.header_title": "AI Shopping-assistent",
   "aichat.header_subtitle": "Hitta din perfekta produkt på sekunder",
+  "aichat.collapse_chat": "Minimera AI-chatten",
+  "aichat.expand_chat": "Expandera AI-chatten",
   "aichat.button.send": "Skicka",
   "aichat.emptystate.title": "Redo att hjälpa dig handla",
   "aichat.emptystate.subtitle": "Beskriv vad du letar efter så guidar jag dig till den perfekta produkten",
@@ -428,6 +432,7 @@ export default {
   "product.variant_color": "Färg",
   "product.variant_size": "Storlek",
   "product.variant_weight": "Vikt",
+  "product.add_variant_required": "Lägg till minst en variant.",
   "product.add_variant_action": "Lägg till variant",
   "product.assign_current_image": "Använd aktuell bild",
   "product.save_changes": "Spara ändringar",

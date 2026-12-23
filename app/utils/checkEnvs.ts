@@ -2,6 +2,7 @@ import { createHash, createHmac } from "node:crypto"
 
 import type { TKeyCheckReport } from "@/ts/types/TKeyCheckReport"
 import type { TKeyProbe } from "@/ts/types/TKeyProbe"
+import { activeStorageProvider } from "@/libs/storage/config"
 import { parseTinifyApiKeys } from "@/utils/parseTinifyApiKeys"
 import { supabaseApiKeyHeaders } from "@/libs/supabase/apiKeyHeaders"
 
@@ -349,47 +350,25 @@ async function checkProductionUrl(productionUrl: string): Promise<string | null>
 
 /* ── the registry ─────────────────────────────────────────────────────────────────────────────── */
 
+const r2Optional = activeStorageProvider() !== "r2"
+
 /**
- * Every name declared in `env.d.ts`. `tests/keys.test.mjs` asserts that this list holds the same names
+ * Every name declared in `env.d.ts`. `tests/utils/keys.test.mjs` asserts that this list holds the same names
  * as `env.d.ts` and `.env.example`, so a name added to one of those files and forgotten here fails the
  * next push instead of going unchecked forever.
  */
 export const KEY_PROBES: TKeyProbe[] = [
-  {
-    name: "STORAGE_PROVIDER",
-    tier: "shape",
-    optional: true,
-    check: value => (["supabase", "r2"].includes(value) ? null : "must be supabase or r2"),
-  },
-  {
-    name: "STORAGE_MIGRATION_PAUSED",
-    tier: "shape",
-    optional: true,
-    check: value => (["true", "false"].includes(value) ? null : "must be true or false"),
-  },
-  {
-    name: "STORAGE_CLEANUP_ENABLED",
-    tier: "shape",
-    optional: true,
-    check: value => (["true", "false"].includes(value) ? null : "must be true or false"),
-  },
   { name: "STORAGE_LEGACY_SUPABASE_ORIGINS", tier: "skip", optional: true },
-  { name: "NEXT_PUBLIC_R2_PUBLIC_URL", tier: "shape", requiredWhen: { name: "STORAGE_PROVIDER", value: "r2" }, check: checkUrl },
+  { name: "NEXT_PUBLIC_R2_PUBLIC_URL", tier: "shape", optional: r2Optional, check: checkUrl },
   {
     name: "R2_ACCOUNT_ID",
     tier: "shape",
-    requiredWhen: { name: "STORAGE_PROVIDER", value: "r2" },
+    optional: r2Optional,
     check: value => (/^[a-f0-9]{32}$/i.test(value) ? null : "must hold the 32-character account id"),
   },
-  { name: "R2_ACCESS_KEY_ID", tier: "skip", requiredWhen: { name: "STORAGE_PROVIDER", value: "r2" } },
-  { name: "R2_SECRET_ACCESS_KEY", tier: "skip", requiredWhen: { name: "STORAGE_PROVIDER", value: "r2" } },
-  { name: "R2_BUCKET", tier: "skip", requiredWhen: { name: "STORAGE_PROVIDER", value: "r2" } },
-  {
-    name: "R2_ACCOUNT_STANDARD_ONLY",
-    tier: "shape",
-    optional: true,
-    check: value => (["true", "false"].includes(value) ? null : "must be true or false"),
-  },
+  { name: "R2_ACCESS_KEY_ID", tier: "skip", optional: r2Optional },
+  { name: "R2_SECRET_ACCESS_KEY", tier: "skip", optional: r2Optional },
+  { name: "R2_BUCKET", tier: "skip", optional: r2Optional },
   { name: "CLOUDFLARE_R2_ANALYTICS_TOKEN", tier: "skip", optional: true },
   { name: "SUPABASE_DATABASE_ALLOWANCE_BYTES", tier: "shape", optional: true, check: checkNumber },
   { name: "SUPABASE_STORAGE_ALLOWANCE_BYTES", tier: "shape", optional: true, check: checkNumber },
@@ -410,7 +389,14 @@ export const KEY_PROBES: TKeyProbe[] = [
   { name: "NEXT_PUBLIC_PUSHER_APP_KEY", tier: "skip" },
   { name: "PUSHER_SECRET", tier: "live", check: checkPusherSecret },
 
-  { name: "NEXT_STRIPE_SECRET_KEY", tier: "live", check: checkStripeSecretKey },
+  { name: "NEXT_PUBLIC_PAYPAL_CLIENT_ID_TEST", tier: "skip", optional: true },
+  { name: "NEXT_PUBLIC_PAYPAL_CLIENT_ID_LIVE", tier: "skip", optional: true },
+  { name: "PAYPAL_CLIENT_SECRET_TEST", tier: "skip", optional: true },
+  { name: "PAYPAL_CLIENT_SECRET_LIVE", tier: "skip", optional: true },
+  { name: "PAYPAL_WEBHOOK_ID_TEST", tier: "skip", optional: true },
+  { name: "PAYPAL_WEBHOOK_ID_LIVE", tier: "skip", optional: true },
+
+  { name: "STRIPE_SECRET_KEY", tier: "live", check: checkStripeSecretKey },
 
   { name: "RESEND_SECRET", tier: "live", check: checkResendSecret },
   { name: "NEXT_PUBLIC_SUPPORT_EMAIL", tier: "shape", check: checkEmail },
@@ -418,6 +404,8 @@ export const KEY_PROBES: TKeyProbe[] = [
 
   { name: "NEXT_PUBLIC_TURNSTILE_SITE_KEY", tier: "shape", check: value => checkPrefix(value, "0x") },
   { name: "TURNSTILE_SECRET_KEY", tier: "live", check: checkTurnstileSecretKey },
+
+  { name: "YANDEX_GEOCODING_API_KEY", tier: "skip", optional: true },
 
   { name: "PINECONE_INDEX", tier: "skip" },
   { name: "PINECONE_ENVIRONMENT", tier: "live", check: checkPineconeHost },
@@ -433,6 +421,9 @@ export const KEY_PROBES: TKeyProbe[] = [
 
   { name: "NEXT_COINMARKETCAP_SECRET", tier: "live", check: checkCoinmarketcapSecret },
 
+  { name: "NEXT_PUBLIC_SOLANA_ADDRESS", tier: "skip", optional: true },
+  { name: "NEXT_PUBLIC_SOLANA_CLUSTER", tier: "skip", optional: true },
+
   { name: "TELEGRAM_BOT_TOKEN", tier: "live", check: checkTelegramBotToken },
   { name: "TELEGRAM_CHAT_ID", tier: "live", check: checkTelegramChatId },
   { name: "NEXT_PUBLIC_TELEGRAM_URL", tier: "shape", check: checkUrl },
@@ -442,6 +433,8 @@ export const KEY_PROBES: TKeyProbe[] = [
   { name: "CHROMATIC_PROJECT_TOKEN", tier: "shape", check: value => checkPrefix(value, "chpt_") },
 
   { name: "DEVICE_ID_ENCRYPTION_KEY", tier: "shape", check: value => checkByteLength(value, 32) },
+
+  { name: "NEXT_PUBLIC_DEVELOPER", tier: "skip", optional: true },
 
   { name: "NEXT_PUBLIC_IS_DEBUG", tier: "skip" },
 ]
@@ -458,7 +451,7 @@ export async function runOneKeyProbe(
 ): Promise<{ name: string; reason: string; tier: TKeyProbe["tier"] } | null> {
   const value = readKey(probe.name)
   if (!value) {
-    if (probe.optional || (probe.requiredWhen && readKey(probe.requiredWhen.name) !== probe.requiredWhen.value)) return null
+    if (probe.optional) return null
     if (probe.optionalWhen && readKey(probe.optionalWhen)) return null
 
     const alsoEmpty = probe.optionalWhen ? ` and so is ${probe.optionalWhen}, the app reads one of the two` : ""

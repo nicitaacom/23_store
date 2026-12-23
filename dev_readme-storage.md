@@ -49,7 +49,7 @@ future per-user limits and fees. Individual file validation and ownership checks
 Capacity is checked against a current provider inventory and persistent Redis reservations under
 a renewable shared lease. R2 counts all objects in the configured public bucket, including
 temporary uploads and unfamiliar prefixes. Supabase counts the six application buckets and staging.
-Unknown sizes or an inventory request that fails for another reason block new authorizations. A Supabase bucket reported missing counts as zero bytes. `signUpload` creates the private upload bucket from `scripts/storage/setup.sql` when that bucket is the missing one. Migration copies use the same
+Unknown sizes or an inventory request that fails for another reason block new authorizations. A Supabase bucket reported missing counts as zero bytes. `signUpload` creates the private upload bucket from `tests/utils/storage/setup.sql` when that bucket is the missing one. Migration copies use the same
 capacity helper. Each provider retains its own physical inventory during the rollback period;
 the Supabase recovery copy is not included in R2's physical limit.
 
@@ -72,26 +72,31 @@ streaming tools. Upload authorization allows 120 requests/minute for authenticat
 
 ## 3. Environment, optional controls and SQL
 
-The active provider now defaults to R2 when `STORAGE_PROVIDER` is absent, following the user's
-completed Files copy and request to relink database references. Explicit `supabase` remains a
-rollback selection. R2 uses the six already configured R2 variables. Before deploying
-the new routes, apply `scripts/storage/setup.sql`: it creates
+Edit `app/config/storageConfig.ts` and redeploy to change storage behavior.
+The website and the migration command share these settings. Existing environment overrides for
+these four settings no longer change behavior.
+
+| Setting | Default | When to change it |
+| --- | --- | --- |
+| `provider` | `"r2"` | Select `"supabase"` during a verified rollback. |
+| `migrationPaused` | `false` | Set to `true` to pause file changes and cleanup while synchronizing. |
+| `cleanupEnabled` | `false` | Enable deletion only after verifying ownership and cleanup rules. |
+| `r2AccountStandardOnly` | `false` | Enable the allowance estimate only when all account buckets use Standard. |
+
+R2 credentials and the public domain remain environment settings. Before deploying
+the new routes, apply `tests/utils/storage/setup.sql`: it creates
 private staging, restricts direct anonymous/authenticated Storage writes and staging reads,
 and installs service-only usage, exact comparison and guest-reference functions. Existing
 permissive policies and source SQL stay documented. The service role performs authorized copies.
 
 | Variable | Purpose |
 | --- | --- |
-| `STORAGE_PROVIDER` | Optional; defaults to `r2`; change an existing `supabase` override to `r2` for cutover, retain `supabase` for rollback |
-| `STORAGE_MIGRATION_PAUSED` | Optional; defaults to false; set true to block ordinary file preparation/deletion during synchronization |
-| `STORAGE_CLEANUP_ENABLED` | Explicit opt-in after setup; default false |
 | `NEXT_PUBLIC_R2_PUBLIC_URL` | Production custom domain for public R2 files |
 | `R2_ACCOUNT_ID` | Account ID, 32 hexadecimal characters |
 | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Server-only S3 credentials scoped to the application bucket |
 | `R2_BUCKET` | Single public application bucket; use `23-store-public` |
 | `STORAGE_LEGACY_SUPABASE_ORIGINS` | Explicit comma-separated old origins allowed during backup relink |
 | `CLOUDFLARE_R2_ANALYTICS_TOKEN` | Separate Account Analytics Read token |
-| `R2_ACCOUNT_STANDARD_ONLY` | Optional; defaults to false; set true only after confirming every account bucket uses Standard |
 | `SUPABASE_DATABASE_ALLOWANCE_BYTES`, `SUPABASE_STORAGE_ALLOWANCE_BYTES` | Optional verified plan allowances; unset stays unknown |
 
 The first R2 backup import needs only the six R2 entries listed in the migration runbook alongside
@@ -116,7 +121,7 @@ are also publicly reachable before verification. Random upload IDs are not acces
 this architecture provides no private-read category. File payloads are uploaded, copied and
 delivered by the provider, outside Next.js.
 
-Apply `scripts/storage/schedule.sql` after deployment. It reuses the existing Vault
+Apply `tests/utils/storage/schedule.sql` after deployment. It reuses the existing Vault
 `keys_webhook_base_url` and `keys_webhook_secret` settings. Guest cleanup starts Sunday 03:00 UTC,
 checks the one-hour grace period and current message references, and deletes through the active
 provider API. Temporary upload cleanup starts daily 03:15 UTC with a 24-hour grace period. On R2

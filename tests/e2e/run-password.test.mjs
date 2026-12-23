@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import { deriveRunTestPassword } from "../../scripts/e2e/run-password.mjs"
+import { deriveRunTestPassword } from "../utils/e2e/run-password.mjs"
 
 test("run account password is reproducible only for the same service key and run id", () => {
   const firstPassword = deriveRunTestPassword("service-key-one", "weekly-run-101")

@@ -5,7 +5,7 @@
 The store ships in 4 languages (`fi`, `en`, `ru`, `se`) via `next-international`. Buyers in each locale
 should never see a raw English sentence baked into a component - that used to happen silently (a literal
 string typed straight into JSX compiles fine, ships fine, and only gets noticed when someone screenshots
-it). `eslint-rules/no-untranslated-ui-i18n.js` (rule id `local-rules/no-untranslated-ui`) now catches this
+it). `tests/utils/lint/rules/no-untranslated-ui-i18n.js` (rule id `local-rules/no-untranslated-ui`) now catches this
 at lint time: any JSX text or `alt`/`aria-label`/`placeholder`/`title` literal containing a letter fails
 the build unless it's translated, marked technical, or the file is on the explicit exception list below.
 

@@ -2,7 +2,7 @@
 
 Format: `type: message` or `-type: message` for removal. `chore(fix): message` is also allowed for maintenance fixes.
 
-Subject: one line, lowercase words by default; camelCase is allowed. No period at the end. `chore(fix)` is the only allowed scope.
+Subject: one line, fewer than 45 characters, lowercase words by default; camelCase is allowed. No period at the end. `chore(fix)` is the only allowed scope.
 Description: **required** — see the 🚨 TODO block below.
 
 The optional leading `-` is shorthand for `rm` (remove). It applies to any of the six types;
@@ -107,7 +107,7 @@ item names WHERE to go, WHAT to do there, and HOW you know it worked.
 ```
 ❌ 🚨 TODO
 
-1. open a terminal in 23_store -> run pnpm exec cypress run --spec cypress/e2e/checkout.cy.ts
+1. open a terminal in 23_store -> run pnpm cypress:run --spec tests/e2e/legacy/checkout.cy.ts
    -> expect 4 passing checkout tests and 0 failures
 ```
 

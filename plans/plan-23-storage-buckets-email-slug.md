@@ -323,7 +323,7 @@ reviewer reading the commit log should see the same steps as this plan, in order
 2. Update every `bucket:` argument and hardcoded bucket-name string listed in §2's table,
    including the 2 buckets added by §1's resolved questions (`23_ai-product-images`,
    `23_product-personalization-images`).
-3. `pnpm tsc --noEmit -p .`, `pnpm vitest run app/api/backup`, `pnpm eslint` on every touched
+3. `pnpm tsc --noEmit -p .`, `pnpm test:unit tests/utils/unit/api/backup`, `pnpm eslint` on every touched
    file — all clean before Stage 1 is done.
 
 **Stage 2 — folders, filenames, backup/relink:**
@@ -390,7 +390,7 @@ reviewer reading the commit log should see the same steps as this plan, in order
 8. Write the 4 image prompts (support images, product images, avatar URL, backup import/export)
    into §5, ready to paste into an image generator — the prompts are the deliverable, not a
    generated page. Deep dark-green background, slightly rounded corners.
-9. `pnpm vitest run`, `pnpm tsc --noEmit -p .`, `pnpm eslint` on every touched file — all clean
+9. `pnpm test:unit`, `pnpm tsc --noEmit -p .`, `pnpm eslint` on every touched file — all clean
    before Stage 2 is done.
 10. Once both stages are fully done, one repo-wide `pnpm lint` — not per task, not per stage, the
     single final gate after everything else in this plan is already committed.

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server"
 
 import { embedReceiptImages } from "./embedReceiptImages"
-import { canSendPaymentReceipt } from "@/libs/payment/canSendPaymentReceipt"
 import { describeResendSendFailure } from "@/utils/describeResendSendFailure"
+import { getPaymentReceiptRecipient } from "@/libs/payment/getPaymentReceiptRecipient"
 import { getStoreEmailSender } from "@/libs/resendSender"
 import { resend } from "@/libs/resend"
 
@@ -44,17 +44,28 @@ export async function POST(req: Request) {
     )
   }
 
-  if (fromEmailUsername === "payment") {
+  const isPaymentReceipt = fromEmailUsername === "payment" || sessionId != null || walletIntentId != null
+  let recipient: string | null | undefined
+  if (isPaymentReceipt) {
     try {
-      if (!(await canSendPaymentReceipt(to, sessionId, walletIntentId))) {
+      recipient = await getPaymentReceiptRecipient(sessionId, walletIntentId)
+      if (!recipient || recipient.toLowerCase() !== to.trim().toLowerCase()) {
         return errorResponse("A confirmed payment for this email address is required to send a receipt.", 403, requestId)
       }
     } catch {
       return errorResponse("The store could not confirm the payment for this receipt. Please try again.", 503, requestId)
     }
+  } else {
+    recipient = process.env.NEXT_PUBLIC_SUPPORT_NOTIFICATION_EMAIL?.trim()
+    if (!recipient) {
+      return errorResponse("The store support inbox is unavailable. Please try again later.", 503, requestId)
+    }
+    if (recipient.toLowerCase() !== to.trim().toLowerCase()) {
+      return errorResponse("Support messages can only be sent to the store support inbox.", 403, requestId)
+    }
   }
 
-  const sender = fromEmailUsername === "payment" ? getStoreEmailSender("payment") : process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim()
+  const sender = isPaymentReceipt ? getStoreEmailSender("payment") : process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim()
   if (!sender) {
     return NextResponse.json(
       { error: "Email delivery is unavailable because the store sender address is not configured. Contact support to complete the email settings." },
@@ -64,10 +75,10 @@ export async function POST(req: Request) {
   const from = `Joki <${sender.match(/<([^<>]+)>$/)?.[1] ?? sender}>`
 
   try {
-    const receipt = fromEmailUsername === "payment" ? await embedReceiptImages(html) : undefined
+    const receipt = isPaymentReceipt ? await embedReceiptImages(html) : undefined
     const { data, error } = await resend.emails.send({
       from,
-      to,
+      to: recipient,
       subject,
       html: receipt?.html ?? html,
       attachments: receipt?.attachments.length ? receipt.attachments : undefined,

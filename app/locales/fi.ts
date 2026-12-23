@@ -227,6 +227,8 @@ export default {
   "modal.do_you_want_receive_check.email_placeholder": "Sähköposti",
   "modal.admin_panel.label": "Tuotehallinta",
   "modal.cart.label": "Ostoskori",
+  "modal.cart.removed_products_title": "Tuotteita poistettiin ostoskorista",
+  "modal.cart.removed_products_message": "Osa tuotteista ei ole enää saatavilla, joten ne poistettiin ostoskorista.",
 
   // =================        =================
   //                   TOAST
@@ -307,6 +309,8 @@ export default {
   "aichat.choose_catalog_product": "Valitse tuote kaupan valikoimasta ja lisää se ostoskoriin.",
   "aichat.header_title": "AI-ostosassistentti",
   "aichat.header_subtitle": "Löydä täydellinen tuote sekunneissa",
+  "aichat.collapse_chat": "Pienennä AI-keskustelu",
+  "aichat.expand_chat": "Laajenna AI-keskustelu",
   "aichat.button.send": "Lähetä",
   "aichat.emptystate.title": "Valmiina auttamaan ostoksissa",
   "aichat.emptystate.subtitle": "Kuvaile mitä etsit ja ohjaan sinut täydelliseen tuotteeseen",
@@ -429,6 +433,7 @@ export default {
   "product.variant_color": "Väri",
   "product.variant_size": "Koko",
   "product.variant_weight": "Paino",
+  "product.add_variant_required": "Lisää vähintään yksi vaihtoehto.",
   "product.add_variant_action": "Lisää variantti",
   "product.assign_current_image": "Käytä nykyistä kuvaa",
   "product.save_changes": "Tallenna muutokset",

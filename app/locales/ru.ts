@@ -227,6 +227,8 @@ export default {
   "modal.do_you_want_receive_check.email_placeholder": "Email",
   "modal.admin_panel.label": "Панель товаров",
   "modal.cart.label": "Корзина",
+  "modal.cart.removed_products_title": "Товары удалены из корзины",
+  "modal.cart.removed_products_message": "Некоторые товары больше недоступны, поэтому их удалили из корзины.",
 
   // =================        =================
   //                   TOAST
@@ -308,6 +310,8 @@ export default {
   "aichat.choose_catalog_product": "Выберите товар в каталоге магазина и добавьте его в корзину.",
   "aichat.header_title": "AI Ассистент покупок",
   "aichat.header_subtitle": "Найдите идеальный продукт за секунды",
+  "aichat.collapse_chat": "Свернуть чат с ИИ",
+  "aichat.expand_chat": "Развернуть чат с ИИ",
   "aichat.button.send": "Отправить",
   "aichat.emptystate.title": "Готов помочь с покупками",
   "aichat.emptystate.subtitle": "Опишите, что вы ищете, и я подберу для вас идеальный продукт",
@@ -429,6 +433,7 @@ export default {
   "product.variant_color": "Цвет",
   "product.variant_size": "Размер",
   "product.variant_weight": "Вес",
+  "product.add_variant_required": "Добавьте хотя бы один вариант.",
   "product.add_variant_action": "Добавить вариант",
   "product.assign_current_image": "Использовать текущее изображение",
   "product.save_changes": "Сохранить изменения",

@@ -10,8 +10,8 @@ The project tracker records the overall plan status; checked rows below record f
 ## Browser checks
 
 - [x] Create a store test account and document its login: `cypress-owner@joki.example` is
-  prepared by `cypress.config.ts`; the password constant and sign-in steps are in
-  `cypress/README.md`. Commit `c7327461` clears the migrated password reset flag.
+  prepared by `tests/e2e/cypress.config.ts`; the password constant and sign-in steps are in
+  `tests/e2e/README.md`. Commit `c7327461` clears the migrated password reset flag.
 - [x] Fix catalog and avatar menu openings of Admin Panel. Commit `2af79a5a`; Playwright
   verified opening, query state, and backdrop dismissal.
 - [x] Run every reachable app route at phone, tablet, and desktop widths, including catalog,

@@ -37,13 +37,13 @@ without the build step, for a quick check.
 
 ## SOP: copying this setup into another project
 
-Everything lives in two places: the `eslint-rules/` folder and `eslint.config.mjs`. This SOP
+Everything lives in two places: the `tests/utils/lint/rules/` folder and `eslint.config.mjs`. This SOP
 assumes the target project is also Next.js - if it isn't, see step 4.
 
 1. **Copy the rules folder as-is.**
 
    ```bash
-   cp -r eslint-rules/ /path/to/other-project/eslint-rules/
+   cp -r tests/utils/lint/rules/ /path/to/other-project/tests/utils/lint/rules/
    ```
 
    None of these files import anything project-specific (no imports from `app/`, no hardcoded
@@ -131,7 +131,7 @@ this order:
    it was built for (check with `npm view eslint-plugin-unicorn@<version> peerDependencies`). If
    it's incompatible you'll see `TypeError: Cannot read properties of undefined` while ESLint loads
    the plugin. Fix: install the `unicorn` version whose peer range matches your ESLint version.
-3. **Something inside `eslint-rules/*.js` uses a removed context API.** ESLint 9 removed
+3. **Something inside `tests/utils/lint/rules/*.js` uses a removed context API.** ESLint 9 removed
    `context.getScope()` (use `context.sourceCode.getScope(node)` instead) and deprecated (but kept)
    `context.getSourceCode()`. If a custom rule throws `context.getScope is not a function`, that's
    the cause.
@@ -144,7 +144,7 @@ this order:
 ## Rules enforced by ESLint (mechanically checked)
 
 These fire as real ESLint warnings/errors in your editor and in `pnpm lint` / `pnpm build`. Custom
-rules live in `eslint-rules/*.js`, wired up as `local-rules/<name>` in `eslint.config.mjs`.
+rules live in `tests/utils/lint/rules/*.js`, wired up as `local-rules/<name>` in `eslint.config.mjs`.
 
 | Rule                                                     | Source                                              | Severity              | What it catches                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | -------------------------------------------------------- | --------------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -186,7 +186,7 @@ rules live in `eslint-rules/*.js`, wired up as `local-rules/<name>` in `eslint.c
 
 `.env.example` defines the variable order and blank lines between groups. The rule reads this
 example and checks the root `env.d.ts`, including unsaved editor text. It uses
-`eslint-rules/utils/findRepoRoot.js` to find the repository.
+`tests/utils/lint/rules/utils/findRepoRoot.js` to find the repository.
 
 Run `pnpm exec eslint env.d.ts --fix` to align the declarations. Existing types, optional markers,
 leading comments, inline comments, and line endings stay with their declarations. Missing names
@@ -245,7 +245,7 @@ query.
 ### Banned words (`no-banned-words`, hard error)
 
 In TypeScript, a hit is an `error` and fails `pnpm build`. ESLint also warns about matches in
-`scripts/check-terminology.py`, including tokens inside uppercase underscore identifiers. The rule
+`tests/utils/lint/check-terminology.py`, including tokens inside uppercase underscore identifiers. The rule
 checks identifiers, string literals, and comments.
 
 - `exempt` and its variants, including `EXEMPT_PATHS`. Use a name that tells the reader which
@@ -391,7 +391,7 @@ It was tried fully unscoped first and had to gain a small exclusion list
 name shape (`get*`, or `json` which happens not to but was still noisy) but aren't this codebase's
 SDK read convention: `getSupabaseServer` returns a client/factory, not data; `createImageBitmap`/
 `Response.json()` are built-in Web APIs. If this rule fires on another such case, add the method
-name to `EXCLUDED_METHOD_NAMES` in `eslint-rules/response-variable-naming.js` rather than
+name to `EXCLUDED_METHOD_NAMES` in `tests/utils/lint/rules/response-variable-naming.js` rather than
 suppressing it file-by-file.
 
 A called name whose own leading verb isn't recognized at all (e.g. `compressImage`) is only
@@ -508,7 +508,7 @@ per same-directory import (only when a file has 2+ of them), adding real wall-cl
 `pnpm lint`/`pnpm build` on a large codebase. It was built this way deliberately (accepting the
 cost) rather than skipped, per explicit instruction. If lint ever becomes too slow because of it,
 the fix is to cap/cache the `grep` calls inside
-`eslint-rules/imports-order.js`, not to silently drop the check.
+`tests/utils/lint/rules/imports-order.js`, not to silently drop the check.
 
 A type-shaped `@/` import (`@/interfaces/TXxx`, `@/(admin)/interfaces/IXxx`) sorts into tier 4 with
 the relative type imports - this was a real gap caught during verification (the rule originally

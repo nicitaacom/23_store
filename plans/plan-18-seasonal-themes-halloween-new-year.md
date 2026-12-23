@@ -135,7 +135,7 @@ export type TCalendarMonth = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
 export type TThemeMonthSchedule = Readonly<Record<TSeasonalTheme, readonly TCalendarMonth[]>>
 ```
 
-The `T` prefix is rule 5 of `eslint-rules/type-naming-prefix.js` — the portfolio names them
+The `T` prefix is rule 5 of `tests/utils/lint/rules/type-naming-prefix.js` — the portfolio names them
 `SiteTheme` / `SeasonalTheme`, this repo needs `TSiteTheme` / `TSeasonalTheme`.
 
 **2.2 — create `app/constants/themeMonths.ts`**
@@ -639,8 +639,8 @@ Read these BEFORE writing any line, and check the diff against them before sayin
 
 Repo rules this plan already accounts for, so do not "fix" them back:
 
-- Exported types get a `T` / `I` prefix (`eslint-rules/type-naming-prefix.js`) — that is why the portfolio's `SiteTheme` becomes `TSiteTheme`.
-- Hooks live one per file under `app/hooks/ui/`, and a hook that is not a zustand store keeps the `useSomething` name (`eslint-rules/hook-naming-convention.js`).
+- Exported types get a `T` / `I` prefix (`tests/utils/lint/rules/type-naming-prefix.js`) — that is why the portfolio's `SiteTheme` becomes `TSiteTheme`.
+- Hooks live one per file under `app/hooks/ui/`, and a hook that is not a zustand store keeps the `useSomething` name (`tests/utils/lint/rules/hook-naming-convention.js`).
 - Absolute imports use the `@/*` → `./app/*` alias from `tsconfig.json`.
 
 ---

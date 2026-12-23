@@ -27,28 +27,17 @@ checked. Existing objects are skipped while database and Auth image URLs are rel
    files.jokik.fi** is **Active**, access is **Enabled**, and minimum TLS is **1.3**. Save or check
    the CORS policy in §1 using **Settings → CORS Policy**. A previous HTTPS check also verified
    TLS 1.3 connects and TLS 1.2 is rejected. Check an actual imported object's URL after copying.
-3. The user applied the whole [`scripts/storage/setup.sql`](scripts/storage/setup.sql) file in the
+3. The user applied the whole [`tests/utils/storage/setup.sql`](tests/utils/storage/setup.sql) file in the
    existing Supabase project's SQL Editor on October 11 and reported **Success. No rows returned**.
    This installs storage helpers and policies; application tables and Auth users stay in place.
    For another Supabase project, apply this SQL before its first import. No repeat is needed for
    the project where the user has already run it.
 
-   **Do not add four extra environment entries.** The code uses these defaults
-   when the entries are absent:
-
-   | Optional setting           | Default | Behavior                                                                                              |
-   | -------------------------- | ------- | ----------------------------------------------------------------------------------------------------- |
-   | `STORAGE_PROVIDER`         | `r2`    | Live uploads use R2; Files import relinks existing URLs to R2                                         |
-   | `STORAGE_MIGRATION_PAUSED` | `false` | File changes remain available                                                                         |
-   | `STORAGE_CLEANUP_ENABLED`  | `false` | Destructive cleanup stays disabled                                                                    |
-   | `R2_ACCOUNT_STANDARD_ONLY` | `false` | Account-wide included-allowance estimates remain unconfirmed; the application 10 GB cap still applies |
-
-   `development` is the main branch and deployment source. In **Vercel → your project →
-   Deployments**, use the latest `development` deployment and redeploy after any environment
-   changes. Keep the existing deployment branch configuration. Vercel's **Production** label
-   selects the live deployment's environment variables; it does not require a Git branch named
-   `production`. If `STORAGE_PROVIDER` is already set to `supabase` in the Production environment,
-   change that existing entry to `r2` before redeploying. An absent entry already defaults to R2.
+   Configure storage in `app/config/storageConfig.ts`.
+   Review [the four defaults](./dev_readme-storage.md#3-environment-optional-controls-and-sql)
+   before deploying. Keep the migration command and the deployed website on the same settings.
+   The production deployment follows `development`. Rebuild after changing any storage setting.
+   Existing environment overrides for these four settings no longer affect the website.
 
 4. No R2 folder creation is required. The six category names are key prefixes inside
    `23-store-public`; uploading `23_avatar-images/<path>` makes that category visible automatically.
@@ -187,14 +176,14 @@ R2_SECRET_ACCESS_KEY=''
 CLOUDFLARE_R2_ANALYTICS_TOKEN=''
 ```
 
-Leaving `R2_ACCOUNT_STANDARD_ONLY` unset keeps the account-wide included-storage estimate unconfirmed
+Leaving `storageConfig.r2AccountStandardOnly` false keeps the account-wide included-storage estimate unconfirmed
 until all account buckets' storage classes have been checked. The application's 10 GB limit
 continues to use actual application inventory and reservations.
 
-Apply `scripts/storage/setup.sql` in the Supabase SQL editor before the new application routes
+Apply `tests/utils/storage/setup.sql` in the Supabase SQL editor before the new application routes
 are deployed. Schedule cleanup only after the deployment is reachable and Vault contains the
 same CRON_SECRET and production origin as the application. Preserve the historical cleanup SQL;
-`scripts/storage/schedule.sql` replaces its job rather than running two deletion mechanisms.
+`tests/utils/storage/schedule.sql` replaces its job rather than running two deletion mechanisms.
 
 ## 2. Inspect the downloaded Files export
 
@@ -253,7 +242,7 @@ shared 10 GB limit. Backup copies alone are insufficient because the source may 
 
 ## 4. Final synchronization and cutover
 
-1. Deploy `STORAGE_MIGRATION_PAUSED=true` while writes still use Supabase. Set the same value
+1. Deploy `storageConfig.migrationPaused=true` while writes still use Supabase. Set the same value
    locally. Let already issued uploads complete or expire. Cleanup pauses; incoming R2 objects
    remain public under `temp-uploads/` in the same bucket.
 2. Synchronize current source inventory with the saved archive report as the starting report:
@@ -279,11 +268,11 @@ pnpm storage:migrate --operation relink --manifest '/absolute/path/cutover.json'
 pnpm storage:migrate --operation relink --manifest '/absolute/path/cutover.json' --journal '/absolute/path/cutover.references.jsonl' --apply
 ```
 
-4. Set deployment/local `STORAGE_PROVIDER=r2`; rebuild so the public domain is available to the
+4. Set `storageConfig.provider` to `"r2"` and rebuild so the public domain is available to the
    browser. Check the six image flows, ADMIN usage and backup import/export. In browser Network,
    image GETs must go to the custom domain and upload PUTs to signed `temp-uploads/` keys in the same
    public R2 bucket. Prepare/complete requests carry metadata only.
-   Then set `STORAGE_MIGRATION_PAUSED=false` and enable
+   Then set `storageConfig.migrationPaused=false` and enable
    configured cleanup. Confirm warnings at 8 GB and blocked uploads at 10 GB, including ADMIN.
 5. Monitor failures, actual provider usage and Supabase file egress. Included provider allowances
    and the application's limit are separate. Existing monthly egress is not erased by cutover.
@@ -292,7 +281,7 @@ pnpm storage:migrate --operation relink --manifest '/absolute/path/cutover.json'
 
 Pause file changes in the deployment and locally. Use the preserved final cutover report as
 the deletion/overwrite baseline. Copy current R2-created/modified files to Supabase and mirror
-only verified deletions, then relink **current** references. Switching an environment variable
+only verified deletions, then relink **current** references. Switching the provider setting
 alone loses post-cutover changes.
 
 ```bash
@@ -301,7 +290,7 @@ pnpm storage:migrate --operation rollback --source r2 --target supabase --baseli
 pnpm storage:migrate --operation relink --source r2 --target supabase --manifest '/absolute/path/rollback.json' --journal '/absolute/path/rollback.references.jsonl' --apply
 ```
 
-Verify objects and rows, set `STORAGE_PROVIDER=supabase`, rebuild, and reopen changes. Keep R2's
+Verify objects and rows, set `storageConfig.provider` to `"supabase"`, rebuild, and reopen changes. Keep R2's
 copy for recovery. `revert-references` can reverse a specific journal with compare-and-swap, but
 it does not copy newly created files; use full rollback for a production provider switch.
 
@@ -375,12 +364,12 @@ Account-owned acceptance and optional cleanup activation:
   unresolved references. Check representative user/Auth avatars, variants, personalization and
   support images in addition to the publicly verified product images. Check **Storage & usage**
   for actual observations or an explicit unavailable/stale explanation.
-- When enabling scheduled cleanup, apply `scripts/storage/schedule.sql` in the Supabase SQL
+- When enabling scheduled cleanup, apply `tests/utils/storage/schedule.sql` in the Supabase SQL
   Editor with the existing Vault base URL/CRON_SECRET configured. Confirm the three jobs in
   `cron.job`: guest cleanup Sunday **03:00 UTC**, temporary cleanup daily **03:15 UTC**, and
   continuation at minutes **7,17,27,37,47,57**. Reapplying the SQL replaces the named jobs and
   preserves other schedules. This also replaces the historical metadata-only cleanup job.
-- Cleanup remains disabled unless `STORAGE_CLEANUP_ENABLED=true` is explicitly configured.
+- Cleanup remains disabled unless `storageConfig.cleanupEnabled=true` is explicitly configured.
   This opt-in is separate from the six R2 entries needed for imports; no additional setting is
   required merely to repeat a default. Pausing migration also pauses cleanup.
 - Keep source files for at least 14 days. Follow §§4–6 when reconciling a stale source, rehearsing

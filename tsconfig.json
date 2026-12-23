@@ -39,6 +39,9 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "tests/e2e/artifacts",
+    "tests/utils/.cache",
+    "tests/utils/e2e/docker/runtime"
   ]
 }

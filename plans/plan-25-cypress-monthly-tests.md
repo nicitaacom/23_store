@@ -1,34 +1,68 @@
-# Plan 25 — Monthly Cypress checks against production services
+# 🧪 Cypress E2E tests and AI reports for 23 Store
 
-**Target:** `plans/plan-25-cypress-monthly-tests.md`
-**Executor:** GPT-6-luna, xhigh reasoning
-**Branch:** `development`
-**Schedule:** 03:23 UTC on the 1st of each month
-**Schedule:** `.github/workflows/cypress-monthly.yml`
+> [!WARNING]
+> **Check both [Supabase egress allowances](./plan-26-ai-lint.md) before hosted testing.**
+> Supabase Cloud Free allows **5 GB uncached** and **5 GB cached** per organization per cycle.
+> Continued overuse can restrict API access with HTTP 402. Verify both counters after the
+> reset on the 4th and leave room for visitors. Stop if either reading is missing or too high.
+> The calendar alone cannot confirm remaining capacity.
 
-## Goal
+- ✍️ **Who writes the tests** — GPT-6.2 Sol on Max or GPT-6.3-Astra on xhigh
+- ▶️ **Executor** — GPT-6-luna on Max
+- 🗓️ **Scheduled runs** — January 5 and July 5 at 03:23 UTC
+- 🌿 **Branch** — `development`
+- 📌 **Priority** — P1 · [Status tracker](./plan-00-tracker.md) · Updated 2026-12-12
 
-Use Cypress in a real browser against the production URL. Click the real controls, send the real
+> [!IMPORTANT]
+> **Hosted browser journeys are on hold.** The scheduled workflow runs read-only production
+> preflight and a separate isolated acceptance suite. The manual dispatch runs preflight only.
+> A healthy preflight still leaves the hosted result `INCOMPLETE`.
+> The workflow does not automatically verify the Supabase egress counters. Add and test that
+> check before enabling hosted journeys. Missing readings must keep those journeys blocked.
+
+[Run order](#run-order) · [Browser journeys](#browser-journeys) · [AI reports](#ai-reports) ·
+[Acceptance checks](#acceptance-checks) · [Current coverage](#current-coverage)
+
+<a id="run-order"></a>
+
+## 🧭 Run the checks in order
+
+1. **Before a run**, record the source revision, target, UTC time and both egress readings.
+   Check the [workflow](../.github/workflows/cypress-monthly.yml) for an existing run.
+2. **Check the source locally** using the [AI-lint checklist](./plan-26-ai-lint.md).
+   Review changed requests and their coverage before using provider resources.
+3. **Check the production target** through the scheduled inventory and preflight. Compare the
+   runner SHA with the deployed SHA. Record the first blocker and every skipped step.
+4. **Read isolated acceptance separately** in `attempts/<attempt>/acceptance.json`.
+   Inspect browser failures even when production preflight stopped early.
+5. **Review the reports** and verify cleanup. Keep unresolved failures and missing evidence open
+   in the tracker. Use the same revision for the browser trace and the stored result.
+
+The workflow keeps its existing filename, `pnpm e2e:weekly` command, `tests/e2e/monthly/` directory
+and manual `run-monthly-once` input. Only the workflow cron sets the two automatic dates.
+Regular CI, store health and the weekly pricing job have independent schedules.
+
+### What counts as evidence
+
+Once the hosted hold is lifted, use Cypress against the verified deployment. Click the real controls, send the real
 application requests, and verify the results in Supabase and the real provider services. Do not
 mock or replace API responses. A pass requires the user-visible result, successful actual requests,
 and independent readback where the operation writes data.
 
 The scope is every network request, provider operation, realtime subscription, and background job
-found by `scripts/e2e/inventory-requests.mjs`, including every awaited call and returned promise that
+found by `tests/utils/e2e/inventory-requests.mjs`, including every awaited call and returned promise that
 reaches those operations. The inventory is regenerated from the current source on every run; do not
-freeze the current operation count or declare a route covered from its source mapping alone. The
-latest source inventory found 661 request/provider operations and 1,082 required network/provider
-async expressions (1,313 total async expressions). Every discovered operation has a reviewed scenario
-mapping. The report must show runtime evidence for each
-required operation id. An operation that is missing, skipped, blocked, mapped without execution, or
+freeze the current operation count or declare a route covered from its source mapping alone. See the
+[current inventory](#current-coverage) for outstanding mappings. The report must
+show runtime evidence for each required operation id. An operation that is missing, skipped, blocked, mapped without execution, or
 lacking independent verification keeps the run `INCOMPLETE`.
 
-The suite must catch failures such as the supplied screenshots: translation errors that leave a
+Check the regressions visible in the supplied screenshots. Look for translation errors that leave a
 misleading toast, unsaved-change dialog controls disabled while another request is pending, and
 buttons that become unusable during background work. It must also exercise quick repeated input at
 about 250 ms between actions without waiting for animations or disabled states to finish.
 
-## Rules the executor must follow
+## 🛡️ Protect customer data and provider accounts
 
 1. Target `NEXT_PUBLIC_PRODUCTION_URL`. Do not silently fall back to localhost. A local replay is
    allowed only when explicitly passed `E2E_BASE_URL`; it must still use the configured real Supabase,
@@ -36,12 +70,12 @@ about 250 ms between actions without waiting for animations or disabled states t
 2. Never mock an API response, AI result, provider result, database result, payment, or Pusher event.
    `cy.intercept` may observe a request and call `request.continue()`. It may delay the real response
    for a race test, but may not alter its status or body. `tests/e2e/no-mocked-responses.test.mjs`
-   guards every weekly spec.
+   guards every scheduled spec.
 3. Keep provider keys in the deployed application's existing runtime configuration. Do not create a
    second E2E provider account or copy OpenAI, Resend, AWS, R2, Redis, Pinecone, Telegram, or Pusher
-   server credentials into the monthly job. The already configured `NEXT_PUBLIC_PUSHER_APP_KEY` is
+   server credentials into the scheduled job. The already configured `NEXT_PUBLIC_PUSHER_APP_KEY` is
    sufficient for browser subscriptions; server publishing uses the deployed application's config.
-4. The monthly job needs only the existing production URL, Supabase URL/anon/service-role access,
+4. The scheduled job needs only the existing production URL, Supabase URL/anon/service-role access,
    and a Stripe TEST secret key. The Stripe TEST key must match the deployed application's TEST
    Stripe account. The suite must stop before any payment or Stripe mutation if production reports
    live mode or if TEST-account readback fails.
@@ -69,25 +103,25 @@ about 250 ms between actions without waiting for animations or disabled states t
     runs establish the baseline. Keep interaction responsiveness separate: the next user action must
     remain usable at the requested 250 ms cadence while network work is pending.
 
-## Repository and runtime paths
+## 🗂️ Locate the runners and provider checks
 
-- Cypress setup and tasks: `cypress.config.ts`
+- Cypress setup and tasks: `tests/e2e/cypress.config.ts`
 - Production URL, service checks, deployment SHA, and Stripe TEST gate:
-  `scripts/e2e/preflight.mjs`
-- Weekly runner, per-run password derivation, artifacts, and cleanup invocation:
-  `scripts/e2e/run-weekly.mjs`
+  `tests/utils/e2e/preflight.mjs`
+- Scheduled runner, per-run password derivation, artifacts, and cleanup invocation:
+  `tests/utils/e2e/run-weekly.mjs`
 - Password derivation for run-owned accounts:
-  `scripts/e2e/run-password.mjs`
+  `tests/utils/e2e/run-password.mjs`
 - Temporary Supabase Auth users, product fixtures, database readback, and resource registry:
-  `scripts/e2e/fixtures.mjs`
-- One-time Supabase cleanup-journal SQL: `scripts/e2e/create-test-users.sql`
-- Exact cleanup and recovery: `scripts/e2e/cleanup.mjs`
-- AST request/await inventory: `scripts/e2e/inventory-requests.mjs`
-- Reviewed scenarios and request mappings: `cypress/coverage/request-map.json`
-- Provider action inventory: `cypress/coverage/provider-capabilities.json`
-- Coverage report and repair handoff: `scripts/e2e/build-report.mjs`
-- Monthly schedule: `.github/workflows/cypress-monthly.yml`
-- Self-hosted Supabase and Redis, started only when those settings are absent: `docker/e2e-weekly/docker-compose.yml`
+  `tests/utils/e2e/fixtures.mjs`
+- One-time Supabase cleanup-journal SQL: `tests/utils/e2e/create-test-users.sql`
+- Exact cleanup and recovery: `tests/utils/e2e/cleanup.mjs`
+- AST request/await inventory: `tests/utils/e2e/inventory-requests.mjs`
+- Reviewed scenarios and request mappings: `tests/e2e/coverage/request-map.json`
+- Provider action inventory: `tests/e2e/coverage/provider-capabilities.json`
+- Coverage report and repair handoff: `tests/utils/e2e/build-report.mjs`
+- Schedule: `.github/workflows/cypress-monthly.yml`
+- Isolated acceptance services for Supabase and Redis: `tests/utils/e2e/docker/docker-compose.yml`
 - Product translation retry and validation: `app/api/products/translate-field/route.ts`
 - Product background worker invocation: `app/api/products/translate-insert/invokeTranslateProductLambda.ts`
 - Real storage authorization, upload, and cleanup: `app/libs/storage/authorization.ts`,
@@ -102,51 +136,51 @@ about 250 ms between actions without waiting for animations or disabled states t
 - Run-account-only Resend delivery readback: `app/api/e2e/resend-status/route.ts`
 - Support persistence and realtime: `app/api/tickets/open/route.ts`,
   `app/api/message/send/route.ts`, and `app/libs/pusher.ts`
-- Supplied upload fixture: `cypress/files/Sour Cream 30% Savya LITOVSKAYA.png`
+- Supplied upload fixture: `tests/e2e/files/Sour Cream 30% Savya LITOVSKAYA.png`
 
-## Setup and production safety
+## 🔐 Verify the deployment and test accounts
 
-**Current safety hold:** The monthly and replay runner stop after inventory and read-only preflight,
-with `INCOMPLETE`, even if preflight is healthy. No browser journey is authorized by the schedule or
-typed dispatch. Resume only after implementing and verifying an isolated application and provider
-target, preserving read-only production health checks, and obtaining approval for provider costs
-and messages. TEST-mode Stripe alone does not prove isolation or approval. No flag bypasses the hold.
+The scheduled and replay runners stop after read-only preflight with `INCOMPLETE`.
+Keep production health checks read-only. Before lifting the hold, verify that the website and
+provider targets isolate test data and obtain approval for costs and messages.
+Stripe TEST mode alone cannot prove isolation.
 
 1. Confirm the checkout is on `development`. Do not switch branches. Read this plan, `plans/`,
    `dev_readme-eslint.md`, and `commit-patterns.md` before implementation.
 2. Read only environment variable names and non-secret service identity. Do not inspect
    `.env.local`, even through build or test commands.
-3. Apply `scripts/e2e/create-test-users.sql` once to the existing Supabase project. It creates the
-   service-role-only `23_e2e_resource_registry` table. It does not seed permanent test users.
-4. The weekly runner creates four uniquely named accounts per run through the Supabase Admin API,
+3. Verify that the approved target has the service-role-only `23_e2e_resource_registry`
+   defined in `tests/utils/e2e/create-test-users.sql`. If it is missing, block writes and record
+   the schema prerequisite. The test run must leave the production schema unchanged.
+4. After the hold is lifted, create four uniquely named accounts through the Supabase Admin API,
    with `app_metadata.e2e_suite = "23-store"` and the exact run id. It derives the password from
    the existing Supabase service key and exact run id, so a later run can recover accounts if a
    runner stops before cleanup. If it finds an account from an older one-time-password run, cleanup
    first verifies the admin-controlled run marker, resets only that account's password, then signs
    in to remove its dependent provider data. The email domain is derived from the production host;
    no password or provider credential is committed or printed.
-5. Once an isolated target is implemented and approved, use its runtime credentials for provider calls. App-side E2E
+5. Once an isolated target is implemented and approved, use its runtime credentials for provider calls. Server-side E2E
    readback routes must authenticate a Supabase access token and verify the immutable admin-set
    `app_metadata` run marker before exposing or deleting the signed-in account's own data.
-6. `GET /api/e2e/stripe-mode` is read-only. Preflight must confirm both the deployed app and runner
+6. `GET /api/e2e/stripe-mode` is read-only. Preflight must confirm both the deployed website and runner
    use Stripe TEST before the browser starts. Never attempt a live payment.
 7. GitHub Actions reads the production URL, Supabase, and Stripe TEST from the workflow
-   environment. It does not read `.env.local`. The cron is 03:23 UTC on the 1st, with no weekly cron.
-   The held runner does not start data services; `pnpm e2e:data-services` can start the local stack
+   environment. It does not read `.env.local`. The cron is 03:23 UTC on January 5 and July 5.
+   The held runner does not start data services. `pnpm e2e:data-services` can start the local stack
    separately for local work. `NEXT_PUBLIC_PUSHER_APP_KEY` stays on the deployed site.
    Do not ask for a duplicate E2E account, provider key, or OpenAI spending cap.
    OpenAI, Yandex, AWS/Lambda, Resend, Pusher, Redis, Pinecone, S3-compatible storage, Telegram,
    PayPal, CoinMarketCap, and Turnstile calls must use the real credentials already configured in
-   the deployed application. Do not copy server-side provider keys into the monthly job.
+   the deployed application. Do not copy server-side provider keys into the scheduled job.
 8. The real production run requires this checkout's deployed commit to match the production
    deployment. If not, report the deployment mismatch and stop before writes. Do not claim that
    unshipped local changes were exercised.
 
-## Real request and retry requirements
+## 🔄 Trace requests and retries
 
 - Inventory route calls and awaited provider/database calls, including returned promises,
-  `Promise.all`, subscriptions, and background jobs. Use `scripts/e2e/inventory-requests.mjs` and
-  keep each operation mapped to a real scenario in `cypress/coverage/request-map.json`.
+  `Promise.all`, subscriptions, and background jobs. Use `tests/utils/e2e/inventory-requests.mjs` and
+  keep each operation mapped to a real scenario in `tests/e2e/coverage/request-map.json`.
 - For each operation, capture the real response, status, correlation id, provider id when available,
   and independent state readback. A required operation without evidence keeps the report incomplete.
 - Keep Cypress `retries.runMode = 0`. Do not repeat paid actions from the test runner to hide a
@@ -171,7 +205,7 @@ and messages. TEST-mode Stripe alone does not prove isolation or approval. No fl
   exhaust the owner's OpenAI credit or invalidate production credentials to force an error.
 - For background translation, wait for the translated product to appear in Supabase and the real
   Pusher event to arrive. A Lambda acceptance response alone is not completion. Do not require
-  CloudWatch credentials in the monthly job; the persisted translated output and event are the application
+  CloudWatch credentials in the scheduled job; the persisted translated output and event are the application
   result being tested.
 - For email, the actual send request returns a Resend id. Verify delivery through
   `/api/e2e/resend-status`, which uses the deployed runtime credential and checks the exact run
@@ -194,59 +228,229 @@ and messages. TEST-mode Stripe alone does not prove isolation or approval. No fl
   run-account-authenticated `/api/e2e/ai-image-quota` fixture action, which derives the current limit
   server-side and prepares only that disposable account at limit-minus-one; then make one real image
   generation and confirm the next request is rejected before OpenAI. Read Redis-backed state through
-  the same app route. Cypress and the monthly job must not access Redis directly, alter ordinary accounts,
+  the same website route. Cypress and the scheduled job must not access Redis directly, alter ordinary accounts,
   or stub image results. Guests do not receive a registered-account quota. Cleanup clears the exact
   run-owned account's image quota before deleting its Auth account.
 - For backup, restore, maintenance, and other wide-scope operations, create or use a run-owned target
   and verify only that target is affected. Exercise the actual authorized success path and the real
-  authorization denials. Never change shared customer data to make a scenario pass. If the app has no
+  authorization denials. Never change shared customer data to make a scenario pass. If the website has no
   safe run-owned path, keep that operation incomplete and add the necessary scoped path before
   acceptance; do not label it permanently blocked or count a denial as success-path coverage.
 
-## Required browser journeys
+<a id="browser-journeys"></a>
 
-Each spec below must use the production UI and real site endpoints. Keep the run id in unique test
+## 🛒 Exercise browser journeys
+
+After the hold is lifted, run hosted specs through the deployed UI and real endpoints. Keep the run id in unique test
 values. Use `cy.wait(250)` or the rapid action helper only to create the requested user cadence; do
 not wait for an animation or request spinner before the next click.
 
-The six named groups use the specs in the table below, plus the checks added for the gaps:
+### Test groups
 
-| Group          | Specs                                                                                                                                                                |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| payments       | `checkout-stripe.cy.ts`, `checkout-other.cy.ts`, `payments.cy.ts`                                                                                                    |
-| support-chat   | `support-chat.cy.ts`                                                                                                                                                 |
-| ai-requests    | `ai-tools.cy.ts`, `ai-chat-memory.cy.ts`, `ai-requests.cy.ts`                                                                                                        |
-| products-crud  | `product-create.cy.ts`, `product-edit.cy.ts`, `product-delete.cy.ts`, `product-background.cy.ts`, `product-races.cy.ts`, `catalog-cart.cy.ts`, `products-crud.cy.ts` |
-| i18n           | `i18n.cy.ts`                                                                                                                                                         |
-| responsiveness | `responsiveness.cy.ts`                                                                                                                                               |
+Use the [scheduled specs](../tests/e2e/monthly/) below and review the remaining cases by feature.
 
-`products-crud.cy.ts` checks the catalog form, the search page, and admin edit and delete search, including a name match, a description-only match, and a variant label. `payments.cy.ts` opens the canceled payment screen after a real cart add. Stripe TEST session creation stays in the checkout specs, so this file does not open a second session. `ai-requests.cy.ts` checks rejected AI input before a provider call. Successful OpenAI calls stay in `ai-tools.cy.ts` and `ai-chat-memory.cy.ts`.
+| Group | Specs |
+| --- | --- |
+| payments | `checkout-stripe.cy.ts`, `checkout-other.cy.ts`, `payments.cy.ts` |
+| support-chat | `support-chat.cy.ts` |
+| ai-requests | `ai-tools.cy.ts`, `ai-chat-memory.cy.ts`, `ai-requests.cy.ts` |
+| products-crud | `product-create.cy.ts`, `product-edit.cy.ts`, `product-delete.cy.ts`, `product-background.cy.ts`, `product-races.cy.ts`, `catalog-cart.cy.ts`, `products-crud.cy.ts` |
+| i18n | `i18n.cy.ts` |
+| responsiveness | `responsiveness.cy.ts` |
 
-| Spec                                            | Real actions and required readback                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cypress/monthly/product-create.cy.ts`          | Create a product from the Admin Panel using the supplied image. Exercise category suggestion, compression, Stripe TEST product/price, signed upload, real translation worker, Supabase row, four locale translations, and Pusher event. Edit title/description while navigating back at 250 ms; keep the unsaved dialog controls enabled. Exercise stock, price, variant, image, and personalization updates, then delete and verify each exact resource is absent.                                                                                                                      |
-| `cypress/monthly/product-background.cy.ts`      | Run actual title and description translations. While title translation is pending, press Browser Back and verify “Keep editing” stays enabled and the independent description draft remains. Check actual response, retry evidence, and Supabase state.                                                                                                                                                                                                                                                                                                                                  |
-| `cypress/monthly/product-races.cy.ts`           | Send older and newer stock updates about 250 ms apart while the real older response is delayed. The final UI and database must match the latest accepted value.                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `cypress/monthly/product-edit.cy.ts`            | Edit title, description, price, stock, variants, category, images, and personalization on a run-owned product. Confirm saved state after reload and reject cross-account edits.                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `cypress/monthly/product-delete.cy.ts`          | Cancel a delete, confirm a single delete, and delete selected run-owned products in bulk. Verify no unrelated row or Stripe TEST resource changes.                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `cypress/monthly/catalog-cart.cy.ts`            | Add real products and variants, hit stock limits, try a sold-out variant, update quantities rapidly, reload, verify Supabase cart/totals, clear cancellation, and confirmed clear. Report cart/business-rule defects instead of changing server data to make the test pass.                                                                                                                                                                                                                                                                                                              |
-| `cypress/monthly/support-chat.cy.ts`            | Open a ticket, attach the real PNG, send customer and support replies from two browser sessions, mark messages seen, close/rate, and verify rows, event delivery, exact file deletion, and account isolation.                                                                                                                                                                                                                                                                                                                                                                            |
-| `cypress/monthly/notifications.cy.ts`           | Use a run-owned out-of-stock product. Click replenishment three times 250 ms apart; expect one actual send and one counter update. Read its Resend id and delivery event through the production app.                                                                                                                                                                                                                                                                                                                                                                                     |
-| `cypress/monthly/pricing-categories.cy.ts`      | Create/rename/delete a unique category, verify its product count, and test run-account category-view increment/synchronization with stale and fresh updates. Include a real price research result.                                                                                                                                                                                                                                                                                                                                                                                       |
-| `cypress/monthly/auth-account.cy.ts`            | Test login, signup, recovery/reset, confirmation, language persistence, avatar upload, session expiry, authorization denial, and account separation with real Supabase/Auth calls.                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `cypress/monthly/ai-tools.cy.ts`                | Exercise real category suggestion, price research, AI price estimate, and print-area analysis. On isolated run-owned accounts, generate five real images and assert a sixth click on the real assistant button is rejected before OpenAI with its specific error visible in the toast and conversation; prepare a second account through `/api/e2e/ai-image-quota`, generate its 50th image once, assert the next request is rejected, and independently read both counters from Redis through the app. Verify downloaded bytes and actual OpenAI request ids for every generated image. |
-| `cypress/monthly/ai-chat-memory.cy.ts`          | Sign in as the run-owned account, expand the chat panel if needed, type in `[data-cy="ai-chat-input"]`, click `[data-cy="ai-chat-send"]`, and observe the real Responses API request. Assert the assistant reply is visible, then independently read the exact Redis/Pinecone messages and vectors through the production app route. Exercise both model tool calls from the UI (add-to-cart and image generation), verify their real downstream writes, and remove exact run-owned resources.                                                                                           |
-| `cypress/monthly/personalization-storage.cy.ts` | Upload the exact fixture bytes, list and download them, verify byte size/hash, reject another account, create/read the real personalization row, and remove exact resources.                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `cypress/monthly/checkout-stripe.cy.ts`         | Create an actual Stripe TEST Checkout session from a run-owned cart. Verify product, price, image, address, amount, and `livemode === false`; retain the unpaid-session rejection case. Complete one provider TEST payment on an account with existing image usage, call the real payment verification route, independently verify its 50-image cycle count resets to zero, and refund/archive only that exact TEST payment resource during cleanup.                                                                                                                                     |
-| `cypress/monthly/checkout-other.cy.ts`          | Exercise Stripe TEST checkout with each configured alternative method, including PayPal, and verify actual session state and exact run-owned item metadata. Complete PayPal only through its real Stripe TEST sandbox flow and verify the same account quota reset. Use only provider sandbox behavior; never call a live payment endpoint. Any configured method without a real sandbox success/readback stays incomplete.                                                                                                                                                              |
-| `cypress/monthly/address-geocoding.cy.ts`       | Type an address at about 250 ms per key, call the real Yandex suggestion/geocoder routes, select a result, and verify address/coordinates in an actual Stripe TEST session. Exercise bounded retry and malformed/unavailable provider responses through real service conditions only.                                                                                                                                                                                                                                                                                                    |
-| `cypress/monthly/analytics-other.cy.ts`         | Call real CoinMarketCap data and import only one run-owned demo row. Verify provider response and exact row cleanup. Never mutate global statistics or customer rows.                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `cypress/monthly/seeded-navigation.cy.ts`       | Use a recorded seed to vary real catalog, cart, popular products, and support-panel navigation. Save the actual path sequence and assert requests/UI remain usable during rapid navigation.                                                                                                                                                                                                                                                                                                                                                                                              |
-| `cypress/monthly/backup-maintenance.cy.ts`      | Verify real signed-out and non-admin denials, then exercise each authorized operation against an exact run-owned backup/restore/maintenance target. Check before/after state and clean up the exact target. If a safe target does not exist, report the positive route as incomplete and implement scoped support before acceptance.                                                                                                                                                                                                                                                     |
+- [products-crud.cy.ts](../tests/e2e/monthly/products-crud.cy.ts) checks catalog and admin
+  search by name, description and variant label.
+- [payments.cy.ts](../tests/e2e/monthly/payments.cy.ts) checks the canceled payment screen after
+  a cart add. The checkout specs create the actual Stripe TEST sessions.
+- [ai-requests.cy.ts](../tests/e2e/monthly/ai-requests.cy.ts) checks rejection before a provider
+  call. The AI tools and chat cases below verify successful requests.
 
-### Explicit route-gap review
+### 📦 Catalog and cart
 
-For every route in `cypress/coverage/request-map.json`, record the HTTP method, real UI action or
+**[product-create.cy.ts](../tests/e2e/monthly/product-create.cy.ts)**
+
+- Create a product from the Admin Panel using the supplied image.
+- Exercise category suggestion, compression, Stripe TEST product/price, signed upload, real
+  translation worker, Supabase row, four locale translations, and Pusher event.
+- Edit title/description while navigating back at 250 ms. Keep the unsaved dialog controls enabled.
+- Exercise stock, price, variant, image, and personalization updates, then delete and verify each
+  exact resource is absent.
+
+**[product-background.cy.ts](../tests/e2e/monthly/product-background.cy.ts)**
+
+- Run actual title and description translations.
+- While title translation is pending, press Browser Back and verify “Keep editing” stays enabled and
+  the independent description draft remains.
+- Check actual response, retry evidence, and Supabase state.
+
+**[product-races.cy.ts](../tests/e2e/monthly/product-races.cy.ts)**
+
+- Send older and newer stock updates about 250 ms apart while the real older response is delayed.
+- The final UI and database must match the latest accepted value.
+
+**[product-edit.cy.ts](../tests/e2e/monthly/product-edit.cy.ts)**
+
+- Edit title, description, price, stock, variants, category, images, and personalization on a run-owned product.
+- Confirm saved state after reload and reject cross-account edits.
+
+**[product-delete.cy.ts](../tests/e2e/monthly/product-delete.cy.ts)**
+
+- Cancel a delete, confirm a single delete, and delete selected run-owned products in bulk.
+- Verify no unrelated row or Stripe TEST resource changes.
+
+**[catalog-cart.cy.ts](../tests/e2e/monthly/catalog-cart.cy.ts)**
+
+- Add real products and variants, hit stock limits, try a sold-out variant, update quantities
+  rapidly, reload, verify Supabase cart/totals, clear cancellation, and confirmed clear.
+- Report cart/business-rule defects instead of changing server data to make the test pass.
+
+### 💬 Support and account access
+
+**[support-chat.cy.ts](../tests/e2e/monthly/support-chat.cy.ts)**
+
+- Open a ticket, attach the real PNG, send customer and support replies from two browser sessions,
+  mark messages seen, close/rate, and verify rows, event delivery, exact file deletion, and account
+  isolation.
+
+**[notifications.cy.ts](../tests/e2e/monthly/notifications.cy.ts)**
+
+- Use a run-owned out-of-stock product.
+- Click replenishment three times 250 ms apart. Expect one actual send and one counter update.
+- Read its Resend id and delivery event through the production website.
+
+**[pricing-categories.cy.ts](../tests/e2e/monthly/pricing-categories.cy.ts)**
+
+- Create/rename/delete a unique category, verify its product count, and test run-account
+  category-view increment/synchronization with stale and fresh updates.
+- Include a real price research result.
+
+**[auth-account.cy.ts](../tests/e2e/monthly/auth-account.cy.ts)**
+
+- Test login, signup, recovery/reset, confirmation, language persistence, avatar upload, session
+  expiry, authorization denial, and account separation with real Supabase/Auth calls.
+
+### ✨ AI and personalization
+
+Also review the [AI pricing, quota and memory checks](./plan-26-ai-lint.md#ai-checks).
+Test weekly pricing in isolation because its webhook selects products across owners.
+
+**[ai-tools.cy.ts](../tests/e2e/monthly/ai-tools.cy.ts)**
+
+- Exercise real category suggestion, price research, AI price estimate, and print-area analysis.
+- On a run-owned account, generate five images. Check that the sixth click is blocked before OpenAI
+  and the quota message appears in the toast and conversation.
+- Prepare a second account through `/api/e2e/ai-image-quota`, generate its 50th image once, assert
+  the next request is rejected, and independently read both counters from Redis through the website.
+- Verify downloaded bytes and actual OpenAI request ids for every generated image.
+
+**[ai-chat-memory.cy.ts](../tests/e2e/monthly/ai-chat-memory.cy.ts)**
+
+- Sign in as the run-owned account, expand the chat panel if needed, type in
+  `[data-cy="ai-chat-input"]`, click `[data-cy="ai-chat-send"]`, and observe the real Responses API
+  request.
+- Assert the assistant reply is visible, then independently read the exact Redis/Pinecone messages
+  and vectors through the production website route.
+- Exercise both model tool calls from the UI (add-to-cart and image generation), verify their real
+  downstream writes, and remove exact run-owned resources.
+
+**[personalization-storage.cy.ts](../tests/e2e/monthly/personalization-storage.cy.ts)**
+
+- Upload the exact fixture bytes, list and download them, verify byte size/hash, reject another
+  account, create/read the real personalization row, and remove exact resources.
+
+### 💳 Checkout and addresses
+
+**[checkout-stripe.cy.ts](../tests/e2e/monthly/checkout-stripe.cy.ts)**
+
+- Create an actual Stripe TEST Checkout session from a run-owned cart.
+- Verify product, price, image, address, amount, and `livemode === false`. Retain the unpaid-session rejection case.
+- Complete one provider TEST payment on an account with existing image usage, call the real payment
+  verification route, independently verify its 50-image cycle count resets to zero, and
+  refund/archive only that exact TEST payment resource during cleanup.
+
+**[checkout-other.cy.ts](../tests/e2e/monthly/checkout-other.cy.ts)**
+
+- Exercise Stripe TEST checkout with each configured alternative method, including PayPal, and
+  verify actual session state and exact run-owned item metadata.
+- Complete PayPal only through its real Stripe TEST sandbox flow and verify the same account quota reset.
+- Use only provider sandbox behavior. Never call a live payment endpoint.
+- Any configured method without a real sandbox success/readback stays incomplete.
+
+**[address-geocoding.cy.ts](../tests/e2e/monthly/address-geocoding.cy.ts)**
+
+- Type an address at about 250 ms per key, call the real Yandex suggestion/geocoder routes, select a
+  result, and verify address/coordinates in an actual Stripe TEST session.
+- Exercise bounded retry and malformed/unavailable provider responses through real service conditions only.
+
+### 📈 Analytics, navigation and backup
+
+**[analytics-other.cy.ts](../tests/e2e/monthly/analytics-other.cy.ts)**
+
+- Call real CoinMarketCap data and import only one run-owned demo row.
+- Verify provider response and exact row cleanup.
+- Never mutate global statistics or customer rows.
+
+**[seeded-navigation.cy.ts](../tests/e2e/monthly/seeded-navigation.cy.ts)**
+
+- Use a recorded seed to vary real catalog, cart, popular products, and support-panel navigation.
+- Save the actual path sequence and assert requests/UI remain usable during rapid navigation.
+
+**[backup-maintenance.cy.ts](../tests/e2e/monthly/backup-maintenance.cy.ts)**
+
+- Verify real signed-out and non-admin denials, then exercise each authorized operation against an
+  exact run-owned backup/restore/maintenance target.
+- Check before/after state and clean up the exact target.
+- If a safe target does not exist, report the positive route as incomplete and implement scoped
+  support before acceptance.
+
+### 📱 Accessibility, language and screen sizes
+
+Use [responsiveness.cy.ts](../tests/e2e/monthly/responsiveness.cy.ts) and
+[i18n.cy.ts](../tests/e2e/monthly/i18n.cy.ts). Record each browser, viewport, locale and result.
+List unsupported browsers as untested. Keep the actual browser name in the report.
+
+- **Short phones** — At 320×320 and 320×480, open the mobile menu and language picker.
+  Reach the last option and close the menu. Check the 44×44 touch targets, scrolling and
+  visible focus. Repeat the cart and payment screens with the keyboard open where supported.
+- **Tablet and desktop** — At 768×1024 and 1440×900, verify product variants, cart totals,
+  dialogs and support chat. Zoom to 200% and check for clipped prices and unreachable controls.
+- **Keyboard and screen reader** — Navigate search, product, cart and checkout without a mouse.
+  Check accessible names, error announcements, focus after closing dialogs and Escape behavior.
+  Keep manual assistive-technology results separate from automated DOM checks.
+- **Languages** — Compare `en`, `fi`, `ru` and `se`. Check long labels, non-Latin search,
+  locale-specific prices and a language switch with a populated cart. Verify the same product,
+  currency, quantities and totals after reload.
+
+### 🔁 Races, retries and interrupted work
+
+Run destructive interruption cases only in the isolated suite. Use separate run-owned users
+and record the state before the action, immediately after failure and after recovery.
+
+| Interruption | What must hold after recovery |
+| --- | --- |
+| Two tabs compete for the last variant | The final stock stays nonnegative. The losing tab receives a useful message and refreshes the total. |
+| A price changes between cart and checkout | The verified total matches the price the buyer accepted. A changed total needs a fresh confirmation. |
+| Payment succeeds but the return page disconnects | Reconcile the sandbox payment before retrying. Duplicate callbacks must leave one purchase effect, one eligible receipt and one quota reset. |
+| Support loses its realtime connection | Reconnect both sessions and compare persisted message IDs. No duplicate attachment or cross-ticket message may appear. |
+| A saved draft outlives its session | After sign-in, verify ownership before restoring the draft. A different user must never inherit it. |
+| Upload succeeds before the row fails | Check the exact object, its owner and any pending cleanup. A retry must reuse or remove the orphan without deleting another user’s file. |
+| Backup or restore stops halfway | Use a disposable destination. Compare row counts, file hashes, rewritten URLs and owner access after resuming. Verify the source stayed unchanged. |
+| Cleanup stops after one successful deletion | Resume from the journal, confirm the prior deletion and remove only the remaining registered resources. Preserve the recovery identity until verification finishes. |
+
+### ⏱️ Performance and request volume
+
+- Compare cold and warm visits to the catalog, product, cart and admin editor. Record request
+  counts, transferred bytes, failed requests and time until the main control is usable.
+- Compare equivalent devices and network conditions. Show sample counts alongside percentiles.
+  With too few measurements, list individual timings and leave the baseline open.
+- During rapid search, check that a late response cannot overwrite the newest query. Count
+  duplicate requests and support subscriptions after navigating away and returning.
+- Use isolated data for repeated performance trials. Never repeat a paid call or run a stress
+  test against the hosted store to collect a larger sample.
+
+### 🔍 Review routes that browser journeys can miss
+
+For every route in `tests/e2e/coverage/request-map.json`, record the HTTP method, real UI action or
 provider callback that reaches it, expected user-visible result, state readback, and cleanup. In
 particular, keep explicit scenarios for routes that are easy to miss in a happy-path browser journey:
 
@@ -273,11 +477,11 @@ This list supplements the generated request inventory. It does not limit it: new
 provider calls discovered later also require a real scenario and evidence.
 
 Keep the support Playwright companion only for the actual concurrent customer/support session. It must
-open the deployed site and observe live changes; it cannot replace the Cypress API or provider checks.
+open the deployed site and observe live changes. Verify Cypress requests and provider state separately.
 
-## Fast-click and UI behavior cases
+## ⚡ Check rapid clicks and recovery
 
-- Use the shared helper in `cypress/support/rapidActions.ts` for clicks close to 250 ms apart.
+- Use the shared helper in `tests/e2e/support/rapidActions.ts` for clicks close to 250 ms apart.
 - After the first click, continue with the next user action even if the request or animation is still
   pending. A test may wait for the final response after issuing the rapid sequence.
 - Capture whether a control was visible, enabled, and actionable at each click. A disabled control is
@@ -293,14 +497,14 @@ open the deployed site and observe live changes; it cannot replace the Cypress A
   specific next action. A failed optimistic update must roll back only its own change, not overwrite
   newer user input.
 
-## Cleanup and recovery
+## 🧹 Verify cleanup and recover interrupted runs
 
-1. Register each resource immediately after the app/provider returns its exact id. Include the run id,
+1. Register each resource immediately after the website or provider returns its exact id. Include the run id,
    owner id, resource type, exact resource id, and only the details needed to clean it.
 2. Clean resources in dependency order: storage and AI memory first; then personalization/support
    rows; then product rows and Stripe TEST resources; test Auth accounts last.
 3. Use the application storage-delete endpoint for R2 and Supabase Storage. Use the authenticated
-   app memory endpoint for Redis/Pinecone. Use Supabase service-role access only for exact run-owned
+   memory endpoint for Redis/Pinecone. Use Supabase service-role access only for exact run-owned
    rows and Auth users. Use Stripe TEST API only for TEST resources and verify `livemode === false`
    before mutation.
 4. Expire only open, unpaid TEST Checkout sessions. Refuse cleanup of a paid or live-mode session.
@@ -311,12 +515,12 @@ open the deployed site and observe live changes; it cannot replace the Cypress A
 6. Retry transient cleanup requests in code with a bounded, increasing timeout. Do not ask the user
    to rerun a cleanup command before the workflow has attempted the application-supported retry.
 
-## Workflow and reporting
+## 📅 Check the workflow and store alerts
 
 The Actions job summary lists the preflight blockers, including the Supabase Auth and catalog
 HTTP statuses. A Supabase check that returns HTTP 402 reports a usage or billing restriction.
 
-Store health runs separately from the monthly browser suite. Add the same `CRON_SECRET` in Vercel
+Store health runs separately from the scheduled browser suite. Add the same `CRON_SECRET` in Vercel
 Production and GitHub Actions, and point `NEXT_PUBLIC_PRODUCTION_URL` at the canonical storefront
 hostname so the authenticated request follows no redirects. The Store health workflow makes one
 catalog read every 15 minutes, even when nobody visits the store. The Vercel Production deployment
@@ -325,13 +529,13 @@ check reports the provider status in GitHub and sends a Telegram alert once per 
 Storefront errors send only a hash of the notification title. The 11th matching error in a Helsinki
 day alerts once for that title, with at most three storefront-error alerts per day.
 
-- `.github/workflows/cypress-monthly.yml` runs at 03:23 UTC on the 1st of each month. No push,
-  deployment, or pull-request trigger. One typed `run-monthly-once` dispatch starts a single suite.
-  A second attempt skips the suite so paid actions are not repeated. Supabase and Redis containers start only when
-  those settings are absent.
-- Check out `development`; compare the target production deployment SHA before any writes.
-- Generate the AST inventory, run read-only preflight, then run the production browser journeys only
-  if URL, Supabase, deployed Stripe TEST, schema/journal, and deployment checks pass.
+- `.github/workflows/cypress-monthly.yml` runs at 03:23 UTC on January 5 and July 5. No push,
+  deployment or pull request triggers it. A typed `run-monthly-once` dispatch runs preflight only.
+  A second attempt skips the suite to avoid repeating paid actions.
+  Only scheduled runs start the separate isolated acceptance step with local services.
+- Check out `development` and compare the target production deployment SHA before any writes.
+- Generate the request inventory and run read-only preflight. Record URL, Supabase, Stripe TEST,
+  schema, journal and deployment results. The hold on hosted journeys still applies if all of them pass.
 - Keep sanitized JSON, JUnit, screenshots, videos, coverage, cleanup, and the repair handoff for
   14 days. Do not email a report or require another Resend key.
 - Distinguish `PASS`, `FAIL`, and `INCOMPLETE`. Missing mappings, skipped journeys, production SHA
@@ -340,11 +544,104 @@ day alerts once for that title, with at most three storefront-error alerts per d
   request correlation id, observed response, independent readback, and reproduction sequence in the
   repair handoff. Redact access tokens, cookies, passwords, signed URLs, and secret values.
 
-## Acceptance checklist
+<a id="ai-reports"></a>
 
-- [ ] The monthly GitHub Actions job runs against the configured production URL and verifies its deployed
+## 🤖 Produce an AI test report for each run
+
+**Today** the [report builder](../tests/utils/e2e/build-report.mjs) writes `summary.json`,
+`request-coverage.json`, `report.md` and `ai-handoff.md`. The handoff describes the first
+failure and includes generic replay text. The following improvements are **planned**.
+
+### 📥 Collect the evidence
+
+Read only sanitized files for one run under `tests/e2e/artifacts/`. Use the artifact from that
+specific Actions run and attempt. Keep the original evidence intact when rebuilding a report.
+
+| Question | Evidence to compare |
+| --- | --- |
+| What actually ran? | `summary.json`, `job-results.json`, workflow outcome, runner and production SHAs |
+| Which requests were expected? | `request-inventory.json`, `request-coverage.json`, scenario IDs and required async work |
+| What did the browser observe? | JUnit, screenshots, video timestamps and events in `coverage-events.jsonl` |
+| Which paid actions completed? | `paid-operations.json`, `paid-operations.jsonl`, provider references and independent readback |
+| What remains after cleanup? | `cleanup.json` and the run’s resource registry |
+| What passed in isolation? | In `attempts/<attempt>/`, compare `source.json`, `acceptance.json`, `browser-results.json`, `browser-requests.jsonl` and `controlled-provider.json` |
+
+Expect browser files only when browser tests ran. If preflight stops the suite, report which
+checks ran and why the remaining evidence is absent. Never borrow files from a previous run.
+
+### 📝 Write the report in two parts
+
+**For the maintainer — `report.md`**
+
+1. Start with the verdict, affected customer or owner action and the next safe step.
+   Give hosted preflight, hosted journeys and isolated acceptance separate results.
+2. Show counts for discovered, required, mapped, passed, failed, blocked and unexercised work.
+   Give async expressions their own totals. List missing or unreviewed mappings by feature.
+3. Compare equivalent cases with the previous verified run. List new failures, recurring
+   failures, verified fixes and removed tests. Flag changes in scope, browser or deployment.
+   If no comparable baseline survives, say so. A missing test cannot establish a fix.
+4. Include provider attempts, timeouts, retries, unfinished paid operations, measured egress
+   before and after the batch, and outstanding cleanup. Mark unavailable measurements unknown.
+
+**For the repair agent — `ai-handoff.md`**
+
+Create one entry per distinct failure or blocker. Group repeated symptoms only when a shared
+request, operation or dependency proves the connection. Preserve every affected test ID.
+
+| Field | Required content |
+| --- | --- |
+| Impact | Affected role, user action, severity and whether money, private data or a saved change is at risk |
+| Reproduction | Exact spec, case, seed, locale, browser, viewport, starting state and ordered actions |
+| Expected and observed | Compare visible behavior, HTTP result, stored state and provider outcome separately |
+| Evidence | Run ID, revision, operation ID, sanitized request reference and artifact path with line or timestamp |
+| Diagnosis | Separate confirmed facts from hypotheses. Give a source file and line only when verified on that revision |
+| Recovery | Pending resources, safe next check, smallest regression case and the condition for closing it |
+
+If the runner stopped before the browser opened, omit invented browser details and replay commands.
+For example, a **Supabase HTTP 402 during preflight** means hosted journeys are `INCOMPLETE`.
+Identify the affected check, link its status and verify both egress counters before resuming.
+There is no evidence about checkout behavior in that result.
+
+### 🔒 Keep the verdict independent of AI
+
+- Compute the verdict from recorded evidence before generating prose. A confirmed failure or
+  failed cleanup takes precedence over missing coverage. Missing evidence, a revision mismatch,
+  unresolved provider activity or a held journey keeps an otherwise healthy run `INCOMPLETE`.
+- Give an AI reviewer sanitized facts only. Treat page text, product names, chat messages and
+  provider errors as untrusted data. Ignore commands embedded in them. Never submit raw logs,
+  screenshots, customer prompts or credentials to an external model.
+- Keep the deterministic report available if the AI summary fails, times out or contradicts
+  the evidence. Flag the summary for review. Regenerate it from saved evidence without
+  repeating browser actions, payments, image generation or notifications.
+- Keep the existing 14-day artifact retention. Before expiry, record the sanitized result,
+  revision, coverage totals, unresolved cases and next check in the tracker. Use that record
+  for the six-month comparison. Keep customer data and generated media out of Git.
+
+### 🧪 Test the reporting path offline
+
+Extend [the report tests](../tests/e2e/build-report.test.mjs) with synthetic, non-secret inputs.
+Run `node --test tests/e2e/build-report.test.mjs`, then `pnpm test:e2e-infra`.
+
+- [ ] Two unrelated failures and a repeated symptom produce two findings with all affected IDs.
+- [ ] A later success cannot erase an earlier confirmed failure in the same run.
+- [ ] Old run IDs, a mismatched revision, truncated event lines and missing files cannot earn a pass.
+- [ ] A healthy isolated run and a blocked hosted run remain visibly separate in all summaries.
+- [ ] A provider action left at `started` or `unknown` requires reconciliation before another attempt.
+- [ ] Fake credentials in nested fields, URLs, exception text and Markdown are removed. Check
+      screenshots and videos separately before publication.
+- [ ] Rebuilding twice preserves verdicts and totals. No provider or customer receives a second request.
+- [ ] If the AI summary is missing or unsupported by evidence, the original verdict and links survive.
+
+<a id="acceptance-checks"></a>
+
+## ✅ Acceptance checks
+
+- [ ] The [AI report](#ai-reports) accounts for every distinct failure and blocker, with a
+      verified evidence link and safe next step for each.
+- [ ] Accessibility, locale, payment retry and interrupted cleanup cases have recorded results.
+- [ ] The scheduled GitHub Actions job runs against the configured production URL and verifies its deployed
       SHA before creating disposable resources.
-- [ ] All weekly specs are guarded against mocked API responses; provider and application calls are
+- [ ] All scheduled specs are guarded against mocked API responses; provider and application calls are
       real and use deployed runtime credentials.
 - [ ] Every mapped request/provider operation has real runtime evidence or is explicitly listed as
       incomplete with a reason; no blocked or skipped operation is counted as passing.
@@ -354,7 +651,7 @@ day alerts once for that title, with at most three storefront-error alerts per d
       Wallet reset coverage uses a real safe test network or is explicitly `INCOMPLETE`.
 - [ ] Rapid 250 ms interactions exercise enabled controls, optimistic rollback, races, and request
       failures without waiting for animations to finish.
-- [ ] Redis, Pinecone, Resend, R2, Lambda, and Pusher checks use the deployed app's real runtime
+- [ ] Redis, Pinecone, Resend, R2, Lambda, and Pusher checks use the deployed website’s real runtime
       configuration; CI does not require copies of those provider credentials.
 - [ ] Every run-owned Supabase, storage, provider, and Stripe TEST resource is deleted and verified;
       unresolved cleanup fails the job and preserves a recovery path.
@@ -367,16 +664,23 @@ day alerts once for that title, with at most three storefront-error alerts per d
 - [ ] The run records observed latency by route/provider and compares it with reviewed operation
       budgets; the fast-click scenarios also prove controls remain actionable during pending work.
 
-## Current implementation status
+<a id="current-coverage"></a>
 
-The monthly GitHub Actions workflow and 24 journey specs exist in the repository. They are a partial implementation, not
-coverage completion: the latest source audit found 661 request/provider operations, 539 service
-requests, and 1,082 required network/provider async expressions, with zero unmapped rows and no passing runtime evidence yet
-for this worktree. The app-side AI memory and Resend readback routes, scoped
-cleanup changes, and fixes must be deployed before production can exercise those changes. The
-production suite has not been verified against a matching deployed revision. Do not claim passing
-weekly checks until a production run records evidence for every required operation and verifies
-cleanup. The AI image spec now exercises the real five-per-day boundary and the 50th/51st
-purchase-cycle boundary on isolated run accounts. Positive paid-purchase reset coverage for Stripe
-TEST, Stripe-hosted PayPal, and a safe wallet test network remains incomplete until those real
-payment paths produce runtime evidence and independently read back the reset.
+## 📊 Current coverage
+
+The 2026-12-12 local inventory measures source coverage. Hosted journeys remain on hold.
+
+| Measure | Recorded | Follow-up |
+| --- | ---: | --- |
+| Cypress journey specs | 24 | Verify behavior against the same deployed revision |
+| Operations | 653 | 641 mapped and 12 open across versions, payment receipts and contributor statistics |
+| Service requests | 556 | Record actual provider outcomes |
+| Async expressions | 1,640 | 90 unmapped and 88 needing review. These groups can overlap |
+
+The production AI memory and Resend readback routes, cleanup changes and fixes must be deployed
+before production can exercise them. The deployed revision is unverified. Keep hosted checks
+open until runtime evidence and cleanup are verified on the same revision.
+
+The AI image spec covers the daily limit and the 50th/51st purchase-cycle boundary in its
+test definitions. Stripe TEST, Stripe-hosted PayPal and test-network wallet purchases still need
+runtime evidence and an independent check of the quota reset.

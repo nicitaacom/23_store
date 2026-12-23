@@ -21,7 +21,7 @@ fixed — see [VariantsForm.tsx](components/VariantsForm.tsx) and the per-varian
 
 ### 1.1 UI + file pathnames
 
-The add form shows the category selector and read-only price and stock at the top. The product preview
+The add form displays the AI-assigned category beside the Title label. The product preview
 below the gallery updates with the title, category, first variant price and total variant stock.
 Open the variant options disclosure to edit option values or change image attachment.
 
@@ -59,6 +59,12 @@ is inside a native `details` section, closed by default; closing the section kee
 The background translation toast lists each pending product by its submitted title. A matching
 `product:created` Pusher event removes that title from the pending list and adds a link to the created
 product; the final toast retains the completed names.
+
+On laptop and desktop, the workspace header places tabs beside the title and caps the modal at
+1080 by 760 pixels. The mobile layout keeps a full-height panel, horizontally scrollable tabs, and
+touch-sized controls. In Add product, the AI-assigned category appears beside the Title label.
+The gallery preview shows the category, default price, and total stock. Expand **Options for this new variant** to edit option values or image attachment
+and read their help text. The variant label, price and stock inputs stay visible.
 
 ### 1.2 Types
 

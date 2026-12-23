@@ -31,6 +31,8 @@ export function AuthModal() {
   const t = useI18n()
   const locale = useCurrentLocale()
   const authVariant = queryParams === "login" || queryParams === "recover" || queryParams === "resetPassword" ? queryParams : null
+  const showContributorOAuthNotice =
+    process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_SUPABASE_URL?.includes("rfezskrqcprsghnfujdq")
 
   const [isEmailSent, setIsEmailSent] = useState(false)
   const [isAuthCompleted, setIsAuthCompleted] = useState(false)
@@ -111,16 +113,23 @@ export function AuthModal() {
         </div>
 
         {queryParams === "login" || queryParams === "register" || queryParams === "recover" || queryParams === "resetPassword" ? (
-          <AuthForm
-            handleSubmit={handleSubmit}
-            onSubmit={onSubmit}
-            queryParams={queryParams}
-            register={register}
-            errors={errors}
-            isSubmitting={isSubmitting}
-            isEmailSent={isEmailSent}
-            responseMessage={responseMessage}
-          />
+          <>
+            <AuthForm
+              handleSubmit={handleSubmit}
+              onSubmit={onSubmit}
+              queryParams={queryParams}
+              register={register}
+              errors={errors}
+              isSubmitting={isSubmitting}
+              isEmailSent={isEmailSent}
+              responseMessage={responseMessage}
+            />
+            {showContributorOAuthNotice && (queryParams === "login" || queryParams === "register") && (
+              <p className="text-center text-sm text-subTitle">
+                OAuth is disabled for contributors in development. Please log in with email and password.
+              </p>
+            )}
+          </>
         ) : queryParams === "authCompleted" && isAuthCompleted === true ? (
           <div className="text-success flex flex-col justify-center w-full h-[150px]">
             <p className="text-success text-center text-xl">{t("auth.mission_passed")}</p>

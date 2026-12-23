@@ -77,7 +77,7 @@ export function FormatCategoryForm({ id, category_id }: FormatCategoryFormProps)
   return (
     <div
       className={twMerge(
-        "rounded border bg-background/70 px-3 py-2 shadow-none",
+        "rounded border bg-background/70 px-2 py-1 shadow-none",
         saveError ? "border-danger" : isUpdatingCategory ? "cursor-progress border-brand" : "border-border-color/30",
       )}
       aria-busy={isUpdatingCategory}>

@@ -227,6 +227,8 @@ export default {
   "modal.do_you_want_receive_check.email_placeholder": "Email",
   "modal.admin_panel.label": "Product workspace",
   "modal.cart.label": "Your Cart",
+  "modal.cart.removed_products_title": "Items removed from your cart",
+  "modal.cart.removed_products_message": "Some items are no longer available and were removed from your cart.",
 
   // =================        =================
   //                   TOAST
@@ -307,6 +309,8 @@ export default {
   "aichat.choose_catalog_product": "Choose a product in the store catalog to add it to your cart.",
   "aichat.header_title": "AI Shopping Assistant",
   "aichat.header_subtitle": "Find your perfect product in seconds",
+  "aichat.collapse_chat": "Collapse AI chat",
+  "aichat.expand_chat": "Expand AI chat",
   "aichat.button.send": "Send",
   "aichat.emptystate.title": "Ready to help you shop",
   "aichat.emptystate.subtitle": "Describe what you are looking for and I'll guide you to the perfect product",
@@ -429,6 +433,7 @@ export default {
   "product.variant_color": "Color",
   "product.variant_size": "Size",
   "product.variant_weight": "Weight",
+  "product.add_variant_required": "Add at least one variant.",
   "product.add_variant_action": "Add variant",
   "product.assign_current_image": "Use current image",
   "product.save_changes": "Save changes",

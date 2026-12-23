@@ -7,7 +7,6 @@ declare global {
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: string
       SUPABASE_SECRET_KEY: string
 
-
       UPSTASH_REDIS_REST_URL: string
       UPSTASH_REDIS_REST_TOKEN: string
 
@@ -22,6 +21,10 @@ declare global {
       R2_ACCESS_KEY_ID: string
       R2_SECRET_ACCESS_KEY: string
 
+      STORAGE_LEGACY_SUPABASE_ORIGINS: string
+      SUPABASE_DATABASE_ALLOWANCE_BYTES: string
+      SUPABASE_STORAGE_ALLOWANCE_BYTES: string
+
       PUSHER_APP_ID: string
       NEXT_PUBLIC_PUSHER_APP_KEY: string
       PUSHER_SECRET: string
@@ -34,7 +37,7 @@ declare global {
       PAYPAL_WEBHOOK_ID_LIVE: string
 
 
-      NEXT_STRIPE_SECRET_KEY: string
+      STRIPE_SECRET_KEY: string
 
       RESEND_SECRET: string
 
@@ -78,22 +81,8 @@ declare global {
 
       NEXT_PUBLIC_IS_DEBUG: string
 
-      STORAGE_PROVIDER: string
-      STORAGE_MIGRATION_PAUSED: string
-      STORAGE_CLEANUP_ENABLED: string
-      R2_ACCOUNT_STANDARD_ONLY: string
-
-      NEXT_PUBLIC_E2E: string
-      E2E_SUITE: string
-      E2E_BASE_URL: string
-      E2E_RUN_ID: string
-      E2E_SEED: string
-      E2E_TEST_PASSWORD: string
-      // eslint-disable-next-line local-rules/no-defined-unused-envs -- derived by scripts/e2e/run-weekly.mjs from the production URL
-      E2E_TEST_EMAIL_DOMAIN: string
-      // eslint-disable-next-line local-rules/no-defined-unused-envs -- read by scripts/e2e/run-weekly.mjs and supplied by .github/workflows/cypress-monthly.yml
-      E2E_BROWSER: string
-      E2E_ARTIFACT_DIR: string
+      // eslint-disable-next-line local-rules/no-defined-unused-envs -- Optional GitHub username read by the development command.
+      NEXT_PUBLIC_DEVELOPER: string
     }
   }
 }

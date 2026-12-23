@@ -201,9 +201,9 @@ export function AdminPanelModal({ ownerProducts, roles, isAuthenticated }: Admin
         "h-[100dvh] w-screen rounded-none border-0",
         "max-[767px]:[&_button]:min-h-[44px] max-[767px]:[&_button]:min-w-[44px]",
         // tablet+: floating dialog, height bounded to the viewport so it never overflows on short screens
-        "tablet:h-[88vh] tablet:max-h-[900px] tablet:w-[92vw] tablet:rounded-lg tablet:border",
-        // laptop / desktop: cap width so the dialog stays readable on wide screens
-        "laptop:w-[min(92vw,1100px)] desktop:w-[min(90vw,1400px)]",
+        "tablet:h-[84dvh] tablet:max-h-[760px] tablet:w-[92vw] tablet:rounded-lg tablet:border",
+        // Keep the two columns close together on wide screens
+        "laptop:w-[min(92vw,1080px)]",
       )}
       hideCloseButton
       disableDismiss={!!pendingRemoval || !!pendingDiscardAction}

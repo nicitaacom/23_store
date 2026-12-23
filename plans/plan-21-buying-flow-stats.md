@@ -145,7 +145,7 @@ BEFORE (/stats)                              AFTER (/stats, new section under th
 3. **Wire the adapter** — the 8 rows of §1's wire-up table. Every wire-up is one line calling `trackBuyingFlowEvent(...)`; a thrown tracking error never blocks a click (promise not awaited, `.catch` → console, UTMTracker posture).
 4. **Read action** per §5.4.
 5. **UI** per §5.5 — `BuyingFlow.tsx` mounted in `UTMDashboard.tsx` under the stat cards.
-6. **Verify with Playwright** against the dev server: land → open a product → add to cart → open cart → press Request Better Prices → each press lands a row (assert via a select with the service client or the read action) → /stats shows every stage ≥ 1, toggle switches the search panel. Report counts as facts. Write the Cypress spec mirroring [utm-visit-tracking.cy.ts](../cypress/e2e/utm-visit-tracking.cy.ts) (cleanup task deletes the rows it created); it runs in CI, the local binary stays broken.
+6. **Verify with Playwright** against the dev server: land → open a product → add to cart → open cart → press Request Better Prices → each press lands a row (assert via a select with the service client or the read action) → /stats shows every stage ≥ 1, toggle switches the search panel. Report counts as facts. Write the Cypress spec mirroring [utm-visit-tracking.cy.ts](../tests/e2e/legacy/utm-visit-tracking.cy.ts) (cleanup task deletes the rows it created); it runs in CI, the local binary stays broken.
 7. **Unit tests** per §5.6 with `pnpm test:unit`; then `pnpm type-check` + `pnpm lint`. Report warns/errs counts.
 8. **Document.** `app/[locale]/dev_readme-user-flow.md` (capture side, docs-structure 0→4, incl. the identity-inheritance section — see Decisions §3) + root `dev_readme-ui-buying-flow.md` (style recipes with copy-paste class strings) + 2 CLAUDE.md map rows + `dev_readme-supbase-sql.md` block + one line in [dev_readme-utm.md](<../app/[locale]/dev_readme-utm.md>) §6: per-click stats live in `23_buying_flow_events`, the AGAINST there still holds for `utm_stats` itself. Update the tracker row.
 
@@ -228,7 +228,7 @@ export interface IBuyingFlowStats {
 - `data-cy`: `buying-flow-section`, `buying-flow-stage-<event>`, `buying-flow-leak`, `buying-flow-toggle-misses`, `buying-flow-toggle-top`.
 - Every style recipe used lands in `dev_readme-ui-buying-flow.md` with copy-paste class strings.
 
-### 5.6 Unit tests (vitest "unit" project, node — pattern of [trackVisitAction.test.ts](../app/actions/trackVisitAction.test.ts))
+### 5.6 Unit tests (vitest "unit" project, node — pattern of [trackVisitAction.test.ts](../tests/utils/unit/actions/trackVisitAction.test.ts))
 
 - Action: refuses each §5.3 case; inserts on a valid input; resolves cookie before transport form; skips with neither; rate-limit branch.
 - Aggregation: distinct visitors per stage; checkout grouping; miss vs top-10 lists; leak picks the right stage; zero-stage divide guard.

@@ -53,11 +53,11 @@ function LanguageDropdownContent({ className, isDropUp = false, locale }: Langua
   }
 
   return (
-    <div className={twMerge("relative inline-flex w-[130px] flex-col", className)} ref={dropdownContainerRef}>
+    <div className={twMerge("relative inline-flex h-11 w-[130px] items-center", className)} ref={dropdownContainerRef}>
       {/* Trigger — w-full so it stretches to whatever width the container is */}
       <button
-        className="flex h-11 w-full items-center gap-1.5 rounded border border-border-color/35 bg-background/55 px-2.5 py-1
-        text-sm text-title transition-colors duration-150 hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/70"
+        className="flex h-9 w-full items-center gap-1.5 rounded border border-border-color/35 bg-background/55 px-2.5
+        text-sm leading-none text-title transition-colors duration-150 hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/70"
         data-cy="language-trigger"
         disabled={isLocalLoading}
         type="button"

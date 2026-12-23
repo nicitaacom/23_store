@@ -65,27 +65,13 @@ export function AdminPanelHeader({
         className,
       )}
       data-click-outside-ignore
-      parentClassName="relative flex h-auto flex-col gap-2 px-2 pb-2 pt-5 tablet:px-3 tablet:py-2"
+      parentClassName="relative grid h-auto grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-2 pb-2 pt-5 tablet:px-3 tablet:py-2 laptop:grid-cols-[auto_minmax(0,1fr)_auto] laptop:gap-3"
       particleCount={3}
       brandHsl={siteTheme === "halloween" ? "25, 100%, 55%" : "137, 82%, 52%"}
       verticalOverflow={18}>
-      <div className="flex w-full min-w-0 items-center justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-success/85">{t("workspace")}</p>
-          <h1 className="mt-px truncate text-[18px] font-semibold leading-none text-white tablet:text-[20px]">{title}</h1>
-        </div>
-        <button
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded border border-white/25 bg-white/10 text-white transition-colors duration-150 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50"
-          data-cy="admin-panel-close"
-          type="button"
-          onClick={onClose}
-          disabled={closeDisabled}
-          aria-label={t("close_admin_panel")}>
-          <IoMdClose size={20} />
-        </button>
-      </div>
+      <h1 className="col-start-1 row-start-1 min-w-0 truncate text-lg font-semibold leading-tight text-white">{title}</h1>
 
-      <nav className="flex w-full min-w-0 gap-1 overflow-x-auto pb-1 [scrollbar-width:thin]" aria-label={title}>
+      <nav className="col-span-2 col-start-1 row-start-2 flex min-w-0 gap-1 overflow-x-auto pb-1 [scrollbar-width:thin] laptop:col-span-1 laptop:col-start-2 laptop:row-start-1 laptop:pb-0" aria-label={title}>
         {(Object.keys(PANEL_ACTIONS) as TPanelAction[])
           .filter(action => (action !== "categories" && action !== "storage") || roles.includes("ADMIN"))
           .map(action => {
@@ -95,7 +81,7 @@ export function AdminPanelHeader({
             return (
               <button
                 className={twMerge(
-                  "flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded border px-2.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+                  "flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded border px-2.5 text-xs tablet:h-9 font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
                   isActive
                     ? "border-brand/60 bg-brand/15 text-brand"
                     : "border-white/15 bg-white/5 text-white/80 hover:border-white/35 hover:text-white",
@@ -112,6 +98,15 @@ export function AdminPanelHeader({
             )
           })}
       </nav>
+      <button
+        className="col-start-2 row-start-1 flex h-11 w-11 shrink-0 items-center justify-center rounded border border-white/25 bg-white/10 text-white transition-colors duration-150 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50 laptop:col-start-3"
+        data-cy="admin-panel-close"
+        type="button"
+        onClick={onClose}
+        disabled={closeDisabled}
+        aria-label={t("close_admin_panel")}>
+        <IoMdClose size={20} />
+      </button>
     </OrganicCanvasBackground>
   )
 }

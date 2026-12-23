@@ -263,7 +263,7 @@ message. `tinifyProductImages()` reports the first failed image once instead of 
 same fetch error for every image in the batch. `mapWithConcurrency()` bounds compression and
 Storage uploads to four requests and stops starting new ones after a failure.
 
-The `eslint-rules/no-vague-error-msg.js` rule only sees static strings. Runtime errors need this
+The `tests/utils/lint/rules/no-vague-error-msg.js` rule only sees static strings. Runtime errors need this
 step-specific handling in addition to lint checks.
 
 ## 5. Reproduction steps

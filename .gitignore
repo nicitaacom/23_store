@@ -22,12 +22,13 @@ TODO
 
 # testing
 /coverage
-/artifacts/e2e/
-/docker/e2e-weekly/runtime/
+/tests/e2e/artifacts/
+/tests/utils/e2e/docker/runtime/
+/tests/utils/.cache/
 storybook-static/
 /.cache/
-/cypress/screenshots/
-/cypress/videos/
+/tests/e2e/responsiveness/readme-before-after.md
+/tests/e2e/responsiveness/mobile-responsiveness-review/
 
 # next.js
 /.next/

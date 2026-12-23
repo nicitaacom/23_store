@@ -40,10 +40,13 @@ jobs:
           COMMIT_NAMING_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
           COMMIT_NAMING_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha || github.sha }}
           COMMIT_NAMING_PR_TITLE: ${{ github.event.pull_request.title || '' }}
-        run: node .github/scripts/validate-commit-naming.mjs
+        run: node tests/utils/lint/validate-commit-naming.mjs
 
       - name: Test commit name validator
         run: pnpm test:commit-naming
+
+      - name: Verify the E2E inventory and reporting gate
+        run: pnpm test:e2e-infra
 
       - name: Test custom ESLint rules
         run: pnpm test:eslint-rules
@@ -68,7 +71,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.cache/ms-playwright
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/tests/utils/.cache/ms-playwright
 
     steps:
       - name: Check out repository
@@ -86,8 +89,8 @@ jobs:
       - name: Cache Chromium
         uses: actions/cache@v4
         with:
-          path: .cache/ms-playwright
-          key: storybook-chromium-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          path: tests/utils/.cache/ms-playwright
+          key: storybook-chromium-tests-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -107,8 +110,7 @@ jobs:
           retention-days: 7
           path: |
             storybook-static
-            test-results
-            playwright-report
+            tests/e2e/artifacts/storybook
 
   required:
     name: CI required

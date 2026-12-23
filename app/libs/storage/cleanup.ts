@@ -6,6 +6,7 @@ import { storageProvider } from "./providers"
 import { storagePublicUrl } from "./references"
 import { storageRedis } from "./state"
 import { StorageRequestError } from "./authorization"
+import { storageConfig } from "@/config/storageConfig"
 import supabaseAdmin from "@/libs/supabase/supabaseAdmin"
 import type { TStorageObject, TStorageProviderName } from "@/ts/storage"
 
@@ -45,7 +46,7 @@ async function guestFileReferenced(object: TStorageObject): Promise<boolean> {
 }
 
 export async function runStorageCleanup(staging = false, start = false) {
-  if (process.env.STORAGE_CLEANUP_ENABLED !== "true" || fileChangesPaused()) return { paused: true, deleted: 0 }
+  if (!storageConfig.cleanupEnabled || fileChangesPaused()) return { paused: true, deleted: 0 }
   const redis = storageRedis()
   const stateKey = `storage:23:cleanup:${staging ? "staging" : "guests"}`
   const lockKey = `${stateKey}:running`

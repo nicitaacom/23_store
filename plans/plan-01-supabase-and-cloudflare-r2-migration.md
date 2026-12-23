@@ -553,7 +553,7 @@ Implementation/configuration: [storage documentation](../dev_readme-storage.md).
   by the existing Files import parser. Temporary uploads are outside the exported category prefixes.
 - Category folders need no manual creation. Uploading the first category object creates its
   visible prefix in `23-store-public`; the supplied backup creates product and avatar prefixes.
-- The user applied `scripts/storage/setup.sql` and reported **Success. No rows returned**.
+- The user applied `tests/utils/storage/setup.sql` and reported **Success. No rows returned**.
   Remaining setup and import will happen against the redeployed production application.
 - The user's latest branch requirement supersedes §4.1: work only on `development`, publish
   `production` when explicitly requested, and keep the working checkout on `development`.

@@ -1,4 +1,14 @@
 /** @type {import('next').NextConfig} */
+const path = require("node:path")
+const dotenv = require("dotenv")
+
+if (process.env.NODE_ENV === "development") {
+  dotenv.config({
+    path: [".env.local.example", ".env.local", ".env.local.development"].map(fileName => path.join(__dirname, fileName)),
+    override: true,
+  })
+}
+
 const nextConfig = {
   reactStrictMode: false,
 

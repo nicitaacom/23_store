@@ -17,11 +17,16 @@ export function UTMTracker() {
 
     // a refresh must not re-attribute the visit, so the params leave the address bar once they are sent
     function stripUTMParamsFromUrl() {
-      const remainingParams = new URLSearchParams(window.location.search)
-      for (const utmParamName of UTM_PARAM_NAMES) remainingParams.delete(utmParamName)
-
-      const search = remainingParams.toString()
-      window.history.replaceState({}, "", window.location.origin + window.location.pathname + (search ? `?${search}` : ""))
+      const trackedUrl = new URL(currentUrl)
+      const liveUrl = new URL(window.location.href)
+      if (liveUrl.pathname !== trackedUrl.pathname) return
+      for (const name of UTM_PARAM_NAMES) {
+        const trackedValues = trackedUrl.searchParams.getAll(name)
+        const liveValues = liveUrl.searchParams.getAll(name)
+        if (trackedValues.length === liveValues.length
+          && trackedValues.every((value, index) => value === liveValues[index])) liveUrl.searchParams.delete(name)
+      }
+      if (liveUrl.href !== window.location.href) window.history.replaceState(null, "", liveUrl.href)
     }
 
     // even with no UTM params the visit is still tracked, as organic / direct

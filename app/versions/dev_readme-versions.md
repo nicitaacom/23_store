@@ -83,7 +83,7 @@ A change to the support button names `SupportButton.tsx`. A mixed update shows b
 
 ### 0.1.1 · Add a column and a table
 
-These are two changes from the [0.1.1 schema](../../scripts/versions/sql/0.1.1/tables.sql).
+These are two changes from the [0.1.1 schema](../../tests/utils/versions/sql/0.1.1/tables.sql).
 Both use `IF NOT EXISTS`. Green marks what the release creates when that object is missing.
 
 ![Version 0.1.1 adds password_reset_required with a default of false to 23_users and creates the 23_versions table when missing.](../../docs/versions/0.1.1-schema.svg)

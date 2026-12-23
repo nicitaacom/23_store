@@ -13,6 +13,7 @@ import { PayWithPaypalButton } from "@/components/ui/Modals/CartModal/PaymentBut
 import { PayWithSolanaButton } from "@/components/ui/Modals/CartModal/PaymentButtons/components/PayWithSolanaButton"
 import { PayWithStripeButton } from "@/components/ui/Modals/CartModal/PaymentButtons/components/PayWithStripeButton"
 import { PaymentButtons } from "@/components/ui/Modals/CartModal/PaymentButtons/PaymentButtons"
+import ToastProvider from "@/providers/ToastProvider"
 
 function CartModalExample({ isEmpty = false }: { isEmpty?: boolean }) {
   useLayoutEffect(() => {
@@ -50,6 +51,32 @@ export const Cart: Story = {
 
 export const EmptyCartModal: Story = {
   render: () => <CartModalExample isEmpty />,
+}
+
+function DeletedCartProductExample() {
+  useLayoutEffect(() => {
+    useCartStore.setState({ products: { "deleted-product": { id: "deleted-product", quantity: 1, variantId: null } } })
+  }, [])
+
+  return (
+    <>
+      <CartModal />
+      <ToastProvider />
+    </>
+  )
+}
+
+export const DeletedCartProduct: Story = {
+  render: () => <DeletedCartProductExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const warning = await canvas.findByText("Items removed from your cart")
+
+    await expect(warning.closest("[data-toast-variant]")).toHaveAttribute("data-toast-variant", "warning")
+    await waitFor(() => expect(canvas.getByText("Some items are no longer available and were removed from your cart.")).toBeVisible())
+    await expect(useCartStore.getState().products).toEqual({})
+    await expect(useCartStore.getState().hasRemovedProductsWarning).toBe(false)
+  },
 }
 
 // Regression cover for "the X in the cart modal does nothing": the close has to hide the modal on

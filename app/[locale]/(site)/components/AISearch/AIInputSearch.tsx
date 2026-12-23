@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { BiChevronDown } from "react-icons/bi"
+import { useEffect, useId, useState } from "react"
+import { BiChevronDown, BiChevronLeft, BiChevronRight } from "react-icons/bi"
 import { BsStars } from "react-icons/bs"
 import { useSwipeable } from "react-swipeable"
 import { twMerge } from "tailwind-merge"
@@ -32,6 +32,8 @@ export function AIInputSearch() {
     handleKeyPress,
     handleTextareaInput,
   } = useAIChat()
+  const desktopChatId = useId()
+  const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(false)
   const [isDesktop, setIsDesktop] = useState<boolean | null>(null)
   const [isExpanded, setIsExpanded] = useState(false)
 
@@ -102,10 +104,33 @@ export function AIInputSearch() {
 
   if (isDesktop) {
     return (
-      <aside className="panel-scroll min-h-0 overflow-x-hidden overflow-y-auto rounded-[4px] border border-border-color/20 bg-background/90 px-4 py-2 shadow-2xl shadow-black/10">
+      <aside
+        className={twMerge(
+          "panel-scroll min-h-0 overflow-x-hidden overflow-y-auto rounded-[4px] border border-border-color/20 bg-background/90 shadow-2xl shadow-black/10 [container-type:inline-size]",
+          isDesktopCollapsed ? "w-12 py-2" : "px-4 py-2",
+        )}
+        aria-label={t("header_title")}
+        data-ai-chat-collapsed={isDesktopCollapsed || undefined}>
         <div className="flex h-full min-h-0 w-full flex-col gap-5 font-primary">
-          <ChatHeader />
-          {assistantBody}
+          <div className={twMerge("flex shrink-0 items-start gap-2", isDesktopCollapsed ? "justify-center" : "justify-between")}>
+            {!isDesktopCollapsed && <ChatHeader />}
+            <button
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border-color/30 text-success hover:bg-success/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-success"
+              aria-controls={desktopChatId}
+              aria-expanded={!isDesktopCollapsed}
+              aria-label={t(isDesktopCollapsed ? "expand_chat" : "collapse_chat")}
+              onClick={() => setIsDesktopCollapsed(isCollapsed => !isCollapsed)}
+              type="button">
+              {isDesktopCollapsed ? (
+                <BiChevronLeft className="text-xl" aria-hidden="true" />
+              ) : (
+                <BiChevronRight className="text-xl" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+          <div className={isDesktopCollapsed ? "hidden" : "contents"} id={desktopChatId}>
+            {assistantBody}
+          </div>
         </div>
       </aside>
     )

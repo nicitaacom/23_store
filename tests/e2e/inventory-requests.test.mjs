@@ -8,7 +8,7 @@ import {
   getSupabaseQueryDescriptor,
   isNetworkCall,
   isPrivateEnvironmentFileName,
-} from "../../scripts/e2e/inventory-requests.mjs"
+} from "../utils/e2e/inventory-requests.mjs"
 
 test("private local environment filenames are excluded from source discovery", () => {
   assert.equal(isPrivateEnvironmentFileName(".env.local"), true)

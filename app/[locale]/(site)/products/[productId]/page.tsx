@@ -93,7 +93,7 @@ export default async function ProductPage({ params: paramsPromise }: ProductPage
         </nav>
 
         <Link
-          className="inline-flex min-h-[44px] w-fit items-center gap-2 rounded-[4px] border border-success/25 bg-success/5 px-4 py-2 text-sm font-semibold text-success transition-colors duration-300 hover:border-success hover:bg-success hover:text-background max-[767px]:px-2 max-[767px]:py-1"
+          className="inline-flex min-h-[44px] w-fit items-center gap-2 rounded-[4px] border border-success/40 bg-background/85 px-4 py-2 text-sm font-semibold text-title shadow-sm backdrop-blur-sm transition-colors duration-200 hover:border-success hover:bg-success hover:text-title-foreground hover:shadow-[0_0_0_2px_hsl(var(--success)/0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background max-[767px]:px-2 max-[767px]:py-1"
           href={`/${params.locale}`}>
           <BiArrowBack className="text-lg" />
           {t("back_to_catalog")}

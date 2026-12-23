@@ -44,7 +44,7 @@ This example follows the **Add category** control in `CategoriesForm.tsx` throug
 | Add a column | For the replenishment migration, draw `23_products` with an existing product ID. Add a **green vertical column** headed `replanishment_requests_count`, with **+ New column** above it and the default `0` in its cells. Preserve the schema’s spelling. |
 | Update a value | For the button click above, keep the same product ID and highlight **one cell** under `replanishment_requests_count`. Label it **Updated · 0 → 1**. The button’s badge and the stored count should agree. |
 
-The column comes from the [table migration](./scripts/versions/sql/0.1.1/tables.sql). The click increments it through the [database function](./scripts/versions/sql/0.1.1/functions.sql).
+The column comes from the [table migration](./tests/utils/versions/sql/0.1.1/tables.sql). The click increments it through the [database function](./tests/utils/versions/sql/0.1.1/functions.sql).
 
 ### Add a column or a whole table
 

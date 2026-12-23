@@ -237,7 +237,7 @@ files progress: N / M files                   files progress: 23 MB / 230 MB (by
   `error` severity — this is the one that can hard-fail `pnpm lint`), #15 (no functions in deps).
 - `good-bad-examples.md` — `<fnName>Resp` / `response` naming, no vague `results` in hook/store
   state, ref pattern for any function that would otherwise sit in a `useCallback` deps array.
-- `eslint-rules/type-naming-prefix.js` — every new exported `type` needs a `T` prefix (no
+- `tests/utils/lint/rules/type-naming-prefix.js` — every new exported `type` needs a `T` prefix (no
   `interface`s in this feature, matching the existing `backupTables.ts` style).
 - Read `19_spotify-clone/app/features/backup/dev_readme-backup.md` for the architecture reference —
   it already documents a 3rd, similarly-shaped port (`26_hot-delivery`, admin-gated, no per-row
