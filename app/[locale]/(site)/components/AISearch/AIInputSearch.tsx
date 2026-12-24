@@ -13,6 +13,7 @@ import { ChatMessages } from "./ChatMessages"
 import { MemoryDebug } from "../MemoryDebug"
 import { useScopedI18n } from "@/locales/client"
 import { useSupportDropdown } from "@/store/ui/useSupportDropdown"
+import { useVisualViewportBottom } from "@/hooks/useVisualViewportBottom"
 
 // http://localhost:6006/?path=/story/commerce-aisearch--search-entry-point
 export function AIInputSearch() {
@@ -36,6 +37,7 @@ export function AIInputSearch() {
   const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(false)
   const [isDesktop, setIsDesktop] = useState<boolean | null>(null)
   const [isExpanded, setIsExpanded] = useState(false)
+  const viewportBottom = useVisualViewportBottom(isExpanded && isDesktop === false)
 
   useEffect(() => useSupportDropdown.subscribe(({ isDropdown }) => {
     if (isDropdown) setIsExpanded(false)
@@ -82,7 +84,7 @@ export function AIInputSearch() {
         handleKeyPress={handleKeyPress}
         handleTextareaInput={handleTextareaInput}
       />
-      <MemoryDebug memory={memory} debugContext={debugContext} />
+      {viewportBottom === 0 && <MemoryDebug memory={memory} debugContext={debugContext} />}
     </>
   )
 
@@ -136,16 +138,16 @@ export function AIInputSearch() {
     )
   }
 
-  // 16px inset, 48px chat button, 12px gap, so the sheet ends before the button.
-  const mobileSheetWidth = "calc(100% - 16px - 48px - 12px)"
-  // dvh follows the visible viewport, so the open sheet stays above the browser chrome.
-  const openSheetHeight = "min(72dvh, 680px, calc(100dvh - 4.5rem - max(1rem, env(safe-area-inset-bottom))))"
+  // Leave a 16px margin on both sides and room for the support button.
+  const mobileSheetWidth = "calc(100% - 16px - 4.75rem)"
+  const bottom = `calc(max(1rem, env(safe-area-inset-bottom)) + ${viewportBottom}px)`
+  const openSheetHeight = `min(72dvh, 680px, calc(100dvh - 4.5rem - ${bottom}))`
 
   return (
     <div
       style={{
         width: isExpanded ? mobileSheetWidth : "3rem",
-        bottom: "max(1rem, env(safe-area-inset-bottom))",
+        bottom,
         height: isExpanded ? openSheetHeight : "3rem",
       }}
       className="fixed right-[4.75rem] z-[110] flex flex-col overflow-hidden rounded-lg border border-border-color/30 bg-background/95 shadow-compact backdrop-blur-xl transition-[height,width] duration-300 laptop:hidden"
