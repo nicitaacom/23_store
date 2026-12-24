@@ -13,6 +13,7 @@ import { ChatMessages } from "./ChatMessages"
 import { MemoryDebug } from "../MemoryDebug"
 import { useScopedI18n } from "@/locales/client"
 import { useSupportDropdown } from "@/store/ui/useSupportDropdown"
+import { useVisualViewportBottom } from "@/hooks/useVisualViewportBottom"
 
 // http://localhost:6006/?path=/story/commerce-aisearch--search-entry-point
 export function AIInputSearch() {
@@ -36,6 +37,7 @@ export function AIInputSearch() {
   const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(false)
   const [isDesktop, setIsDesktop] = useState<boolean | null>(null)
   const [isExpanded, setIsExpanded] = useState(false)
+  const viewportBottom = useVisualViewportBottom(isExpanded && isDesktop === false)
 
   useEffect(() => useSupportDropdown.subscribe(({ isDropdown }) => {
     if (isDropdown) setIsExpanded(false)
@@ -82,7 +84,11 @@ export function AIInputSearch() {
         handleKeyPress={handleKeyPress}
         handleTextareaInput={handleTextareaInput}
       />
-      <MemoryDebug memory={memory} debugContext={debugContext} />
+      {viewportBottom === 0 && (
+        <div className="contents max-[1023px]:[@media(max-height:480px)]:hidden">
+          <MemoryDebug memory={memory} debugContext={debugContext} />
+        </div>
+      )}
     </>
   )
 
@@ -136,22 +142,22 @@ export function AIInputSearch() {
     )
   }
 
-  // 16px inset, 48px chat button, 12px gap, so the sheet ends before the button.
-  const mobileSheetWidth = "calc(100% - 16px - 48px - 12px)"
-  // dvh follows the visible viewport, so the open sheet stays above the browser chrome.
-  const openSheetHeight = "min(72dvh, 680px, calc(100dvh - 4.5rem - max(1rem, env(safe-area-inset-bottom))))"
+  // Leave a 16px margin on both sides and room for the support button.
+  const mobileSheetWidth = "calc(100% - 16px - 4.75rem)"
+  const bottom = `calc(max(1rem, env(safe-area-inset-bottom)) + ${viewportBottom}px)`
+  const openSheetHeight = `min(72dvh, 680px, calc(100dvh - 4.5rem - ${bottom}))`
 
   return (
     <div
       style={{
         width: isExpanded ? mobileSheetWidth : "3rem",
-        bottom: "max(1rem, env(safe-area-inset-bottom))",
+        bottom,
         height: isExpanded ? openSheetHeight : "3rem",
       }}
-      className="fixed right-[4.75rem] z-[110] flex flex-col overflow-hidden rounded-lg border border-border-color/30 bg-background/95 shadow-compact backdrop-blur-xl transition-[height,width] duration-300 laptop:hidden"
-      {...swipeHandlers}>
+      className="fixed right-[4.75rem] z-[110] flex flex-col overflow-hidden rounded-lg border border-border-color/30 bg-background/95 shadow-compact backdrop-blur-xl transition-[height,width] duration-300 laptop:hidden">
       <button
         className={twMerge("flex h-12 w-full shrink-0 items-center", isExpanded ? "gap-3 border-b border-success/10 px-3 text-left" : "justify-center")}
+        {...swipeHandlers}
         data-cy="ai-chat-toggle"
         type="button"
         onClick={() => isExpanded ? setIsExpanded(false) : openAssistant()}
@@ -166,7 +172,7 @@ export function AIInputSearch() {
         )}
       </button>
 
-      <div className={twMerge("min-h-0 flex-1 flex-col gap-3 overflow-hidden px-2 pb-2 pt-2", isExpanded ? "flex" : "hidden")}>
+      <div className={twMerge("min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-y-contain px-2 py-1", isExpanded ? "flex" : "hidden")}>
         {assistantBody}
       </div>
     </div>

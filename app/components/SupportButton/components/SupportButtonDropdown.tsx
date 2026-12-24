@@ -47,7 +47,7 @@ export default function SupportButtonDropdown({ panelRef }: { panelRef: RefObjec
 
   return (
     <section
-      className="support-chat-panel relative flex h-[520px] max-h-[calc(100dvh-max(1rem,env(safe-area-inset-bottom))-5rem-env(safe-area-inset-top))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-border-color/30 bg-background text-title shadow-[0_18px_60px_rgba(0,0,0,0.26)] outline-none laptop:max-h-[calc(100dvh-6rem-env(safe-area-inset-top))]"
+      className="support-chat-panel relative flex h-[520px] max-h-[calc(100dvh-max(1rem,env(safe-area-inset-bottom))-5rem-env(safe-area-inset-top)-var(--support-viewport-bottom,0px))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-border-color/30 bg-background text-title shadow-[0_18px_60px_rgba(0,0,0,0.26)] outline-none laptop:max-h-[calc(100dvh-6rem-env(safe-area-inset-top))]"
       aria-labelledby="support-chat-title"
       data-cy="support-chat-panel"
       id="support-chat"

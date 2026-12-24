@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef } from "react"
+import { type CSSProperties, useRef } from "react"
 import { motion, useReducedMotion } from "framer-motion"
 import { BiSupport } from "react-icons/bi"
 
@@ -10,6 +10,7 @@ import useEscOrClickOutside from "@/hooks/useOnEscOrClickOutside"
 import { useMessages } from "@/store/ui/useMessages"
 import { useScopedI18n } from "@/locales/client"
 import { useSupportDropdown } from "@/store/ui/useSupportDropdown"
+import { useVisualViewportBottom } from "@/hooks/useVisualViewportBottom"
 import SupportButtonDropdown from "@/components/SupportButton/components/SupportButtonDropdown"
 
 // export feault in order to lazy import this
@@ -23,12 +24,15 @@ export default function SupportButton() {
   const { unseenMessagesNumber } = useMessages()
   const { isDropdown, closeDropdown, toggle } = useSupportDropdown()
 
+  const viewportBottom = useVisualViewportBottom(isDropdown)
+
   useSupportChatFocus(panelRef, launcherRef, isDropdown)
   useEscOrClickOutside(dropdownRef, closeDropdown, { closeOnEscape: true, isHookEnabled: isDropdown })
 
   return (
     <div
-      className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 ${isDropdown ? "z-[1500]" : "z-[120]"} laptop:bottom-5 laptop:right-5`}
+      style={{ "--support-viewport-bottom": `${viewportBottom}px` } as CSSProperties}
+      className={`fixed bottom-[calc(max(1rem,env(safe-area-inset-bottom))+var(--support-viewport-bottom))] right-4 ${isDropdown ? "z-[1500]" : "z-[120]"} laptop:bottom-5 laptop:right-5`}
       ref={dropdownRef}>
       {isDropdown && (
         <motion.div

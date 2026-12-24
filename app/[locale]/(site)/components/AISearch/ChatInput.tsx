@@ -34,8 +34,8 @@ export function ChatInput({
   const t = useScopedI18n("aichat")
   return (
     <div className="shrink-0 rounded-xl border-2 border-border-color bg-foreground-accent hover:border-success/50 focus-within:border-success transition-colors duration-200">
-      <div className="flex items-center gap-3 px-4 py-3 [@container(max-width:359px)]:gap-2 [@container(max-width:359px)]:px-2">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 px-2 py-2 laptop:flex-nowrap laptop:gap-3 laptop:px-4 laptop:py-3 laptop:[@container(max-width:359px)]:gap-2 laptop:[@container(max-width:359px)]:px-2">
+        <div className="order-last flex w-full items-center gap-2 laptop:order-none laptop:w-auto">
           <Button
             className="text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-700/40 transition-colors"
             data-cy="ai-chat-generate-image"
@@ -59,16 +59,16 @@ export function ChatInput({
             <BsCart3 className="text-xl" />
           </Button>
 
-          <div className="w-px h-6 bg-border-color" />
+          <div className="hidden h-6 w-px bg-border-color laptop:block" />
         </div>
 
-        <div className="text-subTitle [@container(max-width:359px)]:hidden">
+        <div className="hidden text-subTitle laptop:block laptop:[@container(max-width:359px)]:hidden">
           <AiOutlineSearch className="text-xl" />
         </div>
 
         <textarea
-          className="hide-scrollbar min-h-[40px] leading-5 max-h-[120px] flex-1 bg-transparent
-          text-title placeholder:text-subTitle outline-none text-[15px] resize-none overflow-y-auto"
+          className="hide-scrollbar min-h-[40px] leading-5 max-h-[min(120px,20dvh)] min-w-0 flex-1 bg-transparent
+          text-title placeholder:text-subTitle outline-none text-base resize-none laptop:text-[15px] overflow-y-auto"
           data-cy="ai-chat-input"
           ref={inputRef}
           placeholder={t("describe_placeholder")}
@@ -98,8 +98,9 @@ export function ChatInput({
             rounded="lg"
             onClick={handleSubmit}
             disabled={!promptValue.trim() || isLoading}
+            aria-label={t("button.send")}
             rightIcon={<AiOutlineSend className="text-base" />}>
-            <span className="hidden mobile:inline text-sm">{t("button.send")}</span>
+            <span className="hidden laptop:inline text-sm">{t("button.send")}</span>
           </Button>
         </div>
       </div>
