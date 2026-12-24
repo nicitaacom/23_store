@@ -84,7 +84,11 @@ export function AIInputSearch() {
         handleKeyPress={handleKeyPress}
         handleTextareaInput={handleTextareaInput}
       />
-      {viewportBottom === 0 && <MemoryDebug memory={memory} debugContext={debugContext} />}
+      {viewportBottom === 0 && (
+        <div className="contents max-[1023px]:[@media(max-height:480px)]:hidden">
+          <MemoryDebug memory={memory} debugContext={debugContext} />
+        </div>
+      )}
     </>
   )
 
@@ -150,10 +154,10 @@ export function AIInputSearch() {
         bottom,
         height: isExpanded ? openSheetHeight : "3rem",
       }}
-      className="fixed right-[4.75rem] z-[110] flex flex-col overflow-hidden rounded-lg border border-border-color/30 bg-background/95 shadow-compact backdrop-blur-xl transition-[height,width] duration-300 laptop:hidden"
-      {...swipeHandlers}>
+      className="fixed right-[4.75rem] z-[110] flex flex-col overflow-hidden rounded-lg border border-border-color/30 bg-background/95 shadow-compact backdrop-blur-xl transition-[height,width] duration-300 laptop:hidden">
       <button
         className={twMerge("flex h-12 w-full shrink-0 items-center", isExpanded ? "gap-3 border-b border-success/10 px-3 text-left" : "justify-center")}
+        {...swipeHandlers}
         data-cy="ai-chat-toggle"
         type="button"
         onClick={() => isExpanded ? setIsExpanded(false) : openAssistant()}
@@ -168,7 +172,7 @@ export function AIInputSearch() {
         )}
       </button>
 
-      <div className={twMerge("min-h-0 flex-1 flex-col gap-3 overflow-hidden px-2 pb-2 pt-2", isExpanded ? "flex" : "hidden")}>
+      <div className={twMerge("min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-y-contain px-2 py-1", isExpanded ? "flex" : "hidden")}>
         {assistantBody}
       </div>
     </div>

@@ -13,8 +13,8 @@ type Props = { conversation: TAIChatMessage[]; isLoading: boolean; chatEndRef: R
 export function ChatMessages({ conversation, isLoading, chatEndRef }: Props) {
   const t = useScopedI18n("aichat")
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border-color bg-foreground-accent/30 backdrop-blur-sm" data-cy="ai-chat-messages">
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-y-contain p-4 laptop:min-h-[360px]">
+    <div className="flex min-h-[5.5rem] flex-1 flex-col overflow-hidden rounded-xl laptop:min-h-0 border border-border-color bg-foreground-accent/30 backdrop-blur-sm" data-cy="ai-chat-messages">
+      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-y-contain px-2 py-1 laptop:min-h-[360px] laptop:gap-3 laptop:p-4">
         {conversation.length === 0 && <EmptyState title={t("emptystate.title")} subtitle={t("emptystate.subtitle")} />}
 
         <AnimatePresence mode="popLayout">
@@ -40,13 +40,13 @@ export function ChatMessages({ conversation, isLoading, chatEndRef }: Props) {
 
 function EmptyState({ title, subtitle }: { title: string; subtitle: string }) {
   return (
-    <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 py-8">
-      <div className="p-3 rounded-full bg-success/10 border border-success/20">
-        <BsStars className="text-3xl text-success" />
+    <div className="my-auto flex shrink-0 items-center gap-2 laptop:flex-col laptop:gap-3 laptop:py-8">
+      <div className="shrink-0 rounded-full border border-success/20 bg-success/10 p-1.5 laptop:p-3">
+        <BsStars className="text-lg text-success laptop:text-3xl" aria-hidden="true" />
       </div>
-      <div className="text-center space-y-1.5">
-        <p className="text-title font-semibold">{title}</p>
-        <p className="text-subTitle text-sm max-w-sm">{subtitle}</p>
+      <div className="min-w-0 space-y-0.5 laptop:space-y-1.5 laptop:text-center">
+        <p className="text-sm font-semibold leading-tight text-title laptop:text-base">{title}</p>
+        <p className="max-w-sm text-xs leading-tight text-subTitle laptop:text-sm">{subtitle}</p>
       </div>
     </div>
   )
